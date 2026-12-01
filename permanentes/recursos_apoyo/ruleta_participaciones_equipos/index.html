@@ -638,136 +638,209 @@
       flex-shrink: 0;
     }
 
-    /* ================= MODO BARAJA DE CARTAS ================= */
-    .cards-stage-col {
-      flex: 0 0 auto;
-      width: min(35vw, 370px);
-      display: flex;
+    /* ================= MODO BARAJA DE CARTAS (MESA CENTRAL + REPARTO VOLADOR + VOLTEO) ================= */
+    #paneEquiposBaraja.active {
       flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .baraja-top-stage {
+      flex-shrink: 0;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: 1.5rem;
       background: rgba(30, 41, 59, 0.72);
       border: 1.5px solid var(--border);
-      border-radius: 1.35rem;
-      padding: 1.2rem;
+      border-radius: 1.15rem;
+      padding: 0.75rem 1.25rem;
+      flex-wrap: wrap;
     }
 
-    .deck-arena {
+    .central-deck-wrap {
       position: relative;
-      width: 220px;
-      height: 295px;
-      perspective: 1000px;
+      width: 112px;
+      height: 146px;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
     }
 
-    .deck-stack-layer {
+    .central-deck-wrap:hover {
+      transform: scale(1.04);
+    }
+
+    .central-deck-wrap:active {
+      transform: scale(0.96);
+    }
+
+    .deck-mini-layer {
       position: absolute;
       inset: 0;
-      border-radius: 1.2rem;
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-      border: 3px solid rgba(147, 197, 253, 0.55);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 0.85rem;
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 10px, #1d4ed8 10px, #1d4ed8 20px);
+      border: 3px solid #93c5fd;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
-    .deck-stack-layer.layer-3 { transform: translate(8px, 8px); opacity: 0.55; }
-    .deck-stack-layer.layer-2 { transform: translate(4px, 4px); opacity: 0.8; }
+    .deck-mini-layer.l3 { transform: translate(6px, 6px); opacity: 0.55; }
+    .deck-mini-layer.l2 { transform: translate(3px, 3px); opacity: 0.8; }
 
-    .deck-top-card {
+    .deck-mini-top {
       position: absolute;
       inset: 0;
-      transform-style: preserve-3d;
-      transition: transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1);
-    }
-
-    .deck-top-card.flipped {
-      transform: rotateY(180deg);
-    }
-
-    .card-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 1.2rem;
+      border-radius: 0.85rem;
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 10px, #2563eb 10px, #2563eb 20px);
+      border: 3px solid #bfdbfe;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.1rem;
-      text-align: center;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      padding: 0.4rem;
     }
 
-    .card-back {
-      background: repeating-linear-gradient(
-        45deg,
-        #1e3a8a,
-        #1e3a8a 14px,
-        #1d4ed8 14px,
-        #1d4ed8 28px
-      );
-      border: 4px solid #93c5fd;
-      color: #ffffff;
-    }
-
-    .card-back-inner {
-      background: rgba(15, 23, 42, 0.86);
-      border: 2px solid #60a5fa;
-      border-radius: 0.9rem;
-      padding: 1.25rem 1rem;
+    .deck-mini-inner {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid #60a5fa;
+      border-radius: 0.6rem;
       width: 100%;
+      padding: 0.6rem 0.35rem;
+      text-align: center;
     }
 
-    .card-front {
-      transform: rotateY(180deg);
-      background: #ffffff;
-      color: #0f172a;
-      border: 5px solid var(--card-team-color, #3b82f6);
-      gap: 0.75rem;
-    }
-
-    .card-front-badge {
-      padding: 0.32rem 0.85rem;
-      border-radius: 999px;
-      background: var(--card-team-color, #3b82f6);
-      color: #ffffff;
-      font-size: 0.88rem;
-      font-weight: 800;
-    }
-
-    .card-front-badge.dark-text {
-      color: #0f172a;
-    }
-
-    .card-front-name {
-      font-size: 2rem;
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.15;
-    }
-
-    .deck-empty-box {
+    .deck-empty-mini {
       position: absolute;
       inset: 0;
-      border-radius: 1.2rem;
-      border: 3px dashed rgba(148, 163, 184, 0.4);
-      background: rgba(15, 23, 42, 0.55);
+      border-radius: 0.85rem;
+      border: 2.5px dashed rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
       color: #94a3b8;
+      font-size: 0.8rem;
       font-weight: 800;
       text-align: center;
-      padding: 1rem;
+      gap: 0.25rem;
     }
 
-    .deck-controls {
+    .baraja-action-col {
       display: flex;
       flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+      max-width: 560px;
+    }
+
+    .baraja-btn-row {
+      display: flex;
+      flex-wrap: wrap;
       gap: 0.55rem;
+      align-items: center;
+    }
+
+    /* CARTA INDIVIDUAL EN EL CÚMULO DE CADA EQUIPO (VOLTEABLE CON 1 CLIC) */
+    .deal-cards-pile {
+      padding: 0.6rem 0.65rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 0.5rem;
+      min-height: 118px;
+      align-content: start;
+    }
+
+    .deal-card-slot {
+      height: 62px;
+      perspective: 700px;
+      cursor: pointer;
+    }
+
+    .deal-card-inner {
+      position: relative;
       width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.36s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    .deal-card-slot.revealed .deal-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .deal-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.3rem 0.45rem;
+      text-align: center;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .deal-face-back {
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 8px, #2563eb 8px, #2563eb 16px);
+      border: 2px solid rgba(191, 219, 254, 0.8);
+      color: #ffffff;
+      font-size: 0.85rem;
+      gap: 0.3rem;
+    }
+
+    .deal-face-back:hover {
+      border-color: #facc15;
+      filter: brightness(1.12);
+    }
+
+    .deal-face-front {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      color: #0f172a;
+      border: 2.5px solid var(--team-color, #3b82f6);
+      font-size: 0.96rem;
+      line-height: 1.15;
+    }
+
+    /* CARTA VOLADORA DEL MAZO CENTRAL HACIA EL BANCO DEL EQUIPO */
+    .flying-card {
+      position: fixed;
+      z-index: 300;
+      width: 82px;
+      height: 54px;
+      border-radius: 0.6rem;
+      background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 8px, #2563eb 8px, #2563eb 16px);
+      border: 2.5px solid #facc15;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .team-flip-btn {
+      border: none;
+      background: rgba(15, 23, 42, 0.28);
+      color: inherit;
+      width: 28px;
+      height: 28px;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      transition: background 0.14s ease;
+    }
+
+    .team-flip-btn:hover {
+      background: rgba(15, 23, 42, 0.5);
     }
 
     /* ================= MODAL DE ASISTENCIA ================= */
@@ -947,7 +1020,6 @@
               <span class="count-lbl">Equipos:</span>
             </div>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-              <button type="button" class="tool-btn" id="btnTeamSpinFast" onclick="assignAllRemainingWheel()">⚡ Completar todos</button>
               <button type="button" class="tool-btn" onclick="resetTeamSession()">🔄 Nuevo sorteo</button>
             </div>
           </div>
@@ -960,51 +1032,41 @@
 
       <!-- ==================== MODO 3: EQUIPOS POR BARAJA ==================== -->
       <section class="view-pane" id="paneEquiposBaraja">
-        <div class="cards-stage-col">
-          <div style="font-size:0.85rem; font-weight:800; color:#93c5fd; text-transform:uppercase; letter-spacing:0.06em;">Baraja de Nombres</div>
+        <div class="teams-toolbar">
+          <div class="team-count-group" id="teamCountPillsBaraja">
+            <span class="count-lbl">Equipos:</span>
+          </div>
+          <div style="font-size:0.84rem; color:#94a3b8; font-weight:700;">✏️ Toca cualquier carta boca abajo para voltearla · Toca el título de un equipo para renombrarlo</div>
+        </div>
 
-          <div class="deck-arena" id="deckArena" onclick="dealOneCard()">
-            <div class="deck-stack-layer layer-3" id="deckLayer3"></div>
-            <div class="deck-stack-layer layer-2" id="deckLayer2"></div>
-            <div class="deck-top-card" id="deckTopCard">
-              <div class="card-face card-back">
-                <div class="card-back-inner">
-                  <div style="font-size:2.6rem; margin-bottom:0.35rem;">🃏</div>
-                  <div style="font-size:1.15rem; font-weight:900; color:#ffffff;">3° "A"</div>
-                  <div id="deckRemainLabel" style="font-size:0.88rem; color:#93c5fd; font-weight:700; margin-top:0.35rem;">14 cartas</div>
-                </div>
-              </div>
-              <div class="card-face card-front" id="deckCardFront">
-                <div class="card-front-badge" id="deckCardTeamBadge">Equipo Rojo</div>
-                <div class="card-front-name" id="deckCardStudentName">Nombre</div>
-                <div style="font-size:0.84rem; color:#64748b; font-weight:700;">Asignado al equipo</div>
+        <div class="baraja-top-stage">
+          <div class="central-deck-wrap" id="centralDeckWrap" onclick="dealCardsToPilesAnimated()" title="Toca para repartir las cartas a cada equipo">
+            <div class="deck-mini-layer l3" id="deckLayer3"></div>
+            <div class="deck-mini-layer l2" id="deckLayer2"></div>
+            <div class="deck-mini-top" id="deckTopCard">
+              <div class="deck-mini-inner">
+                <div style="font-size:1.75rem; line-height:1;">🃏</div>
+                <div style="font-size:0.9rem; font-weight:900; color:#ffffff; margin-top:0.2rem;">3° "A"</div>
+                <div id="deckRemainLabel" style="font-size:0.78rem; color:#93c5fd; font-weight:800; margin-top:0.15rem;">14 cartas</div>
               </div>
             </div>
-            <div class="deck-empty-box" id="deckEmptyBox">
-              <div style="font-size:2.4rem;">✅</div>
-              <div>¡Baraja repartida por completo!</div>
+            <div class="deck-empty-mini" id="deckEmptyBox">
+              <div style="font-size:1.6rem;">✅</div>
+              <div>Cartas<br>repartidas</div>
             </div>
           </div>
 
-          <div class="deck-controls">
-            <button type="button" class="big-btn btn-spin-primary" id="btnDealOne" onclick="dealOneCard()">🃏 Sacar 1 carta</button>
-            <button type="button" class="big-btn btn-keep" id="btnDealAll" onclick="dealAllCardsAnimated()">⚡ Repartir toda la baraja</button>
-            <button type="button" class="big-btn btn-neutral" onclick="resetTeamSession()">🔄 Barajar de nuevo</button>
+          <div class="baraja-action-col">
+            <div id="teamBarajaAnnounce" style="font-size:1.05rem; font-weight:800; color:#f8fafc;">Toca la baraja central para repartir rápidamente las cartas boca abajo a cada equipo.</div>
+            <div class="baraja-btn-row">
+              <button type="button" class="big-btn btn-spin-primary" id="btnDealAll" onclick="dealCardsToPilesAnimated()">🃏 Repartir a los equipos</button>
+              <button type="button" class="big-btn btn-keep" id="btnRevealAllCards" onclick="revealAllDealtCards()" disabled>✨ Voltear todas</button>
+              <button type="button" class="big-btn btn-neutral" onclick="resetTeamSession()">🔄 Barajar de nuevo</button>
+            </div>
           </div>
         </div>
 
-        <div class="teams-workspace">
-          <div class="teams-toolbar">
-            <div class="team-count-group" id="teamCountPillsBaraja">
-              <span class="count-lbl">Equipos:</span>
-            </div>
-            <div style="font-size:0.82rem; color:#94a3b8; font-weight:700;">✏️ Toca el nombre de cualquier equipo para editarlo</div>
-          </div>
-
-          <div class="teams-announce" id="teamBarajaAnnounce">Toca la baraja para repartir cartas a cada equipo por color.</div>
-
-          <div class="teams-grid" id="teamsGridBaraja"></div>
-        </div>
+        <div class="teams-grid" id="teamsGridBaraja"></div>
       </section>
 
     </main>
@@ -1527,12 +1589,13 @@
 
     // =================== MOTOR EQUILIBRADO SILENCIOSO DE EQUIPOS (RULETA + BARAJA) ===================
     let numTeams = 4;
-    let teamsData = [];        // [{ palette, customName, members: [] }]
-    let revealQueue = [];      // [{ student, teamIndex }] orden en el que se descubren
+    let teamsData = [];          // [{ palette, customName, members: [], dealtCards: [{ student, revealed }] }]
+    let revealQueue = [];        // [{ student, teamIndex }] cola para Equipos · Ruleta
+    let barajaQueue = [];        // [{ student, teamIndex }] cola independiente para Equipos · Baraja
     let teamWheelVisualOrder = []; // orden visual estable y mezclado en la ruleta
     let lastHighlightedTeam = -1;
     let isAutoDealingCards = false;
-    let cardFlipLocked = false;
+    let dealTimers = [];
 
     // Genera asignación balanceada por niveles internos (g: 1 avanzado, 2 intermedio, 3 apoyo)
     // y baraja el orden de revelación para que parezca 100% aleatorio ante el grupo
@@ -1596,10 +1659,16 @@
       resetTeamSession();
     }
 
+    function clearDealTimers() {
+      dealTimers.forEach(t => clearTimeout(t));
+      dealTimers = [];
+      document.querySelectorAll('.flying-card').forEach(el => el.remove());
+    }
+
     function resetTeamSession() {
       stopWheelImmediate(teamWheel);
+      clearDealTimers();
       isAutoDealingCards = false;
-      cardFlipLocked = false;
       lastHighlightedTeam = -1;
 
       const present = getPresentStudents();
@@ -1609,18 +1678,17 @@
       teamsData = palettes.map((pal, i) => ({
         palette: pal,
         customName: prevNames[i] || pal.defaultName,
-        members: []
+        members: [],
+        dealtCards: []
       }));
 
-      revealQueue = buildBalancedTeamPlan(present, numTeams);
+      const plan = buildBalancedTeamPlan(present, numTeams);
+      revealQueue = [...plan];
+      barajaQueue = [...plan];
       teamWheelVisualOrder = shuffle(present);
 
-      // Reset visual de la baraja
-      const topCard = document.getElementById('deckTopCard');
-      if (topCard) topCard.classList.remove('flipped');
-
       document.getElementById('teamRuletaAnnounce').textContent = `Listo para formar ${numTeams} equipos (${present.length} alumnos). Gira la ruleta para empezar.`;
-      document.getElementById('teamBarajaAnnounce').textContent = `Baraja lista con ${present.length} cartas para ${numTeams} equipos. Toca el mazo para repartir.`;
+      document.getElementById('teamBarajaAnnounce').textContent = `Baraja lista con ${present.length} cartas para ${numTeams} equipos. Toca la baraja para repartir.`;
 
       syncTeamViews();
     }
@@ -1639,23 +1707,70 @@
         hint.textContent = `Faltan ${remainingStudents.length} alumnos por asignar · Toca para girar o detener`;
       }
 
-      // Estado visual de la baraja
-      const rem = revealQueue.length;
+      // Estado visual de la baraja central
+      const rem = barajaQueue.length;
+      const totalDealt = teamsData.reduce((acc, t) => acc + t.dealtCards.length, 0);
+      const hasHidden = teamsData.some(t => t.dealtCards.some(c => !c.revealed));
+
       document.getElementById('deckRemainLabel').textContent = `${rem} ${rem === 1 ? 'carta' : 'cartas'}`;
       document.getElementById('deckLayer3').style.display = rem >= 3 ? 'block' : 'none';
       document.getElementById('deckLayer2').style.display = rem >= 2 ? 'block' : 'none';
-      document.getElementById('deckTopCard').style.display = rem >= 1 ? 'block' : 'none';
+      document.getElementById('deckTopCard').style.display = rem >= 1 ? 'flex' : 'none';
       document.getElementById('deckEmptyBox').style.display = rem === 0 ? 'flex' : 'none';
-      document.getElementById('btnDealOne').disabled = rem === 0 || isAutoDealingCards;
-      document.getElementById('btnDealAll').disabled = rem === 0 || isAutoDealingCards;
-      document.getElementById('btnTeamSpinFast').disabled = rem === 0;
 
-      renderTeamsGrid('teamsGridRuleta');
-      renderTeamsGrid('teamsGridBaraja');
+      const btnDealAll = document.getElementById('btnDealAll');
+      const btnRevAll = document.getElementById('btnRevealAllCards');
+      if (btnDealAll) btnDealAll.disabled = rem === 0 || isAutoDealingCards;
+      if (btnRevAll) btnRevAll.disabled = totalDealt === 0 || !hasHidden || isAutoDealingCards;
+
+      renderTeamsGridRuleta();
+      renderTeamsGridBaraja();
     }
 
-    function renderTeamsGrid(containerId) {
-      const grid = document.getElementById(containerId);
+    function makeTeamHeader(team, tIdx, containerId, countNum, includeFlipBtn = false) {
+      const head = document.createElement('div');
+      head.className = 'team-card-head' + (team.palette.darkText ? ' dark-text' : '');
+
+      const emoji = document.createElement('span');
+      emoji.textContent = team.palette.emoji;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'team-name-input';
+      input.value = team.customName;
+      input.maxLength = 24;
+      input.setAttribute('aria-label', `Nombre del equipo ${tIdx + 1}`);
+      input.oninput = (e) => {
+        team.customName = e.target.value;
+        const otherId = containerId === 'teamsGridRuleta' ? 'teamsGridBaraja' : 'teamsGridRuleta';
+        const otherInputs = document.querySelectorAll(`#${otherId} .team-name-input`);
+        if (otherInputs[tIdx] && otherInputs[tIdx].value !== e.target.value) {
+          otherInputs[tIdx].value = e.target.value;
+        }
+      };
+
+      head.appendChild(emoji);
+      head.appendChild(input);
+
+      if (includeFlipBtn && team.dealtCards.some(c => !c.revealed)) {
+        const flipBtn = document.createElement('button');
+        flipBtn.type = 'button';
+        flipBtn.className = 'team-flip-btn';
+        flipBtn.title = 'Voltear las cartas de este equipo';
+        flipBtn.textContent = '👁️';
+        flipBtn.onclick = () => revealTeamCards(tIdx);
+        head.appendChild(flipBtn);
+      }
+
+      const badge = document.createElement('span');
+      badge.className = 'team-count-badge';
+      badge.textContent = `${countNum}`;
+      head.appendChild(badge);
+      return head;
+    }
+
+    function renderTeamsGridRuleta() {
+      const grid = document.getElementById('teamsGridRuleta');
       if (!grid) return;
       grid.innerHTML = '';
 
@@ -1665,35 +1780,7 @@
         card.style.setProperty('--team-color', team.palette.color);
         card.style.setProperty('--team-glow', team.palette.glow);
 
-        const head = document.createElement('div');
-        head.className = 'team-card-head' + (team.palette.darkText ? ' dark-text' : '');
-
-        const emoji = document.createElement('span');
-        emoji.textContent = team.palette.emoji;
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'team-name-input';
-        input.value = team.customName;
-        input.maxLength = 24;
-        input.setAttribute('aria-label', `Nombre del equipo ${tIdx + 1}`);
-        input.oninput = (e) => {
-          team.customName = e.target.value;
-          // Sincronizar también el input de la otra vista
-          const otherId = containerId === 'teamsGridRuleta' ? 'teamsGridBaraja' : 'teamsGridRuleta';
-          const otherInputs = document.querySelectorAll(`#${otherId} .team-name-input`);
-          if (otherInputs[tIdx] && otherInputs[tIdx].value !== e.target.value) {
-            otherInputs[tIdx].value = e.target.value;
-          }
-        };
-
-        const badge = document.createElement('span');
-        badge.className = 'team-count-badge';
-        badge.textContent = `${team.members.length}`;
-
-        head.appendChild(emoji);
-        head.appendChild(input);
-        head.appendChild(badge);
+        card.appendChild(makeTeamHeader(team, tIdx, 'teamsGridRuleta', team.members.length, false));
 
         const body = document.createElement('div');
         body.className = 'team-members';
@@ -1711,8 +1798,60 @@
           });
         }
 
-        card.appendChild(head);
         card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTeamsGridBaraja() {
+      const grid = document.getElementById('teamsGridBaraja');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      teamsData.forEach((team, tIdx) => {
+        const card = document.createElement('div');
+        card.className = 'team-card' + (tIdx === lastHighlightedTeam ? ' just-added' : '');
+        card.dataset.teamIdx = String(tIdx);
+        card.style.setProperty('--team-color', team.palette.color);
+        card.style.setProperty('--team-glow', team.palette.glow);
+
+        card.appendChild(makeTeamHeader(team, tIdx, 'teamsGridBaraja', team.dealtCards.length, true));
+
+        const pile = document.createElement('div');
+        pile.className = 'deal-cards-pile';
+        if (team.dealtCards.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1; color:#64748b; font-size:0.84rem; font-style:italic; padding:0.5rem 0;';
+          empty.textContent = 'Sin cartas repartidas aún...';
+          pile.appendChild(empty);
+        } else {
+          team.dealtCards.forEach((entry, cIdx) => {
+            const slot = document.createElement('div');
+            slot.className = 'deal-card-slot' + (entry.revealed ? ' revealed' : '');
+            slot.title = entry.revealed ? entry.student.name : 'Toca para voltear y descubrir';
+            slot.onclick = () => {
+              if (!entry.revealed) {
+                entry.revealed = true;
+                playCardFlipSound();
+                slot.classList.add('revealed');
+                checkAllCardsRevealed();
+                // Actualizar visibilidad de botones sin reconstruir toda la rejilla para mantener animación suave
+                const hasHidden = teamsData.some(t => t.dealtCards.some(c => !c.revealed));
+                const btnRevAll = document.getElementById('btnRevealAllCards');
+                if (btnRevAll) btnRevAll.disabled = !hasHidden;
+              }
+            };
+            slot.innerHTML = `
+              <div class="deal-card-inner">
+                <div class="deal-face deal-face-back"><span>🃏</span><span>?</span></div>
+                <div class="deal-face deal-face-front"><span>${entry.student.name}</span></div>
+              </div>
+            `;
+            pile.appendChild(slot);
+          });
+        }
+
+        card.appendChild(pile);
         grid.appendChild(card);
       });
     }
@@ -1746,87 +1885,135 @@
       });
     }
 
-    function assignAllRemainingWheel() {
-      stopWheelImmediate(teamWheel);
-      if (revealQueue.length === 0) return;
-      while (revealQueue.length > 0) {
-        const assigned = revealQueue.shift();
-        teamsData[assigned.teamIndex].members.push(assigned.student);
-        lastHighlightedTeam = assigned.teamIndex;
-      }
-      playWinChime();
-      document.getElementById('teamRuletaAnnounce').textContent = `✅ ¡Los ${numTeams} equipos están completos! Puedes editar el nombre de cada equipo.`;
-      syncTeamViews();
+    // ---- MODO 3: REPARTO DINÁMICO VOLADOR DESDE BARAJA CENTRAL + VOLTEO ----
+    function launchFlyingCardToTeam(teamIdx) {
+      const deckEl = document.getElementById('centralDeckWrap');
+      const targetCard = document.querySelector(`#teamsGridBaraja .team-card[data-team-idx="${teamIdx}"]`);
+      if (!deckEl || !targetCard) return;
+
+      const sRect = deckEl.getBoundingClientRect();
+      const tRect = targetCard.getBoundingClientRect();
+      const fly = document.createElement('div');
+      fly.className = 'flying-card';
+      fly.textContent = '🃏';
+      const startX = sRect.left + sRect.width / 2 - 41;
+      const startY = sRect.top + sRect.height / 2 - 27;
+      const endX = tRect.left + tRect.width / 2 - 41;
+      const endY = tRect.top + Math.min(tRect.height * 0.55, 90) - 27;
+
+      fly.style.left = `${startX}px`;
+      fly.style.top = `${startY}px`;
+      fly.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+      document.body.appendChild(fly);
+
+      requestAnimationFrame(() => {
+        const dx = endX - startX;
+        const dy = endY - startY;
+        const rot = dx >= 0 ? 14 : -14;
+        fly.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.82)`;
+        fly.style.opacity = '0.25';
+      });
+
+      const cleanupTimer = setTimeout(() => fly.remove(), 260);
+      dealTimers.push(cleanupTimer);
     }
 
-    // ---- MODO 3: REPARTO DE BARAJA DE CARTAS ----
-    function dealOneCard(onDoneCallback = null) {
-      if (cardFlipLocked || revealQueue.length === 0) {
-        if (typeof onDoneCallback === 'function') onDoneCallback();
-        return;
-      }
-      cardFlipLocked = true;
-      const next = revealQueue[0];
-      const team = teamsData[next.teamIndex];
-      const tName = team.customName.trim() || team.palette.defaultName;
-
-      const topCard = document.getElementById('deckTopCard');
-      const front = document.getElementById('deckCardFront');
-      const badge = document.getElementById('deckCardTeamBadge');
-      const nameEl = document.getElementById('deckCardStudentName');
-
-      front.style.setProperty('--card-team-color', team.palette.color);
-      badge.textContent = `${team.palette.emoji} ${tName}`;
-      badge.className = 'card-front-badge' + (team.palette.darkText ? ' dark-text' : '');
-      nameEl.textContent = next.student.name;
-
-      playCardFlipSound();
-      topCard.classList.add('flipped');
-
-      const pauseMs = isAutoDealingCards ? 340 : 620;
-      setTimeout(() => {
-        revealQueue.shift();
-        team.members.push(next.student);
-        lastHighlightedTeam = next.teamIndex;
-
-        document.getElementById('teamBarajaAnnounce').innerHTML =
-          `<span>${team.palette.emoji}</span><span><strong>${next.student.name}</strong> ➔ <strong style="color:${team.palette.color};">${tName}</strong></span>`;
-
-        topCard.classList.remove('flipped');
-        syncTeamViews();
-
-        setTimeout(() => {
-          cardFlipLocked = false;
-          if (revealQueue.length === 0) {
-            playWinChime();
-            document.getElementById('teamBarajaAnnounce').textContent = `✅ ¡Baraja repartida! Los ${numTeams} equipos están listos.`;
-          }
-          if (typeof onDoneCallback === 'function') onDoneCallback();
-        }, isAutoDealingCards ? 140 : 220);
-      }, pauseMs);
-    }
-
-    function dealAllCardsAnimated() {
-      if (isAutoDealingCards || revealQueue.length === 0) return;
+    function dealCardsToPilesAnimated() {
+      if (isAutoDealingCards || barajaQueue.length === 0) return;
       isAutoDealingCards = true;
+      document.getElementById('teamBarajaAnnounce').textContent = '🃏 Repartiendo cartas a cada equipo...';
       syncTeamViews();
 
-      function step() {
-        if (!isAutoDealingCards || revealQueue.length === 0) {
+      function dealNext() {
+        if (!isAutoDealingCards || barajaQueue.length === 0) {
           isAutoDealingCards = false;
+          lastHighlightedTeam = -1;
+          playWinChime();
+          document.getElementById('teamBarajaAnnounce').textContent = '✨ ¡Cartas repartidas! Toca cualquier carta (o el ojo 👁️ de un equipo) para voltearla y descubrir quién tocó.';
           syncTeamViews();
           return;
         }
-        dealOneCard(() => {
-          if (isAutoDealingCards && revealQueue.length > 0) {
-            step();
-          } else {
-            isAutoDealingCards = false;
+
+        const next = barajaQueue.shift();
+        playCardFlipSound();
+        launchFlyingCardToTeam(next.teamIndex);
+
+        const landTimer = setTimeout(() => {
+          teamsData[next.teamIndex].dealtCards.push({ student: next.student, revealed: false });
+          lastHighlightedTeam = next.teamIndex;
+          syncTeamViews();
+
+          const nextTimer = setTimeout(dealNext, 85);
+          dealTimers.push(nextTimer);
+        }, 125);
+        dealTimers.push(landTimer);
+      }
+
+      dealNext();
+    }
+
+    function revealTeamCards(teamIdx) {
+      const team = teamsData[teamIdx];
+      if (!team) return;
+      const hiddenIndices = [];
+      team.dealtCards.forEach((c, idx) => { if (!c.revealed) hiddenIndices.push(idx); });
+      if (!hiddenIndices.length) return;
+
+      hiddenIndices.forEach((cIdx, step) => {
+        const t = setTimeout(() => {
+          team.dealtCards[cIdx].revealed = true;
+          playCardFlipSound();
+          const cardEl = document.querySelector(`#teamsGridBaraja .team-card[data-team-idx="${teamIdx}"]`);
+          if (cardEl) {
+            const slots = cardEl.querySelectorAll('.deal-card-slot');
+            if (slots[cIdx]) slots[cIdx].classList.add('revealed');
+          }
+          if (step === hiddenIndices.length - 1) {
+            checkAllCardsRevealed();
             syncTeamViews();
           }
+        }, step * 80);
+        dealTimers.push(t);
+      });
+    }
+
+    function revealAllDealtCards() {
+      const allHidden = [];
+      teamsData.forEach((team, tIdx) => {
+        team.dealtCards.forEach((c, cIdx) => {
+          if (!c.revealed) allHidden.push({ tIdx, cIdx });
         });
+      });
+      if (!allHidden.length) return;
+
+      const btnRevAll = document.getElementById('btnRevealAllCards');
+      if (btnRevAll) btnRevAll.disabled = true;
+
+      allHidden.forEach(({ tIdx, cIdx }, step) => {
+        const t = setTimeout(() => {
+          teamsData[tIdx].dealtCards[cIdx].revealed = true;
+          playCardFlipSound();
+          const cardEl = document.querySelector(`#teamsGridBaraja .team-card[data-team-idx="${tIdx}"]`);
+          if (cardEl) {
+            const slots = cardEl.querySelectorAll('.deal-card-slot');
+            if (slots[cIdx]) slots[cIdx].classList.add('revealed');
+          }
+          if (step === allHidden.length - 1) {
+            playWinChime();
+            checkAllCardsRevealed();
+            syncTeamViews();
+          }
+        }, step * 65);
+        dealTimers.push(t);
+      });
+    }
+
+    function checkAllCardsRevealed() {
+      const total = teamsData.reduce((acc, t) => acc + t.dealtCards.length, 0);
+      const allOpen = total > 0 && barajaQueue.length === 0 && teamsData.every(t => t.dealtCards.every(c => c.revealed));
+      if (allOpen) {
+        document.getElementById('teamBarajaAnnounce').textContent = `✅ ¡Todos los ${numTeams} equipos están descubiertos! Toca cualquier título para ponerle nombre al equipo.`;
       }
-      step();
     }
 
     // =================== NAVEGACIÓN DE MODOS ===================
