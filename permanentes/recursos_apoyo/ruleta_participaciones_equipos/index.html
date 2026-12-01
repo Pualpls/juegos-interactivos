@@ -1704,17 +1704,18 @@
 
         let tierPenalty = 0;
         // N1, N4 y N5 son críticos: nunca permitir brecha > 1
-        if (tMax[5] - tMin[5] > 1) tierPenalty += (tMax[5] - tMin[5]) * 60;
-        if (tMax[4] - tMin[4] > 1) tierPenalty += (tMax[4] - tMin[4]) * 45;
-        if (tMax[1] - tMin[1] > 1) tierPenalty += (tMax[1] - tMin[1]) * 45;
-        if (prioMax - prioMin > 1) tierPenalty += (prioMax - prioMin) * 40;
-        if (tMax[2] - tMin[2] > 1) tierPenalty += (tMax[2] - tMin[2]) * 12;
-        if (tMax[3] - tMin[3] > 1) tierPenalty += (tMax[3] - tMin[3]) * 10;
-        if (strongMax - strongMin > 1) tierPenalty += (strongMax - strongMin) * 14;
+        if (tMax[5] - tMin[5] > 1) tierPenalty += (tMax[5] - tMin[5]) * 80;
+        if (tMax[4] - tMin[4] > 1) tierPenalty += (tMax[4] - tMin[4]) * 60;
+        if (tMax[1] - tMin[1] > 1) tierPenalty += (tMax[1] - tMin[1]) * 60;
+        if (prioMax - prioMin > 1) tierPenalty += (prioMax - prioMin) * 55;
+        // N2 y N3 actúan como comodines de desempate para igualar el músculo total entre equipos desiguales
+        if (tMax[2] - tMin[2] > 1) tierPenalty += (tMax[2] - tMin[2]) * 1.5;
+        if (tMax[3] - tMin[3] > 1) tierPenalty += (tMax[3] - tMin[3]) * 1.5;
+        if (strongMax - strongMin > 1) tierPenalty += (strongMax - strongMin) * 4;
 
         const muscleSpread = muscleMax - muscleMin;
         const avgSpread = avgMax - avgMin;
-        return tierPenalty + leaderPenalty + heavyPairPenalty + muscleSpread * 5.0 + avgSpread * 2.2;
+        return tierPenalty + leaderPenalty + heavyPairPenalty + muscleSpread * 9.0 + avgSpread * 1.2;
       }
 
       function optimizeRestart() {
