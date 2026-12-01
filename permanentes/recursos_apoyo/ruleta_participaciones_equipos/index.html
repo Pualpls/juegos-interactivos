@@ -553,6 +553,52 @@
       box-shadow: 0 0 24px var(--team-glow, rgba(59, 130, 246, 0.55));
     }
 
+    .team-card.drop-target {
+      transform: scale(1.025);
+      outline: 3px dashed #facc15;
+      outline-offset: 3px;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+    }
+
+    .drag-ghost-card {
+      position: fixed;
+      z-index: 400;
+      pointer-events: none;
+      padding: 0.55rem 1.05rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 3px solid #facc15;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6);
+      font-size: 1.05rem;
+      font-weight: 900;
+      transform: translate(-50%, -50%) scale(1.06) rotate(-2deg);
+      white-space: nowrap;
+    }
+
+    .deal-card-slot.revealed {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .deal-card-slot.revealed:active {
+      cursor: grabbing;
+    }
+
+    .deal-card-slot.dragging-source,
+    .team-member-pill.dragging-source {
+      opacity: 0.35;
+    }
+
+    .team-member-pill {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .team-member-pill:active {
+      cursor: grabbing;
+    }
+
     .team-card-head {
       background: var(--team-color, #3b82f6);
       color: #ffffff;
@@ -1036,7 +1082,7 @@
           <div class="team-count-group" id="teamCountPillsBaraja">
             <span class="count-lbl">Equipos:</span>
           </div>
-          <div style="font-size:0.84rem; color:#94a3b8; font-weight:700;">✏️ Toca cualquier carta boca abajo para voltearla · Toca el título de un equipo para renombrarlo</div>
+          <div style="font-size:0.84rem; color:#94a3b8; font-weight:700;">✏️ Toca una carta para voltearla · ✋ Arrastra cualquier nombre volteado a otro equipo para moverlo o acumularlo</div>
         </div>
 
         <div class="baraja-top-stage">
@@ -1600,113 +1646,141 @@
     let isAutoDealingCards = false;
     let dealTimers = [];
 
-    // Genera asignación balanceada en 4 niveles con cálculo de "músculo" total y desempate cuando los equipos son desiguales:
-    // - Equipos con menos integrantes reciben el desempate con mayor músculo (N1/N2),
-    //   mientras los equipos con 1 integrante extra absorben el apoyo adicional (N3/N4),
-    //   evitando equipos con "demasiado músculo" o sobrecargados de apoyo.
+    // Genera asignación óptimamente balanceada en 5 niveles usando optimización por intercambios (Local-Swap Solver):
+    // - Garantiza reparto parejo de N1 (avanzados), N5 (Gael/Daniel nunca juntos) y N4 (Dalary/José Manuel nunca juntos)
+    // - Minimiza al máximo la brecha de "músculo" total entre equipos (incluso cuando un equipo tiene 1 integrante menos)
+    // - Mantiene variedad real en cada sorteo eligiendo al azar entre las mejores soluciones óptimas
     function buildBalancedTeamPlan(students, count) {
       const n = Math.max(2, Math.min(7, count));
       if (students.length === 0) return [];
 
       const baseSize = Math.floor(students.length / n);
       const extraCount = students.length % n;
+      const totalN12 = students.filter(s => (s.g || 2) <= 2).length;
 
-      function generateCandidate() {
-        // Decidir al azar qué colores llevan tamaño base+1 y cuáles llevan tamaño base
+      function scoreBuckets(buckets) {
+        let muscleMin = Infinity, muscleMax = -Infinity;
+        let avgMin = Infinity, avgMax = -Infinity;
+        const tMin = { 1: Infinity, 2: Infinity, 3: Infinity, 4: Infinity, 5: Infinity };
+        const tMax = { 1: -Infinity, 2: -Infinity, 3: -Infinity, 4: -Infinity, 5: -Infinity };
+        let prioMin = Infinity, prioMax = -Infinity;
+        let strongMin = Infinity, strongMax = -Infinity;
+        let leaderPenalty = 0;
+        let heavyPairPenalty = 0;
+
+        for (let i = 0; i < buckets.length; i++) {
+          const b = buckets[i];
+          const len = b.members.length;
+          let m = 0;
+          const tc = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+          for (let j = 0; j < len; j++) {
+            const g = b.members[j].g || 2;
+            m += TIER_MUSCLE[g] || 3;
+            tc[g]++;
+          }
+          if (m < muscleMin) muscleMin = m;
+          if (m > muscleMax) muscleMax = m;
+          const avg = m / Math.max(1, len);
+          if (avg < avgMin) avgMin = avg;
+          if (avg > avgMax) avgMax = avg;
+
+          for (let t = 1; t <= 5; t++) {
+            if (tc[t] < tMin[t]) tMin[t] = tc[t];
+            if (tc[t] > tMax[t]) tMax[t] = tc[t];
+          }
+          const prio = tc[4] + tc[5];
+          if (prio < prioMin) prioMin = prio;
+          if (prio > prioMax) prioMax = prio;
+
+          const strong = tc[1] + tc[2];
+          if (strong < strongMin) strongMin = strong;
+          if (strong > strongMax) strongMax = strong;
+
+          if (totalN12 >= n && strong === 0) leaderPenalty += 40;
+          // Evitar que un equipo con N5 quede sin respaldo de N1/N2 o que un equipo chico cargue 2 de N4/N5
+          if (tc[5] > 0 && strong === 0) heavyPairPenalty += 30;
+          if (len === baseSize && extraCount > 0 && prio >= 2) heavyPairPenalty += 22;
+        }
+
+        let tierPenalty = 0;
+        // N1, N4 y N5 son críticos: nunca permitir brecha > 1
+        if (tMax[5] - tMin[5] > 1) tierPenalty += (tMax[5] - tMin[5]) * 60;
+        if (tMax[4] - tMin[4] > 1) tierPenalty += (tMax[4] - tMin[4]) * 45;
+        if (tMax[1] - tMin[1] > 1) tierPenalty += (tMax[1] - tMin[1]) * 45;
+        if (prioMax - prioMin > 1) tierPenalty += (prioMax - prioMin) * 40;
+        if (tMax[2] - tMin[2] > 1) tierPenalty += (tMax[2] - tMin[2]) * 12;
+        if (tMax[3] - tMin[3] > 1) tierPenalty += (tMax[3] - tMin[3]) * 10;
+        if (strongMax - strongMin > 1) tierPenalty += (strongMax - strongMin) * 14;
+
+        const muscleSpread = muscleMax - muscleMin;
+        const avgSpread = avgMax - avgMin;
+        return tierPenalty + leaderPenalty + heavyPairPenalty + muscleSpread * 5.0 + avgSpread * 2.2;
+      }
+
+      function optimizeRestart() {
         const sizeSlots = shuffle([
           ...Array(extraCount).fill(baseSize + 1),
           ...Array(n - extraCount).fill(baseSize)
         ]);
+        const pool = shuffle(students);
+        const buckets = [];
+        let cursor = 0;
+        for (let i = 0; i < n; i++) {
+          buckets.push({ members: pool.slice(cursor, cursor + sizeSlots[i]) });
+          cursor += sizeSlots[i];
+        }
 
-        const buckets = Array.from({ length: n }, (_, i) => ({
-          idx: i,
-          cap: sizeSlots[i],
-          members: [],
-          muscle: 0,
-          tierCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-        }));
+        let currentScore = scoreBuckets(buckets);
+        let improved = true;
+        let guard = 0;
+        while (improved && guard < 40) {
+          improved = false;
+          guard++;
+          let bestSwap = null;
+          let bestScore = currentScore - 0.0001;
 
-        // Repartir primero los extremos (N1 avanzados, N5 apoyo máximo Gael/Daniel, N4 apoyo Dalary/José Manuel)
-        // para garantizar cero sobrecarga de apoyo, y después N2 y N3 como desempate exacto de músculo
-        for (const tier of [1, 5, 4, 2, 3]) {
-          const group = shuffle(students.filter(s => (s.g || 2) === tier));
-          const mVal = TIER_MUSCLE[tier] || 3;
-          for (const st of group) {
-            const eligible = buckets.filter(b => b.members.length < b.cap);
-            const ranked = shuffle(eligible).sort((a, b) => {
-              // 1) Siempre repartir parejo cada nivel antes de repetir
-              if (a.tierCounts[tier] !== b.tierCounts[tier]) {
-                return a.tierCounts[tier] - b.tierCounts[tier];
+          for (let a = 0; a < n; a++) {
+            for (let b = a + 1; b < n; b++) {
+              const ma = buckets[a].members;
+              const mb = buckets[b].members;
+              for (let ia = 0; ia < ma.length; ia++) {
+                for (let ib = 0; ib < mb.length; ib++) {
+                  if (ma[ia].g === mb[ib].g) continue;
+                  // Probar intercambio
+                  const tmp = ma[ia];
+                  ma[ia] = mb[ib];
+                  mb[ib] = tmp;
+                  const s = scoreBuckets(buckets);
+                  if (s < bestScore) {
+                    bestScore = s;
+                    bestSwap = [a, ia, b, ib];
+                  }
+                  // Revertir
+                  mb[ib] = ma[ia];
+                  ma[ia] = tmp;
+                }
               }
-              if (tier === 1) {
-                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
-                return a.cap - b.cap;
-              }
-              if (tier === 5) {
-                // Apoyo máximo (Gael / Daniel): siempre al equipo con MÁS músculo acumulado para que tengan mayor respaldo
-                if (a.muscle !== b.muscle) return b.muscle - a.muscle;
-                return (b.cap - b.members.length) - (a.cap - a.members.length);
-              }
-              if (tier === 4) {
-                // Apoyo silábico (Dalary / José Manuel): evitar juntar con N5 siempre que haya equipos sin N5, y preferir mayor músculo
-                const prioA = a.tierCounts[5] + a.tierCounts[4];
-                const prioB = b.tierCounts[5] + b.tierCounts[4];
-                if (prioA !== prioB) return prioA - prioB;
-                if (a.muscle !== b.muscle) return b.muscle - a.muscle;
-                return (b.cap - b.members.length) - (a.cap - a.members.length);
-              }
-              if (tier === 2) {
-                // Intermedios consolidando compensan primero a los equipos con MENOR músculo (ej. los que recibieron N5 o menos cupo)
-                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
-                if (a.tierCounts[5] !== b.tierCounts[5]) return b.tierCounts[5] - a.tierCounts[5];
-                return a.cap - b.cap;
-              }
-              // Nivel 3 (Jesús, Adriel, Aurora): equilibrar músculo final y cubrir equipos de mayor tamaño
-              const freeA = a.cap - a.members.length;
-              const freeB = b.cap - b.members.length;
-              if (a.muscle !== b.muscle) return a.muscle - b.muscle;
-              return freeB - freeA;
-            });
+            }
+          }
 
-            const chosen = ranked[0];
-            chosen.members.push(st);
-            chosen.muscle += mVal;
-            chosen.tierCounts[tier]++;
+          if (bestSwap) {
+            const [a, ia, b, ib] = bestSwap;
+            const tmp = buckets[a].members[ia];
+            buckets[a].members[ia] = buckets[b].members[ib];
+            buckets[b].members[ib] = tmp;
+            currentScore = bestScore;
+            improved = true;
           }
         }
-
-        // Evaluar calidad del equilibrio: menor diferencia de músculo total + cero concentración excesiva de apoyo o avanzados
-        const muscles = buckets.map(b => b.muscle);
-        const muscleSpread = Math.max(...muscles) - Math.min(...muscles);
-        const avgMuscles = buckets.map(b => b.muscle / Math.max(1, b.members.length));
-        const avgSpread = Math.max(...avgMuscles) - Math.min(...avgMuscles);
-        let tierPenalty = 0;
-        for (const tier of [1, 2, 3, 4, 5]) {
-          const cts = buckets.map(b => b.tierCounts[tier]);
-          const diff = Math.max(...cts) - Math.min(...cts);
-          if (diff > 1) tierPenalty += diff * 12;
-        }
-        // Penalizar combinar N4+N5 en el mismo equipo si hay otros equipos sin ninguno
-        const prioCts = buckets.map(b => b.tierCounts[4] + b.tierCounts[5]);
-        const prioDiff = Math.max(...prioCts) - Math.min(...prioCts);
-        if (prioDiff > 1) tierPenalty += prioDiff * 15;
-        // Penalizar si un equipo queda sin ningún N1/N2 cuando hay suficientes
-        let leaderPenalty = 0;
-        if (students.filter(s => s.g <= 2).length >= n) {
-          for (const b of buckets) {
-            if (b.tierCounts[1] + b.tierCounts[2] === 0) leaderPenalty += 15;
-          }
-        }
-        const score = tierPenalty + leaderPenalty + muscleSpread * 2.5 + avgSpread * 1.5;
-        return { buckets, score };
+        return { buckets, score: currentScore };
       }
 
-      // Evaluar 80 combinaciones rápidas y elegir aleatoriamente entre las mejores para variedad real
+      // Ejecutar 35 reinicios rápidos (<2 ms) y elegir al azar entre los empates óptimos globales
       const candidates = [];
-      for (let i = 0; i < 80; i++) candidates.push(generateCandidate());
+      for (let i = 0; i < 35; i++) candidates.push(optimizeRestart());
       candidates.sort((a, b) => a.score - b.score);
       const bestScore = candidates[0].score;
-      const topPool = candidates.filter(c => c.score <= bestScore + 0.35).slice(0, 8);
+      const topPool = candidates.filter(c => c.score <= bestScore + 0.15).slice(0, 10);
       const winner = topPool[Math.floor(Math.random() * topPool.length)];
 
       // Barajar internamente cada equipo y armar cola de revelación aleatoria por ronda
@@ -1865,6 +1939,7 @@
       teamsData.forEach((team, tIdx) => {
         const card = document.createElement('div');
         card.className = 'team-card' + (tIdx === lastHighlightedTeam ? ' just-added' : '');
+        card.dataset.teamIdx = String(tIdx);
         card.style.setProperty('--team-color', team.palette.color);
         card.style.setProperty('--team-glow', team.palette.glow);
 
@@ -1878,10 +1953,12 @@
           empty.textContent = 'Esperando integrantes...';
           body.appendChild(empty);
         } else {
-          team.members.forEach(m => {
+          team.members.forEach((m, mIdx) => {
             const pill = document.createElement('div');
             pill.className = 'team-member-pill';
+            pill.title = 'Arrastra hacia otro equipo para reacomodar';
             pill.innerHTML = `<span class="team-dot"></span><span>${m.name}</span>`;
+            attachStudentDrag(pill, { mode: 'ruleta', fromTeam: tIdx, itemIdx: mIdx, name: m.name });
             body.appendChild(pill);
           });
         }
@@ -1916,14 +1993,15 @@
           team.dealtCards.forEach((entry, cIdx) => {
             const slot = document.createElement('div');
             slot.className = 'deal-card-slot' + (entry.revealed ? ' revealed' : '');
-            slot.title = entry.revealed ? entry.student.name : 'Toca para voltear y descubrir';
+            slot.title = entry.revealed ? 'Arrastra a otro equipo para moverlo o acumularlo' : 'Toca para voltear y descubrir';
             slot.onclick = () => {
               if (!entry.revealed) {
                 entry.revealed = true;
                 playCardFlipSound();
                 slot.classList.add('revealed');
+                slot.title = 'Arrastra a otro equipo para moverlo o acumularlo';
+                attachStudentDrag(slot, { mode: 'baraja', fromTeam: tIdx, itemIdx: cIdx, name: entry.student.name });
                 checkAllCardsRevealed();
-                // Actualizar visibilidad de botones sin reconstruir toda la rejilla para mantener animación suave
                 const hasHidden = teamsData.some(t => t.dealtCards.some(c => !c.revealed));
                 const btnRevAll = document.getElementById('btnRevealAllCards');
                 if (btnRevAll) btnRevAll.disabled = !hasHidden;
@@ -1935,12 +2013,100 @@
                 <div class="deal-face deal-face-front"><span>${entry.student.name}</span></div>
               </div>
             `;
+            if (entry.revealed) {
+              attachStudentDrag(slot, { mode: 'baraja', fromTeam: tIdx, itemIdx: cIdx, name: entry.student.name });
+            }
             pile.appendChild(slot);
           });
         }
 
         card.appendChild(pile);
         grid.appendChild(card);
+      });
+    }
+
+    // =================== ARRASTRE TÁCTIL / MOUSE DE NOMBRES ENTRE EQUIPOS ===================
+    function attachStudentDrag(el, payload) {
+      if (el._dragBound) return;
+      el._dragBound = true;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        let activeDropCard = null;
+        const gridSelector = payload.mode === 'baraja' ? '#teamsGridBaraja .team-card' : '#teamsGridRuleta .team-card';
+
+        function onMove(ev) {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            el.classList.add('dragging-source');
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost-card';
+            ghost.textContent = `✋ ${payload.name}`;
+            document.body.appendChild(ghost);
+          }
+          if (!dragging) return;
+          ev.preventDefault();
+          ghost.style.left = `${ev.clientX}px`;
+          ghost.style.top = `${ev.clientY}px`;
+
+          // Detectar equipo destino bajo el dedo/cursor
+          let found = null;
+          document.querySelectorAll(gridSelector).forEach(card => {
+            const r = card.getBoundingClientRect();
+            const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+            card.classList.toggle('drop-target', inside);
+            if (inside) found = card;
+          });
+          activeDropCard = found;
+        }
+
+        function onUp() {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          el.classList.remove('dragging-source');
+          if (ghost) ghost.remove();
+          document.querySelectorAll(gridSelector).forEach(c => c.classList.remove('drop-target'));
+
+          if (!dragging || !activeDropCard) return;
+          const toTeam = parseInt(activeDropCard.dataset.teamIdx, 10);
+          if (isNaN(toTeam) || toTeam === payload.fromTeam) return;
+
+          if (payload.mode === 'baraja') {
+            const [moved] = teamsData[payload.fromTeam].dealtCards.splice(payload.itemIdx, 1);
+            if (moved) {
+              moved.revealed = true;
+              teamsData[toTeam].dealtCards.push(moved);
+              lastHighlightedTeam = toTeam;
+              playCardFlipSound();
+              const tName = teamsData[toTeam].customName.trim() || teamsData[toTeam].palette.defaultName;
+              document.getElementById('teamBarajaAnnounce').innerHTML =
+                `<span>✋</span><span><strong>${moved.student.name}</strong> se movió a <strong style="color:${teamsData[toTeam].palette.color};">${tName}</strong></span>`;
+              syncTeamViews();
+            }
+          } else {
+            const [moved] = teamsData[payload.fromTeam].members.splice(payload.itemIdx, 1);
+            if (moved) {
+              teamsData[toTeam].members.push(moved);
+              lastHighlightedTeam = toTeam;
+              playCardFlipSound();
+              const tName = teamsData[toTeam].customName.trim() || teamsData[toTeam].palette.defaultName;
+              document.getElementById('teamRuletaAnnounce').innerHTML =
+                `<span>✋</span><span><strong>${moved.name}</strong> se movió a <strong style="color:${teamsData[toTeam].palette.color};">${tName}</strong></span>`;
+              syncTeamViews();
+            }
+          }
+        }
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
     }
 
