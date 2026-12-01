@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <title>Ruleta de Participaciones y Equipos · 3° "A"</title>
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <style>
+    :root {
+      --bg-0: #0f172a;
+      --bg-1: #1e293b;
+      --bg-2: #334155;
+      --border: rgba(148, 163, 184, 0.24);
+      --primary: #2563eb;
+      --primary-hi: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none !important;
+      user-select: none !important;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+    }
+
+    .app-shell {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= BARRA SUPERIOR ================= */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      padding: 0.55rem 1rem;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .bar-left, .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #dbeafe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-1);
+      border: 1.5px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.44rem 0.9rem;
+      border-radius: 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+    }
+
+    .tool-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-1);
+      color: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.42rem 0.82rem;
+      border-radius: 0.65rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-2);
+      border-color: #60a5fa;
+    }
+
+    .tool-btn.muted {
+      opacity: 0.6;
+      color: var(--muted);
+    }
+
+    /* ================= ZONA PRINCIPAL (PANORÁMICA 2:1) ================= */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      padding: 0.85rem 1.1rem;
+      gap: 1.1rem;
+      overflow: hidden;
+    }
+
+    .view-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .view-pane.active {
+      display: flex;
+      gap: 1.15rem;
+      min-height: 0;
+    }
+
+    /* ================= COLUMNA DE LA RULETA ================= */
+    .wheel-col {
+      flex: 0 0 auto;
+      width: min(46vw, 560px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      position: relative;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(42vw, calc(100vh - 155px), 510px);
+      height: min(42vw, calc(100vh - 155px), 510px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 18px solid transparent;
+      border-right: 18px solid transparent;
+      border-top: 34px solid #facc15;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+      z-index: 12;
+      transition: transform 0.06s ease;
+    }
+
+    .wheel-pointer.tick {
+      transform: translateX(-50%) rotate(-14deg);
+    }
+
+    canvas.wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 255, 255, 0.14);
+      display: block;
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      background: radial-gradient(circle at 35% 30%, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .wheel-center-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .wheel-center-btn:active {
+      transform: scale(0.95);
+    }
+
+    .wheel-center-btn.spinning {
+      background: radial-gradient(circle at 35% 30%, #f43f5e 0%, #be123c 100%);
+      animation: pulseStop 0.6s infinite alternate;
+    }
+
+    @keyframes pulseStop {
+      from { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      to { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+    }
+
+    .wheel-hint {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* ================= PANEL DERECHO DE PARTICIPACIONES ================= */
+    .side-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-height: 0;
+    }
+
+    .spotlight-card {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(96, 165, 250, 0.35);
+      border-radius: 1.35rem;
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.9rem;
+      min-height: 235px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .spotlight-card.has-winner {
+      border-color: #facc15;
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.55) 0%, #0f172a 100%);
+    }
+
+    .spotlight-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+    }
+
+    .spotlight-name {
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .spotlight-name.pop {
+      animation: popWinner 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popWinner {
+      0% { transform: scale(0.7); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .winner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      width: 100%;
+    }
+
+    .big-btn {
+      border: none;
+      border-radius: 0.9rem;
+      padding: 0.78rem 1.3rem;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .big-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .big-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .big-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-spin-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-spin-stop {
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.45);
+    }
+
+    .btn-remove {
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      color: #ffffff;
+    }
+
+    .btn-keep {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+    }
+
+    .btn-neutral {
+      background: var(--bg-2);
+      color: #f8fafc;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .info-panel {
+      flex: 1;
+      min-height: 0;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1.5px solid var(--border);
+      border-radius: 1.15rem;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .chips-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0.45rem;
+    }
+
+    .student-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .student-chip.removed {
+      opacity: 0.55;
+      text-decoration: line-through;
+      border-style: dashed;
+      cursor: pointer;
+    }
+
+    .student-chip.removed:hover {
+      opacity: 1;
+      border-color: #34d399;
+      text-decoration: none;
+    }
+
+    .student-chip.recent {
+      border-color: rgba(250, 204, 21, 0.5);
+      background: rgba(250, 204, 21, 0.12);
+      color: #fef08a;
+    }
+
+    /* ================= CONFIGURACIÓN Y REJILLA DE EQUIPOS ================= */
+    .teams-workspace {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .teams-toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid var(--border);
+      border-radius: 1rem;
+      padding: 0.55rem 0.9rem;
+    }
+
+    .team-count-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .count-lbl {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-right: 0.2rem;
+    }
+
+    .num-pill {
+      width: 38px;
+      height: 36px;
+      border-radius: 0.6rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .num-pill:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .num-pill.active {
+      background: #f59e0b;
+      border-color: #fef08a;
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .teams-announce {
+      flex-shrink: 0;
+      min-height: 46px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(96, 165, 250, 0.35);
+      border-radius: 0.85rem;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .teams-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      overflow-y: auto;
+      align-content: start;
+      padding-right: 2px;
+    }
+
+    .team-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 2.5px solid var(--team-color, #3b82f6);
+      border-radius: 1.05rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-card.just-added {
+      transform: scale(1.03);
+      box-shadow: 0 0 24px var(--team-glow, rgba(59, 130, 246, 0.55));
+    }
+
+    .team-card-head {
+      background: var(--team-color, #3b82f6);
+      color: #ffffff;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .team-card-head.dark-text {
+      color: #0f172a;
+    }
+
+    .team-name-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      outline: none;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    .team-card-head.dark-text .team-name-input {
+      background: rgba(15, 23, 42, 0.12);
+      border-color: rgba(15, 23, 42, 0.25);
+    }
+
+    .team-name-input:focus {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #0f172a;
+    }
+
+    .team-count-badge {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .team-members {
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      min-height: 112px;
+    }
+
+    .team-member-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.65rem;
+      border-radius: 0.65rem;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      animation: slideInMember 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideInMember {
+      0% { transform: translateY(-10px) scale(0.88); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .team-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--team-color, #3b82f6);
+      flex-shrink: 0;
+    }
+
+    /* ================= MODO BARAJA DE CARTAS ================= */
+    .cards-stage-col {
+      flex: 0 0 auto;
+      width: min(35vw, 370px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1.5px solid var(--border);
+      border-radius: 1.35rem;
+      padding: 1.2rem;
+    }
+
+    .deck-arena {
+      position: relative;
+      width: 220px;
+      height: 295px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .deck-stack-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.2rem;
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+      border: 3px solid rgba(147, 197, 253, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-stack-layer.layer-3 { transform: translate(8px, 8px); opacity: 0.55; }
+    .deck-stack-layer.layer-2 { transform: translate(4px, 4px); opacity: 0.8; }
+
+    .deck-top-card {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .deck-top-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.1rem;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 14px,
+        #1d4ed8 14px,
+        #1d4ed8 28px
+      );
+      border: 4px solid #93c5fd;
+      color: #ffffff;
+    }
+
+    .card-back-inner {
+      background: rgba(15, 23, 42, 0.86);
+      border: 2px solid #60a5fa;
+      border-radius: 0.9rem;
+      padding: 1.25rem 1rem;
+      width: 100%;
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      color: #0f172a;
+      border: 5px solid var(--card-team-color, #3b82f6);
+      gap: 0.75rem;
+    }
+
+    .card-front-badge {
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: var(--card-team-color, #3b82f6);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .card-front-badge.dark-text {
+      color: #0f172a;
+    }
+
+    .card-front-name {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .deck-empty-box {
+      position: absolute;
+      inset: 0;
+      border-radius: 1.2rem;
+      border: 3px dashed rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: #94a3b8;
+      font-weight: 800;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .deck-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    /* ================= MODAL DE ASISTENCIA ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: #1e293b;
+      border: 2px solid rgba(96, 165, 250, 0.45);
+      border-radius: 1.35rem;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .roster-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: left;
+    }
+
+    .roster-toggle.present {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .roster-toggle:not(.present) {
+      opacity: 0.5;
+    }
+
+    .add-student-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .add-student-input {
+      flex: 1;
+      padding: 0.55rem 0.8rem;
+      border-radius: 0.7rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    @media (max-width: 900px) {
+      .view-pane.active { flex-direction: column; overflow-y: auto; }
+      .wheel-col, .cards-stage-col { width: 100%; }
+      .wheel-wrap { width: 290px; height: 290px; }
+      .roster-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR -->
+    <header class="top-bar">
+      <div class="bar-left">
+        <div class="brand-pill">🎡 Ruleta y Equipos · 3° "A"</div>
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tabParticipacion" onclick="switchMode('participacion')">🎡 Participaciones</button>
+          <button type="button" class="mode-tab" id="tabEquiposRuleta" onclick="switchMode('equipos_ruleta')">🎯 Equipos · Ruleta</button>
+          <button type="button" class="mode-tab" id="tabEquiposBaraja" onclick="switchMode('equipos_baraja')">🃏 Equipos · Baraja</button>
+        </div>
+      </div>
+
+      <div class="bar-right">
+        <button type="button" class="tool-btn" id="btnAttendance" onclick="openAttendanceModal()">👥 Asistencia (14/14)</button>
+        <button type="button" class="tool-btn" id="btnSound" onclick="toggleSound()">🔊 Sonido</button>
+        <a href="../../../index.html" class="tool-btn">← Portal</a>
+      </div>
+    </header>
+
+    <!-- ZONA DE TRABAJO -->
+    <main class="main-stage">
+
+      <!-- ==================== MODO 1: PARTICIPACIONES ==================== -->
+      <section class="view-pane active" id="paneParticipacion">
+        <div class="wheel-col">
+          <div class="wheel-wrap" onclick="handleParticipationWheelTap()">
+            <div class="wheel-pointer" id="partPointer"></div>
+            <canvas class="wheel-canvas" id="partWheelCanvas" width="640" height="640"></canvas>
+            <button type="button" class="wheel-center-btn" id="partCenterBtn" onclick="event.stopPropagation(); handleParticipationWheelTap();">
+              <span>GIRAR</span>
+            </button>
+          </div>
+          <div class="wheel-hint">Toca para girar rápido · Vuelve a tocar para detener al instante</div>
+        </div>
+
+        <div class="side-col">
+          <div class="spotlight-card" id="partSpotlight">
+            <div class="spotlight-label" id="partSpotLabel">Turno de Participación</div>
+            <div class="spotlight-name" id="partSpotName">¿Quién participa?</div>
+            <div class="winner-actions" id="partMainActions">
+              <button type="button" class="big-btn btn-spin-primary" id="btnPartSpin" onclick="handleParticipationWheelTap()">🎡 Girar Ruleta</button>
+            </div>
+            <div class="winner-actions" id="partPostActions" style="display: none;">
+              <button type="button" class="big-btn btn-remove" onclick="removeSelectedParticipant()">🗑️ Quitar de la ruleta</button>
+              <button type="button" class="big-btn btn-keep" onclick="keepSelectedAndContinue()">🔄 Dejar en la ruleta y seguir</button>
+            </div>
+          </div>
+
+          <div class="info-panel">
+            <div class="panel-head">
+              <div class="panel-title" id="partPoolTitle">En la ruleta (14)</div>
+              <div style="display:flex; gap:0.45rem;">
+                <button type="button" class="tool-btn" id="btnRestoreAll" onclick="restoreAllParticipants()" style="display:none;">↩ Restaurar todos</button>
+                <button type="button" class="tool-btn" onclick="resetRecentHistory()" title="Limpiar historial de turnos recientes">🧹 Limpiar historial</button>
+              </div>
+            </div>
+            <div class="chips-scroll" id="partRosterChips"></div>
+            <div style="border-top: 1px solid rgba(148,163,184,0.2); padding-top: 0.5rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span style="font-size:0.78rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">Últimos turnos:</span>
+              <div id="partHistoryStrip" style="display:flex; gap:0.35rem; flex-wrap:wrap; font-size:0.82rem; color:#cbd5e1;">Sin giros aún</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODO 2: EQUIPOS POR RULETA ==================== -->
+      <section class="view-pane" id="paneEquiposRuleta">
+        <div class="wheel-col">
+          <div class="wheel-wrap" onclick="handleTeamWheelTap()">
+            <div class="wheel-pointer" id="teamPointer"></div>
+            <canvas class="wheel-canvas" id="teamWheelCanvas" width="640" height="640"></canvas>
+            <button type="button" class="wheel-center-btn" id="teamCenterBtn" onclick="event.stopPropagation(); handleTeamWheelTap();">
+              <span>GIRAR</span>
+            </button>
+          </div>
+          <div class="wheel-hint" id="teamWheelHint">Toca para sortear al siguiente integrante · Vuelve a tocar para detener</div>
+        </div>
+
+        <div class="teams-workspace">
+          <div class="teams-toolbar">
+            <div class="team-count-group" id="teamCountPillsRuleta">
+              <span class="count-lbl">Equipos:</span>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="tool-btn" id="btnTeamSpinFast" onclick="assignAllRemainingWheel()">⚡ Completar todos</button>
+              <button type="button" class="tool-btn" onclick="resetTeamSession()">🔄 Nuevo sorteo</button>
+            </div>
+          </div>
+
+          <div class="teams-announce" id="teamRuletaAnnounce">Elige el número de equipos y gira la ruleta para descubrir cada equipo.</div>
+
+          <div class="teams-grid" id="teamsGridRuleta"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODO 3: EQUIPOS POR BARAJA ==================== -->
+      <section class="view-pane" id="paneEquiposBaraja">
+        <div class="cards-stage-col">
+          <div style="font-size:0.85rem; font-weight:800; color:#93c5fd; text-transform:uppercase; letter-spacing:0.06em;">Baraja de Nombres</div>
+
+          <div class="deck-arena" id="deckArena" onclick="dealOneCard()">
+            <div class="deck-stack-layer layer-3" id="deckLayer3"></div>
+            <div class="deck-stack-layer layer-2" id="deckLayer2"></div>
+            <div class="deck-top-card" id="deckTopCard">
+              <div class="card-face card-back">
+                <div class="card-back-inner">
+                  <div style="font-size:2.6rem; margin-bottom:0.35rem;">🃏</div>
+                  <div style="font-size:1.15rem; font-weight:900; color:#ffffff;">3° "A"</div>
+                  <div id="deckRemainLabel" style="font-size:0.88rem; color:#93c5fd; font-weight:700; margin-top:0.35rem;">14 cartas</div>
+                </div>
+              </div>
+              <div class="card-face card-front" id="deckCardFront">
+                <div class="card-front-badge" id="deckCardTeamBadge">Equipo Rojo</div>
+                <div class="card-front-name" id="deckCardStudentName">Nombre</div>
+                <div style="font-size:0.84rem; color:#64748b; font-weight:700;">Asignado al equipo</div>
+              </div>
+            </div>
+            <div class="deck-empty-box" id="deckEmptyBox">
+              <div style="font-size:2.4rem;">✅</div>
+              <div>¡Baraja repartida por completo!</div>
+            </div>
+          </div>
+
+          <div class="deck-controls">
+            <button type="button" class="big-btn btn-spin-primary" id="btnDealOne" onclick="dealOneCard()">🃏 Sacar 1 carta</button>
+            <button type="button" class="big-btn btn-keep" id="btnDealAll" onclick="dealAllCardsAnimated()">⚡ Repartir toda la baraja</button>
+            <button type="button" class="big-btn btn-neutral" onclick="resetTeamSession()">🔄 Barajar de nuevo</button>
+          </div>
+        </div>
+
+        <div class="teams-workspace">
+          <div class="teams-toolbar">
+            <div class="team-count-group" id="teamCountPillsBaraja">
+              <span class="count-lbl">Equipos:</span>
+            </div>
+            <div style="font-size:0.82rem; color:#94a3b8; font-weight:700;">✏️ Toca el nombre de cualquier equipo para editarlo</div>
+          </div>
+
+          <div class="teams-announce" id="teamBarajaAnnounce">Toca la baraja para repartir cartas a cada equipo por color.</div>
+
+          <div class="teams-grid" id="teamsGridBaraja"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE ASISTENCIA -->
+  <div class="modal-overlay" id="attendanceModal" onclick="if (event.target === this) closeAttendanceModal()">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:900; color:#ffffff;">👥 Asistencia de 3° "A"</h2>
+          <p style="font-size:0.82rem; color:#94a3b8;">Desmarca a quien haya faltado hoy para no incluirlo en la ruleta ni en los equipos.</p>
+        </div>
+        <button type="button" class="tool-btn" onclick="closeAttendanceModal()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:0.5rem;">
+        <button type="button" class="tool-btn" onclick="setAllAttendance(true)">✅ Marcar todos</button>
+        <button type="button" class="tool-btn" onclick="setAllAttendance(false)">⬜ Desmarcar todos</button>
+      </div>
+
+      <div class="roster-grid" id="attendanceGrid"></div>
+
+      <div class="add-student-row">
+        <input type="text" id="newStudentInput" class="add-student-input" placeholder="Agregar alumno invitado o nuevo..." maxlength="24" onkeydown="if (event.key === 'Enter') addCustomStudent()">
+        <button type="button" class="tool-btn" onclick="addCustomStudent()">➕ Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('contextmenu', e => e.preventDefault());
+
+    // =================== MATRÍCULA REAL 3° "A" (14 ALUMNOS ACTIVOS) ===================
+    // Perfil interno silencioso para equilibrio automático de equipos (nunca se muestra en interfaz)
+    const INITIAL_ROSTER = [
+      { id: 'estrella',   name: 'Estrella',    g: 1, present: true },
+      { id: 'alexander',  name: 'Alexander',   g: 1, present: true },
+      { id: 'brianna',    name: 'Brianna',     g: 1, present: true },
+      { id: 'jarol',      name: 'Jarol',       g: 1, present: true },
+      { id: 'yamileth',   name: 'Yamileth',    g: 2, present: true },
+      { id: 'naomi',      name: 'Naomi',       g: 2, present: true },
+      { id: 'keyla',      name: 'Keyla',       g: 2, present: true },
+      { id: 'jesus',      name: 'Jesús',       g: 2, present: true },
+      { id: 'adriel',     name: 'Adriel',      g: 3, present: true },
+      { id: 'dalary',     name: 'Dalary',      g: 3, present: true },
+      { id: 'josemanuel', name: 'José Manuel', g: 3, present: true },
+      { id: 'aurora',     name: 'Aurora',      g: 3, present: true },
+      { id: 'daniel',     name: 'Daniel',      g: 3, present: true },
+      { id: 'gael',       name: 'Gael',        g: 3, present: true }
+    ];
+
+    const TEAM_PALETTE = [
+      { key: 'rojo',     defaultName: 'Equipo Rojo',     emoji: '🔴', color: '#ef4444', glow: 'rgba(239, 68, 68, 0.5)',   darkText: false },
+      { key: 'azul',     defaultName: 'Equipo Azul',     emoji: '🔵', color: '#3b82f6', glow: 'rgba(59, 130, 246, 0.5)',  darkText: false },
+      { key: 'verde',    defaultName: 'Equipo Verde',    emoji: '🟢', color: '#10b981', glow: 'rgba(16, 185, 129, 0.5)',  darkText: false },
+      { key: 'amarillo', defaultName: 'Equipo Amarillo', emoji: '🟡', color: '#eab308', glow: 'rgba(234, 179, 8, 0.5)',   darkText: true  },
+      { key: 'morado',   defaultName: 'Equipo Morado',   emoji: '🟣', color: '#8b5cf6', glow: 'rgba(139, 92, 246, 0.5)',  darkText: false },
+      { key: 'naranja',  defaultName: 'Equipo Naranja',  emoji: '🟠', color: '#f97316', glow: 'rgba(249, 115, 22, 0.5)',  darkText: false },
+      { key: 'turquesa', defaultName: 'Equipo Turquesa', emoji: '🩵', color: '#06b6d4', glow: 'rgba(6, 182, 212, 0.5)',   darkText: true  }
+    ];
+
+    const WHEEL_SLICE_COLORS = [
+      '#2563eb', '#0d9488', '#d97706', '#e11d48', '#7c3aed',
+      '#059669', '#ea580c', '#0284c7', '#c026d3', '#ca8a04',
+      '#dc2626', '#4f46e5', '#16a34a', '#0891b2'
+    ];
+
+    let roster = INITIAL_ROSTER.map(s => ({ ...s }));
+    let currentMode = 'participacion'; // 'participacion' | 'equipos_ruleta' | 'equipos_baraja'
+    let soundEnabled = true;
+
+    // =================== AUDIO SINTETIZADO OFFLINE (WEB AUDIO API) ===================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTickSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.032);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      } catch (e) {}
+    }
+
+    function playWinChime() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const now = ctx.currentTime + i * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function playCardFlipSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSound');
+      btn.textContent = soundEnabled ? '🔊 Sonido' : '🔇 Silencio';
+      btn.classList.toggle('muted', !soundEnabled);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getPresentStudents() {
+      return roster.filter(s => s.present);
+    }
+
+    // =================== MOTOR UNIVERSAL DE RULETA RÁPIDA CON FRENO AL 2° TOQUE ===================
+    function createWheelController(canvasId, pointerId, centerBtnId) {
+      return {
+        canvasId,
+        pointerId,
+        centerBtnId,
+        items: [],
+        angle: 0, // radianes
+        state: 'idle', // 'idle' | 'spinning' | 'braking'
+        spinStartTs: 0,
+        brakeStartTs: 0,
+        brakeDuration: 620,
+        brakeStartAngle: 0,
+        brakeTargetAngle: 0,
+        speed: 19.5, // rad/s giro rápido
+        autoBrakeMs: 1350,
+        targetIndex: -1,
+        lastTickIdx: -1,
+        rafId: null,
+        onComplete: null
+      };
+    }
+
+    const partWheel = createWheelController('partWheelCanvas', 'partPointer', 'partCenterBtn');
+    const teamWheel = createWheelController('teamWheelCanvas', 'teamPointer', 'teamCenterBtn');
+
+    function getSliceIndexAtPointer(angle, count) {
+      if (count <= 0) return -1;
+      const slice = (Math.PI * 2) / count;
+      // El puntero está arriba (-Math.PI / 2)
+      let rel = (-Math.PI / 2 - angle) % (Math.PI * 2);
+      if (rel < 0) rel += Math.PI * 2;
+      return Math.floor(rel / slice) % count;
+    }
+
+    function drawWheel(ctrl) {
+      const canvas = document.getElementById(ctrl.canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(cx, cy) - 10;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const items = ctrl.items;
+      const n = items.length;
+      if (n === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 28px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('¡Todos listos!', cx, cy);
+        return;
+      }
+
+      const slice = (Math.PI * 2) / n;
+      for (let i = 0; i < n; i++) {
+        const startA = ctrl.angle + i * slice;
+        const endA = startA + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startA, endA);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_SLICE_COLORS[i % WHEEL_SLICE_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.stroke();
+
+        // Nombre legible
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startA + slice / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        const fontSize = n <= 6 ? 30 : n <= 10 ? 25 : 22;
+        ctx.font = `900 ${fontSize}px Segoe UI, system-ui, sans-serif`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(items[i].name, radius - 22, 0);
+        ctx.restore();
+      }
+
+      // Borde exterior pulido
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#f8fafc';
+      ctx.stroke();
+    }
+
+    function startWheelSpin(ctrl, targetIndex, onComplete) {
+      if (ctrl.items.length === 0) return;
+      if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+
+      ctrl.state = 'spinning';
+      ctrl.targetIndex = targetIndex;
+      ctrl.onComplete = onComplete;
+      ctrl.spinStartTs = performance.now();
+      ctrl.lastTickIdx = getSliceIndexAtPointer(ctrl.angle, ctrl.items.length);
+
+      const btn = document.getElementById(ctrl.centerBtnId);
+      if (btn) {
+        btn.classList.add('spinning');
+        btn.innerHTML = '<span>PARAR</span>';
+      }
+
+      let lastTs = ctrl.spinStartTs;
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (ctrl.state === 'spinning') {
+          ctrl.angle += ctrl.speed * dt;
+          if (now - ctrl.spinStartTs >= ctrl.autoBrakeMs) {
+            beginWheelBrake(ctrl, now, 760);
+          }
+        } else if (ctrl.state === 'braking') {
+          const t = Math.min(1, (now - ctrl.brakeStartTs) / ctrl.brakeDuration);
+          // Curva cúbica suave de frenado rápido
+          const eased = 1 - Math.pow(1 - t, 3);
+          ctrl.angle = ctrl.brakeStartAngle + (ctrl.brakeTargetAngle - ctrl.brakeStartAngle) * eased;
+
+          if (t >= 1) {
+            ctrl.state = 'idle';
+            ctrl.angle = ctrl.brakeTargetAngle % (Math.PI * 2);
+            drawWheel(ctrl);
+            if (btn) {
+              btn.classList.remove('spinning');
+              btn.innerHTML = '<span>GIRAR</span>';
+            }
+            playWinChime();
+            const cb = ctrl.onComplete;
+            ctrl.onComplete = null;
+            if (typeof cb === 'function') cb(ctrl.items[ctrl.targetIndex], ctrl.targetIndex);
+            return;
+          }
+        }
+
+        const curIdx = getSliceIndexAtPointer(ctrl.angle, ctrl.items.length);
+        if (curIdx !== ctrl.lastTickIdx) {
+          ctrl.lastTickIdx = curIdx;
+          playTickSound();
+          const ptr = document.getElementById(ctrl.pointerId);
+          if (ptr) {
+            ptr.classList.add('tick');
+            setTimeout(() => ptr.classList.remove('tick'), 55);
+          }
+        }
+
+        drawWheel(ctrl);
+        ctrl.rafId = requestAnimationFrame(frame);
+      }
+
+      ctrl.rafId = requestAnimationFrame(frame);
+    }
+
+    function beginWheelBrake(ctrl, nowTs, durationMs = 540) {
+      if (ctrl.state !== 'spinning') return;
+      ctrl.state = 'braking';
+      ctrl.brakeStartTs = nowTs || performance.now();
+      ctrl.brakeDuration = durationMs;
+      ctrl.brakeStartAngle = ctrl.angle;
+
+      const n = ctrl.items.length;
+      const slice = (Math.PI * 2) / n;
+      // Apuntar ligeramente aleatorio dentro del 60% central de la rebanada ganadora
+      const offsetWithinSlice = (0.22 + Math.random() * 0.56) * slice;
+      const desiredAngleMod = ((-Math.PI / 2) - (ctrl.targetIndex * slice + offsetWithinSlice)) % (Math.PI * 2);
+
+      let currentMod = ctrl.angle % (Math.PI * 2);
+      if (currentMod < 0) currentMod += Math.PI * 2;
+      let targetMod = desiredAngleMod;
+      if (targetMod < 0) targetMod += Math.PI * 2;
+
+      let delta = targetMod - currentMod;
+      if (delta <= 0) delta += Math.PI * 2;
+      // Añadir 1 vuelta extra para frenado natural pero ágil
+      ctrl.brakeTargetAngle = ctrl.angle + delta + Math.PI * 2;
+    }
+
+    function stopWheelImmediate(ctrl) {
+      if (ctrl.rafId) {
+        cancelAnimationFrame(ctrl.rafId);
+        ctrl.rafId = null;
+      }
+      ctrl.state = 'idle';
+      ctrl.onComplete = null;
+      const btn = document.getElementById(ctrl.centerBtnId);
+      if (btn) {
+        btn.classList.remove('spinning');
+        btn.innerHTML = '<span>GIRAR</span>';
+      }
+    }
+
+    // =================== MODO 1: RULETA DE PARTICIPACIONES (COOLDOWN 5 TURNOS) ===================
+    let removedParticipantIds = new Set();
+    let recentParticipantHistory = []; // últimos 5 turnos: índice 0 es el más reciente
+    let lastSelectedParticipant = null;
+
+    function getActiveParticipants() {
+      return getPresentStudents().filter(s => !removedParticipantIds.has(s.id));
+    }
+
+    // Selección ponderada: si salió en los últimos 5 turnos, probabilidad drásticamente menor
+    function pickWeightedParticipantIndex(list) {
+      if (list.length <= 1) return 0;
+      const recencyWeights = [2, 5, 10, 16, 22]; // 1 turno atrás -> 5 turnos atrás; fuera de últimos 5 -> 100
+      const weights = list.map(st => {
+        const recentIdx = recentParticipantHistory.indexOf(st.id);
+        if (recentIdx === -1) return 100;
+        return recencyWeights[Math.min(recentIdx, recencyWeights.length - 1)];
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < weights.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return i;
+      }
+      return list.length - 1;
+    }
+
+    function syncParticipationUI() {
+      const present = getPresentStudents();
+      const active = getActiveParticipants();
+      partWheel.items = active;
+      drawWheel(partWheel);
+
+      document.getElementById('partPoolTitle').textContent = `En la ruleta (${active.length} de ${present.length})`;
+      document.getElementById('btnRestoreAll').style.display = removedParticipantIds.size > 0 ? 'inline-flex' : 'none';
+
+      const chipsEl = document.getElementById('partRosterChips');
+      chipsEl.innerHTML = '';
+      present.forEach(st => {
+        const isRemoved = removedParticipantIds.has(st.id);
+        const isRecent = !isRemoved && recentParticipantHistory.includes(st.id);
+        const chip = document.createElement('span');
+        chip.className = 'student-chip' + (isRemoved ? ' removed' : '') + (isRecent ? ' recent' : '');
+        chip.textContent = st.name;
+        if (isRemoved) {
+          chip.title = 'Toca para regresar a la ruleta';
+          chip.onclick = () => {
+            removedParticipantIds.delete(st.id);
+            syncParticipationUI();
+          };
+        }
+        chipsEl.appendChild(chip);
+      });
+
+      const histEl = document.getElementById('partHistoryStrip');
+      if (recentParticipantHistory.length === 0) {
+        histEl.textContent = 'Sin giros aún';
+      } else {
+        histEl.innerHTML = recentParticipantHistory.map((id, idx) => {
+          const st = roster.find(s => s.id === id);
+          return `<span style="padding:0.15rem 0.5rem; border-radius:999px; background:rgba(255,255,255,0.08); font-weight:700;">${idx + 1}. ${st ? st.name : id}</span>`;
+        }).join('');
+      }
+    }
+
+    function handleParticipationWheelTap() {
+      if (partWheel.state === 'spinning') {
+        // 2° toque: frenar rápido al instante
+        beginWheelBrake(partWheel, performance.now(), 480);
+        return;
+      }
+      if (partWheel.state === 'braking') return;
+
+      const active = getActiveParticipants();
+      if (active.length === 0) {
+        restoreAllParticipants();
+        return;
+      }
+
+      lastSelectedParticipant = null;
+      document.getElementById('partSpotlight').classList.remove('has-winner');
+      document.getElementById('partSpotLabel').textContent = 'Girando...';
+      document.getElementById('partSpotName').textContent = '···';
+      document.getElementById('partPostActions').style.display = 'none';
+      document.getElementById('partMainActions').style.display = 'flex';
+      const spinBtn = document.getElementById('btnPartSpin');
+      spinBtn.className = 'big-btn btn-spin-stop';
+      spinBtn.textContent = '⏹ Detener Ahora';
+
+      const targetIdx = pickWeightedParticipantIndex(active);
+      startWheelSpin(partWheel, targetIdx, (winner) => {
+        lastSelectedParticipant = winner;
+        recentParticipantHistory = [winner.id, ...recentParticipantHistory.filter(x => x !== winner.id)].slice(0, 5);
+
+        const spotCard = document.getElementById('partSpotlight');
+        const spotName = document.getElementById('partSpotName');
+        spotCard.classList.add('has-winner');
+        document.getElementById('partSpotLabel').textContent = '✨ Participa ahora';
+        spotName.textContent = winner.name;
+        spotName.classList.remove('pop');
+        void spotName.offsetWidth;
+        spotName.classList.add('pop');
+
+        document.getElementById('partMainActions').style.display = 'none';
+        document.getElementById('partPostActions').style.display = 'flex';
+        syncParticipationUI();
+      });
+    }
+
+    function removeSelectedParticipant() {
+      if (lastSelectedParticipant) {
+        removedParticipantIds.add(lastSelectedParticipant.id);
+        lastSelectedParticipant = null;
+      }
+      resetSpotlightToReady();
+      syncParticipationUI();
+    }
+
+    function keepSelectedAndContinue() {
+      lastSelectedParticipant = null;
+      resetSpotlightToReady();
+      syncParticipationUI();
+    }
+
+    function resetSpotlightToReady() {
+      document.getElementById('partSpotlight').classList.remove('has-winner');
+      document.getElementById('partSpotLabel').textContent = 'Turno de Participación';
+      document.getElementById('partSpotName').textContent = 'Listo para girar';
+      document.getElementById('partPostActions').style.display = 'none';
+      document.getElementById('partMainActions').style.display = 'flex';
+      const spinBtn = document.getElementById('btnPartSpin');
+      spinBtn.className = 'big-btn btn-spin-primary';
+      spinBtn.textContent = '🎡 Girar Ruleta';
+    }
+
+    function restoreAllParticipants() {
+      removedParticipantIds.clear();
+      lastSelectedParticipant = null;
+      resetSpotlightToReady();
+      syncParticipationUI();
+    }
+
+    function resetRecentHistory() {
+      recentParticipantHistory = [];
+      syncParticipationUI();
+    }
+
+    // =================== MOTOR EQUILIBRADO SILENCIOSO DE EQUIPOS (RULETA + BARAJA) ===================
+    let numTeams = 4;
+    let teamsData = [];        // [{ palette, customName, members: [] }]
+    let revealQueue = [];      // [{ student, teamIndex }] orden en el que se descubren
+    let teamWheelVisualOrder = []; // orden visual estable y mezclado en la ruleta
+    let lastHighlightedTeam = -1;
+    let isAutoDealingCards = false;
+    let cardFlipLocked = false;
+
+    // Genera asignación balanceada por niveles internos (g: 1 avanzado, 2 intermedio, 3 apoyo)
+    // y baraja el orden de revelación para que parezca 100% aleatorio ante el grupo
+    function buildBalancedTeamPlan(students, count) {
+      const n = Math.max(2, Math.min(7, count));
+      const t1 = shuffle(students.filter(s => s.g === 1));
+      const t2 = shuffle(students.filter(s => s.g === 2));
+      const t3 = shuffle(students.filter(s => s.g === 3));
+      const ordered = [...t1, ...t2, ...t3];
+
+      const buckets = Array.from({ length: n }, () => []);
+      // Draft en serpiente para balancear tanto nivel como tamaño de equipo
+      let idx = 0;
+      let round = 0;
+      while (idx < ordered.length) {
+        const order = Array.from({ length: n }, (_, k) => k);
+        if (round % 2 === 1) order.reverse();
+        for (const teamIdx of order) {
+          if (idx >= ordered.length) break;
+          buckets[teamIdx].push(ordered[idx++]);
+        }
+        round++;
+      }
+
+      // Barajar internamente cada equipo para que no salgan ordenados por nivel
+      const teamQueues = buckets.map(b => shuffle(b));
+      // Armar cola de revelación intercalando equipos en orden aleatorio por ronda
+      const queue = [];
+      let stillHas = true;
+      while (stillHas) {
+        stillHas = false;
+        const roundOrder = shuffle(Array.from({ length: n }, (_, k) => k));
+        for (const tIdx of roundOrder) {
+          if (teamQueues[tIdx].length > 0) {
+            queue.push({ student: teamQueues[tIdx].pop(), teamIndex: tIdx });
+            stillHas = true;
+          }
+        }
+      }
+      return queue;
+    }
+
+    function initTeamCountPills() {
+      ['teamCountPillsRuleta', 'teamCountPillsBaraja'].forEach(containerId => {
+        const wrap = document.getElementById(containerId);
+        wrap.innerHTML = '<span class="count-lbl">Equipos:</span>';
+        for (let k = 2; k <= 7; k++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'num-pill' + (k === numTeams ? ' active' : '');
+          b.textContent = String(k);
+          b.onclick = () => setTeamCount(k);
+          wrap.appendChild(b);
+        }
+      });
+    }
+
+    function setTeamCount(k) {
+      numTeams = k;
+      initTeamCountPills();
+      resetTeamSession();
+    }
+
+    function resetTeamSession() {
+      stopWheelImmediate(teamWheel);
+      isAutoDealingCards = false;
+      cardFlipLocked = false;
+      lastHighlightedTeam = -1;
+
+      const present = getPresentStudents();
+      const palettes = TEAM_PALETTE.slice(0, numTeams);
+      // Conservar nombres personalizados si el número de equipos no cambió
+      const prevNames = teamsData.map(t => t.customName);
+      teamsData = palettes.map((pal, i) => ({
+        palette: pal,
+        customName: prevNames[i] || pal.defaultName,
+        members: []
+      }));
+
+      revealQueue = buildBalancedTeamPlan(present, numTeams);
+      teamWheelVisualOrder = shuffle(present);
+
+      // Reset visual de la baraja
+      const topCard = document.getElementById('deckTopCard');
+      if (topCard) topCard.classList.remove('flipped');
+
+      document.getElementById('teamRuletaAnnounce').textContent = `Listo para formar ${numTeams} equipos (${present.length} alumnos). Gira la ruleta para empezar.`;
+      document.getElementById('teamBarajaAnnounce').textContent = `Baraja lista con ${present.length} cartas para ${numTeams} equipos. Toca el mazo para repartir.`;
+
+      syncTeamViews();
+    }
+
+    function syncTeamViews() {
+      // Ruleta muestra los alumnos que faltan por asignar conservando orden visual estable mezclado
+      const remainingIds = new Set(revealQueue.map(entry => entry.student.id));
+      const remainingStudents = teamWheelVisualOrder.filter(s => remainingIds.has(s.id));
+      teamWheel.items = remainingStudents;
+      drawWheel(teamWheel);
+
+      const hint = document.getElementById('teamWheelHint');
+      if (remainingStudents.length === 0) {
+        hint.textContent = '¡Todos los equipos quedaron completos! Puedes editar sus nombres arriba.';
+      } else {
+        hint.textContent = `Faltan ${remainingStudents.length} alumnos por asignar · Toca para girar o detener`;
+      }
+
+      // Estado visual de la baraja
+      const rem = revealQueue.length;
+      document.getElementById('deckRemainLabel').textContent = `${rem} ${rem === 1 ? 'carta' : 'cartas'}`;
+      document.getElementById('deckLayer3').style.display = rem >= 3 ? 'block' : 'none';
+      document.getElementById('deckLayer2').style.display = rem >= 2 ? 'block' : 'none';
+      document.getElementById('deckTopCard').style.display = rem >= 1 ? 'block' : 'none';
+      document.getElementById('deckEmptyBox').style.display = rem === 0 ? 'flex' : 'none';
+      document.getElementById('btnDealOne').disabled = rem === 0 || isAutoDealingCards;
+      document.getElementById('btnDealAll').disabled = rem === 0 || isAutoDealingCards;
+      document.getElementById('btnTeamSpinFast').disabled = rem === 0;
+
+      renderTeamsGrid('teamsGridRuleta');
+      renderTeamsGrid('teamsGridBaraja');
+    }
+
+    function renderTeamsGrid(containerId) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      teamsData.forEach((team, tIdx) => {
+        const card = document.createElement('div');
+        card.className = 'team-card' + (tIdx === lastHighlightedTeam ? ' just-added' : '');
+        card.style.setProperty('--team-color', team.palette.color);
+        card.style.setProperty('--team-glow', team.palette.glow);
+
+        const head = document.createElement('div');
+        head.className = 'team-card-head' + (team.palette.darkText ? ' dark-text' : '');
+
+        const emoji = document.createElement('span');
+        emoji.textContent = team.palette.emoji;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'team-name-input';
+        input.value = team.customName;
+        input.maxLength = 24;
+        input.setAttribute('aria-label', `Nombre del equipo ${tIdx + 1}`);
+        input.oninput = (e) => {
+          team.customName = e.target.value;
+          // Sincronizar también el input de la otra vista
+          const otherId = containerId === 'teamsGridRuleta' ? 'teamsGridBaraja' : 'teamsGridRuleta';
+          const otherInputs = document.querySelectorAll(`#${otherId} .team-name-input`);
+          if (otherInputs[tIdx] && otherInputs[tIdx].value !== e.target.value) {
+            otherInputs[tIdx].value = e.target.value;
+          }
+        };
+
+        const badge = document.createElement('span');
+        badge.className = 'team-count-badge';
+        badge.textContent = `${team.members.length}`;
+
+        head.appendChild(emoji);
+        head.appendChild(input);
+        head.appendChild(badge);
+
+        const body = document.createElement('div');
+        body.className = 'team-members';
+        if (team.members.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'color:#64748b; font-size:0.84rem; font-style:italic; padding:0.4rem 0;';
+          empty.textContent = 'Esperando integrantes...';
+          body.appendChild(empty);
+        } else {
+          team.members.forEach(m => {
+            const pill = document.createElement('div');
+            pill.className = 'team-member-pill';
+            pill.innerHTML = `<span class="team-dot"></span><span>${m.name}</span>`;
+            body.appendChild(pill);
+          });
+        }
+
+        card.appendChild(head);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    // ---- MODO 2: GIRO DE RULETA PARA EQUIPOS ----
+    function handleTeamWheelTap() {
+      if (teamWheel.state === 'spinning') {
+        beginWheelBrake(teamWheel, performance.now(), 450);
+        return;
+      }
+      if (teamWheel.state === 'braking') return;
+      if (revealQueue.length === 0) return;
+
+      // Siempre aterrizamos en el siguiente elemento del plan balanceado (índice 0 de revealQueue)
+      const nextAssignment = revealQueue[0];
+      const targetIdx = teamWheel.items.findIndex(s => s.id === nextAssignment.student.id);
+      if (targetIdx < 0) return;
+
+      document.getElementById('teamRuletaAnnounce').textContent = '🎡 Girando ruleta... toca de nuevo para detener';
+
+      startWheelSpin(teamWheel, targetIdx, () => {
+        const assigned = revealQueue.shift();
+        const team = teamsData[assigned.teamIndex];
+        team.members.push(assigned.student);
+        lastHighlightedTeam = assigned.teamIndex;
+
+        const tName = team.customName.trim() || team.palette.defaultName;
+        document.getElementById('teamRuletaAnnounce').innerHTML =
+          `<span>${team.palette.emoji}</span><span><strong>${assigned.student.name}</strong> se integra a <strong style="color:${team.palette.color};">${tName}</strong></span>`;
+        syncTeamViews();
+      });
+    }
+
+    function assignAllRemainingWheel() {
+      stopWheelImmediate(teamWheel);
+      if (revealQueue.length === 0) return;
+      while (revealQueue.length > 0) {
+        const assigned = revealQueue.shift();
+        teamsData[assigned.teamIndex].members.push(assigned.student);
+        lastHighlightedTeam = assigned.teamIndex;
+      }
+      playWinChime();
+      document.getElementById('teamRuletaAnnounce').textContent = `✅ ¡Los ${numTeams} equipos están completos! Puedes editar el nombre de cada equipo.`;
+      syncTeamViews();
+    }
+
+    // ---- MODO 3: REPARTO DE BARAJA DE CARTAS ----
+    function dealOneCard(onDoneCallback = null) {
+      if (cardFlipLocked || revealQueue.length === 0) {
+        if (typeof onDoneCallback === 'function') onDoneCallback();
+        return;
+      }
+      cardFlipLocked = true;
+      const next = revealQueue[0];
+      const team = teamsData[next.teamIndex];
+      const tName = team.customName.trim() || team.palette.defaultName;
+
+      const topCard = document.getElementById('deckTopCard');
+      const front = document.getElementById('deckCardFront');
+      const badge = document.getElementById('deckCardTeamBadge');
+      const nameEl = document.getElementById('deckCardStudentName');
+
+      front.style.setProperty('--card-team-color', team.palette.color);
+      badge.textContent = `${team.palette.emoji} ${tName}`;
+      badge.className = 'card-front-badge' + (team.palette.darkText ? ' dark-text' : '');
+      nameEl.textContent = next.student.name;
+
+      playCardFlipSound();
+      topCard.classList.add('flipped');
+
+      const pauseMs = isAutoDealingCards ? 340 : 620;
+      setTimeout(() => {
+        revealQueue.shift();
+        team.members.push(next.student);
+        lastHighlightedTeam = next.teamIndex;
+
+        document.getElementById('teamBarajaAnnounce').innerHTML =
+          `<span>${team.palette.emoji}</span><span><strong>${next.student.name}</strong> ➔ <strong style="color:${team.palette.color};">${tName}</strong></span>`;
+
+        topCard.classList.remove('flipped');
+        syncTeamViews();
+
+        setTimeout(() => {
+          cardFlipLocked = false;
+          if (revealQueue.length === 0) {
+            playWinChime();
+            document.getElementById('teamBarajaAnnounce').textContent = `✅ ¡Baraja repartida! Los ${numTeams} equipos están listos.`;
+          }
+          if (typeof onDoneCallback === 'function') onDoneCallback();
+        }, isAutoDealingCards ? 140 : 220);
+      }, pauseMs);
+    }
+
+    function dealAllCardsAnimated() {
+      if (isAutoDealingCards || revealQueue.length === 0) return;
+      isAutoDealingCards = true;
+      syncTeamViews();
+
+      function step() {
+        if (!isAutoDealingCards || revealQueue.length === 0) {
+          isAutoDealingCards = false;
+          syncTeamViews();
+          return;
+        }
+        dealOneCard(() => {
+          if (isAutoDealingCards && revealQueue.length > 0) {
+            step();
+          } else {
+            isAutoDealingCards = false;
+            syncTeamViews();
+          }
+        });
+      }
+      step();
+    }
+
+    // =================== NAVEGACIÓN DE MODOS ===================
+    function switchMode(mode) {
+      stopWheelImmediate(partWheel);
+      stopWheelImmediate(teamWheel);
+      isAutoDealingCards = false;
+      currentMode = mode;
+
+      document.getElementById('tabParticipacion').classList.toggle('active', mode === 'participacion');
+      document.getElementById('tabEquiposRuleta').classList.toggle('active', mode === 'equipos_ruleta');
+      document.getElementById('tabEquiposBaraja').classList.toggle('active', mode === 'equipos_baraja');
+
+      document.getElementById('paneParticipacion').classList.toggle('active', mode === 'participacion');
+      document.getElementById('paneEquiposRuleta').classList.toggle('active', mode === 'equipos_ruleta');
+      document.getElementById('paneEquiposBaraja').classList.toggle('active', mode === 'equipos_baraja');
+
+      if (mode === 'participacion') {
+        syncParticipationUI();
+      } else {
+        syncTeamViews();
+      }
+    }
+
+    // =================== ASISTENCIA DEL DÍA ===================
+    function updateAttendanceButton() {
+      const present = getPresentStudents().length;
+      document.getElementById('btnAttendance').textContent = `👥 Asistencia (${present}/${roster.length})`;
+    }
+
+    function openAttendanceModal() {
+      renderAttendanceGrid();
+      document.getElementById('attendanceModal').classList.add('open');
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendanceModal').classList.remove('open');
+      updateAttendanceButton();
+      syncParticipationUI();
+      resetTeamSession();
+    }
+
+    function renderAttendanceGrid() {
+      const grid = document.getElementById('attendanceGrid');
+      grid.innerHTML = '';
+      roster.forEach(st => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'roster-toggle' + (st.present ? ' present' : '');
+        btn.innerHTML = `<span>${st.present ? '✅' : '⬜'}</span><span>${st.name}</span>`;
+        btn.onclick = () => {
+          st.present = !st.present;
+          renderAttendanceGrid();
+          updateAttendanceButton();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function setAllAttendance(val) {
+      roster.forEach(s => { s.present = val; });
+      renderAttendanceGrid();
+      updateAttendanceButton();
+    }
+
+    function addCustomStudent() {
+      const inp = document.getElementById('newStudentInput');
+      const name = (inp.value || '').trim();
+      if (!name) return;
+      roster.push({
+        id: 'custom_' + Date.now(),
+        name,
+        g: 2,
+        present: true
+      });
+      inp.value = '';
+      renderAttendanceGrid();
+      updateAttendanceButton();
+    }
+
+    // =================== INICIO ===================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAttendanceButton();
+      initTeamCountPills();
+      syncParticipationUI();
+      resetTeamSession();
+    });
+  </script>
+</body>
+</html>
