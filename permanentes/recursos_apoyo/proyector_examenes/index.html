@@ -290,17 +290,6 @@
       border-color: #60a5fa;
     }
 
-    .tool-btn.speak-btn {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: rgba(14, 165, 233, 0.18);
-      color: #e0f2fe;
-    }
-
-    .tool-btn.speak-btn.speaking {
-      background: #0284c7;
-      color: #ffffff;
-    }
-
     .tool-btn.lock-btn {
       border-color: rgba(244, 63, 94, 0.45);
       background: rgba(244, 63, 94, 0.16);
@@ -445,18 +434,78 @@
       line-height: 1.48;
     }
 
+    /* BOTÓN COMPACTO DE BOCINA IA (SOLO ÍCONO, SIN TEXTO) */
+    .spk-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 999px;
+      border: 2px solid #38bdf8;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 1.05rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      box-shadow: 0 2px 5px rgba(2, 132, 199, 0.16);
+    }
+
+    .spk-icon-btn::before {
+      content: '🔊';
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .spk-icon-btn:hover {
+      background: #bae6fd;
+      border-color: #0284c7;
+      transform: scale(1.06);
+    }
+
+    .spk-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .spk-icon-btn.speaking {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32) !important;
+    }
+
+    .spk-icon-btn.speaking::before {
+      content: '⏹️';
+      font-size: 0.92rem;
+    }
+
+    /* CONTENEDOR DE LECTURA CON BOTÓN BOCINA */
+    .tts-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+
+    .tts-line > .tts-text {
+      flex: 1;
+      min-width: 0;
+    }
+
     /* ESTILOS INTERNOS DEL REACTIVO PROYECTADO */
     .proj-narrative {
       display: flex;
       align-items: center;
-      gap: 1.1rem;
+      gap: 1rem;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-left: 7px solid #0f172a;
       border-radius: 0.85rem;
-      padding: 0.95rem 1.2rem;
+      padding: 0.95rem 1.15rem;
       font-size: calc(1.12rem * var(--font-scale));
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     .proj-narrative img {
@@ -471,7 +520,10 @@
     }
 
     .proj-question {
-      font-size: calc(1.3rem * var(--font-scale));
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      font-size: calc(1.26rem * var(--font-scale));
       font-weight: 700;
       color: #0f172a;
       line-height: 1.4;
@@ -479,22 +531,33 @@
 
     .proj-aciertos {
       display: inline-block;
-      font-size: calc(0.95rem * var(--font-scale));
+      font-size: calc(0.9rem * var(--font-scale));
       font-weight: 700;
       color: #475569;
       margin-left: 0.35rem;
     }
 
-    .proj-bank {
-      display: inline-block;
+    /* FICHAS SEPARADAS DE OPCIONES (SIN LA PALABRA "BANCO") */
+    .proj-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin: 0.15rem 0;
+    }
+
+    .proj-bank-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
       background: #fef3c7;
       border: 2px solid #f59e0b;
       color: #78350f;
       font-weight: 800;
-      padding: 0.35rem 0.9rem;
-      border-radius: 0.65rem;
+      padding: 0.35rem 0.85rem 0.35rem 0.45rem;
+      border-radius: 0.8rem;
       font-size: calc(1.1rem * var(--font-scale));
-      margin: 0.35rem 0;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.16);
     }
 
     .proj-options {
@@ -507,13 +570,18 @@
     .proj-opt-row {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
-      padding: 0.75rem 1rem;
+      gap: 0.75rem;
+      padding: 0.7rem 0.95rem;
       background: #f8fafc;
       border: 2px solid #94a3b8;
       border-radius: 0.85rem;
-      font-size: calc(1.18rem * var(--font-scale));
+      font-size: calc(1.16rem * var(--font-scale));
       font-weight: 600;
+    }
+
+    .proj-opt-text {
+      flex: 1;
+      min-width: 0;
     }
 
     .proj-checkbox {
@@ -542,12 +610,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.8rem 1rem;
+      gap: 0.65rem;
+      padding: 0.72rem 0.9rem;
       border: 2.5px solid #0f172a;
       border-radius: 0.75rem;
       background: #f8fafc;
-      font-size: calc(1.12rem * var(--font-scale));
+      font-size: calc(1.1rem * var(--font-scale));
       font-weight: 700;
     }
 
@@ -557,10 +625,16 @@
       font-weight: 600;
     }
 
+    .proj-match-label {
+      flex: 1;
+      min-width: 0;
+    }
+
     .proj-dot {
       font-size: 1.5rem;
       line-height: 1;
       color: #0f172a;
+      flex-shrink: 0;
     }
 
     .proj-traffic-grid {
@@ -572,27 +646,27 @@
     .proj-traffic-card {
       border: 2.5px solid #0f172a;
       border-radius: 0.9rem;
-      padding: 1rem;
+      padding: 0.95rem;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1rem;
-      font-size: calc(1.12rem * var(--font-scale));
+      gap: 0.9rem;
+      font-size: calc(1.1rem * var(--font-scale));
     }
 
     .proj-traffic-line {
       font-weight: 800;
       border-top: 2px dashed #94a3b8;
-      padding-top: 0.6rem;
+      padding-top: 0.55rem;
       color: #334155;
     }
 
     .proj-line-box {
       display: inline-block;
       border-bottom: 3px solid #0f172a;
-      min-width: 220px;
-      height: 1.35em;
+      min-width: 200px;
+      height: 1.25em;
       vertical-align: bottom;
     }
 
@@ -604,15 +678,27 @@
       margin-top: 0.35rem;
     }
 
+    .proj-fill-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      font-size: calc(1.26rem * var(--font-scale));
+      line-height: 2.05;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.85rem;
+      padding: 1rem 1.15rem;
+    }
+
     .proj-math-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.9fr 0.85fr;
-      gap: 1.2rem;
+      grid-template-columns: 1.28fr 0.9fr 0.82fr;
+      gap: 1.15rem;
       align-items: center;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 0.9rem;
-      padding: 1rem 1.2rem;
+      padding: 1rem 1.15rem;
     }
 
     .proj-cdu {
@@ -644,16 +730,16 @@
       text-align: center;
       border: 2.5px dashed #0f172a;
       border-radius: 0.85rem;
-      padding: 1rem 0.75rem;
+      padding: 0.9rem 0.75rem;
       background: #ffffff;
       font-weight: 800;
-      font-size: calc(1.1rem * var(--font-scale));
+      font-size: calc(1.06rem * var(--font-scale));
     }
 
     .proj-result-slot {
-      margin: 0.6rem auto;
+      margin: 0.55rem auto;
       width: 140px;
-      height: 48px;
+      height: 46px;
       border: 2.5px solid #0f172a;
       border-radius: 0.5rem;
       background: #f8fafc;
@@ -662,17 +748,17 @@
     .proj-two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
+      gap: 1.2rem;
     }
 
     .proj-sub-card {
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 0.85rem;
-      padding: 0.95rem 1.1rem;
+      padding: 0.95rem 1.05rem;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.65rem;
     }
 
     .proj-pou-wrap {
@@ -803,7 +889,6 @@
       <div class="bar-group">
         <button type="button" class="tool-btn" id="btnFontMinus" onclick="changeFontScale(-0.1)" title="Reducir texto">A−</button>
         <button type="button" class="tool-btn" id="btnFontPlus" onclick="changeFontScale(0.1)" title="Agrandar texto">A+</button>
-        <button type="button" class="tool-btn speak-btn" id="btnSpeak" onclick="toggleSpeakCurrent()">🔊 Leer en voz alta</button>
         <button type="button" class="tool-btn lock-btn" onclick="lockAndExit()">🔒 Bloquear y Salir</button>
       </div>
     </div>
@@ -844,6 +929,7 @@
     </div>
   </div>
 
+  <script src="aula_tts_karaoke.js"></script>
   <script>
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('dragstart', e => e.preventDefault());
@@ -859,220 +945,260 @@
     let currentSheetZoom = 'fit'; // 'fit' | '100' | '135'
     let fontScale = 1.0;
 
-    // =================== DATOS EXACTOS DEL EXAMEN PROYECTO 3 ===================
+    // Botón compacto únicamente con ícono de bocina (sin texto)
+    const SPK = '<button type="button" class="spk-icon-btn aula-tts-ignore" aria-label="Escuchar" onclick="speakBtnTarget(this)"></button>';
+
+    function speakBtnTarget(btn) {
+      if (!window.AulaTTS || !btn) return;
+      const targetEl = btn._aulaTtsTarget || btn.nextElementSibling || btn.parentElement;
+      if (targetEl) {
+        AulaTTS.speakElement(targetEl, btn);
+      }
+    }
+
+    function chip(text) {
+      return `<div class="proj-bank-chip">${SPK}<span>${text}</span></div>`;
+    }
+
+    function optRow(text) {
+      return `<div class="proj-opt-row"><span class="proj-checkbox aula-tts-ignore"></span>${SPK}<span class="proj-opt-text">${text}</span></div>`;
+    }
+
+    function matchLeft(text) {
+      return `<div class="proj-match-node">${SPK}<span class="proj-match-label">${text}</span><span class="proj-dot aula-tts-ignore">•</span></div>`;
+    }
+
+    function matchRight(text) {
+      return `<div class="proj-match-node right"><span class="proj-dot aula-tts-ignore">•</span>${SPK}<span class="proj-match-label">${text}</span></div>`;
+    }
+
+    function trafficCard(numHtml, text) {
+      return `
+        <div class="proj-traffic-card">
+          <div class="tts-line">${SPK}<div class="tts-text">${numHtml} ${text}</div></div>
+          <div class="proj-traffic-line aula-tts-ignore">Color: _______________</div>
+        </div>
+      `;
+    }
+
+    // =================== DATOS EXACTOS DEL EXAMEN PROYECTO 3 (14 REACTIVOS 1:1 DUA <-> REGULAR) ===================
     const EXAM_DATA = {
       dua: {
         title: 'Examen DUA · Proyecto 3',
         pages: ['img/p3_dua_p1.png', 'img/p3_dua_p2.png'],
         slides: [
           {
+            id: 'b1_1_3',
             pill: 'B1 · 1 a 3',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Bloque 1. Escucha la lectura: En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud. Reactivos 1 a 3: Une con una línea recta cada elemento de la cartilla de salud con la función que cumple. Sello oficial de la clínica. Siglas S S A, IMSS o Issste. Nombre del titular y datos.',
             html: `
               <div class="proj-narrative">
-                <img src="img/vacuna.jpg" alt="Cartilla">
-                <div>"En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud."</div>
+                <img src="img/vacuna.jpg" alt="Cartilla" class="aula-tts-ignore">
+                ${SPK}
+                <div class="tts-text">"En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud."</div>
               </div>
-              <div class="proj-question">🔴 1 a 3. Une con una línea recta cada elemento de la cartilla de salud con la función que cumple: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento de la cartilla de salud con la función que cumple: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-match-grid">
                 <div class="proj-match-col">
-                  <div class="proj-match-node"><span>Sello oficial de la clínica</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Siglas SSA, IMSS o Issste</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Nombre del titular y datos</span><span class="proj-dot">•</span></div>
+                  ${matchLeft('Sello oficial de la clínica')}
+                  ${matchLeft('Siglas SSA, IMSS o Issste')}
+                  ${matchLeft('Nombre del titular y datos')}
                 </div>
                 <div class="proj-match-col">
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Identifica al alumno y las vacunas que ha recibido</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Garantiza que el documento es auténtico y válido</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Indica la institución pública de salud que da el servicio</span></div>
+                  ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
+                  ${matchRight('Garantiza que el documento es auténtico y válido')}
+                  ${matchRight('Indica la institución pública de salud que da el servicio')}
                 </div>
               </div>
             `
           },
           {
+            id: 'b1_4',
             pill: 'B1 · 4',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Reactivo 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: laura martínez soto. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra.',
             html: `
-              <div class="proj-question">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"laura martínez soto"</em>. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"laura martínez soto"</em>. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
               <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
                 <span class="proj-line-full"></span>
               </div>
             `
           },
           {
+            id: 'b1_5_6',
             pill: 'B1 · 5 y 6',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Reactivos 5 y 6. Marca con palomita las dos razones por las que la cartilla o receta debe llevar la firma del médico. Opción 1: Para certificar que el médico autorizó la vacuna o receta. Opción 2: Para anotar la calificación mensual de educación física. Opción 3: Para comprobar que el alumno recibió atención médica real. Opción 4: Para registrar la lista de libros prestados en la biblioteca.',
             html: `
-              <div class="proj-question">🔴 5 y 6. Marca con (✓) las dos razones por las que la cartilla o receta debe llevar la firma del médico: <span class="proj-aciertos">(2 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la cartilla o receta debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
               <div class="proj-options">
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para certificar que el médico autorizó la vacuna o receta</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para anotar la calificación mensual de educación física</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para comprobar que el alumno recibió atención médica real</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para registrar la lista de libros prestados en la biblioteca</span></div>
+                ${optRow('Para certificar que el médico autorizó la vacuna o receta')}
+                ${optRow('Para anotar la calificación mensual de educación física')}
+                ${optRow('Para comprobar que el alumno recibió atención médica real')}
+                ${optRow('Para registrar la lista de libros prestados en la biblioteca')}
               </div>
             `
           },
           {
+            id: 'b2_7_9',
             pill: 'B2 · 7 a 9',
             page: 'Página 1',
             block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            speech: 'Bloque 2. Reactivos 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo. Esqueleto y columna vertebral. Músculos. Articulaciones, codos y rodillas.',
             html: `
-              <div class="proj-question">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-match-grid">
                 <div class="proj-match-col">
-                  <div class="proj-match-node"><span>Esqueleto y columna vertebral</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Músculos</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Articulaciones (codos y rodillas)</span><span class="proj-dot">•</span></div>
+                  ${matchLeft('Esqueleto y columna vertebral')}
+                  ${matchLeft('Músculos')}
+                  ${matchLeft('Articulaciones (codos y rodillas)')}
                 </div>
                 <div class="proj-match-col">
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Permiten doblar y flexionar nuestras extremidades</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Sostienen el cuerpo y protegen órganos como pulmones</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Se estiran y contraen con los huesos para dar movimiento</span></div>
+                  ${matchRight('Permiten doblar y flexionar nuestras extremidades')}
+                  ${matchRight('Sostienen el cuerpo y protegen órganos como pulmones')}
+                  ${matchRight('Se estiran y contraen con los huesos para dar movimiento')}
                 </div>
               </div>
             `
           },
           {
+            id: 'b2_10',
             pill: 'B2 · 10',
             page: 'Página 1',
             block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            speech: 'Reactivo 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar? Primera opción: Cargar la mochila ajustada con ambos tirantes sobre la espalda recta. Segunda opción: Colgar la mochila pesada en un solo hombro con las correas largas.',
             html: `
-              <div class="proj-question">🔵🟣 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar?: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵🟣 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
               <div class="proj-options">
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Cargar la mochila ajustada con ambos tirantes sobre la espalda recta</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Colgar la mochila pesada en un solo hombro con las correas largas</span></div>
+                ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
+                ${optRow('Colgar la mochila pesada en un solo hombro con las correas largas')}
               </div>
             `
           },
           {
+            id: 'b2_11',
             pill: 'B2 · 11',
             page: 'Página 1',
             block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            speech: 'Reactivo 11. Completa con el banco por qué no debemos automedicarnos. Banco de palabras: médico, receta, juguetes. Ante fiebre debemos ir con el espacio, porque tomar pastillas sin espacio daña la salud.',
             html: `
-              <div class="proj-question">🟣 11. Completa con el banco por qué NO debemos automedicarnos: <span class="proj-aciertos">(1 acierto)</span></div>
-              <div><span class="proj-bank">Banco: médico · receta · juguetes</span></div>
-              <div style="font-size: calc(1.32rem * var(--font-scale)); line-height: 2.1; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem; padding: 1.2rem;">
-                "Ante fiebre debemos ir con el <span class="proj-line-box"></span> porque tomar pastillas sin <span class="proj-line-box"></span> daña la salud."
+              <div class="proj-question">${SPK}<div class="tts-text">🟣 11. Completa por qué NO debemos automedicarnos: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+              <div class="proj-chips-row">
+                ${chip('médico')}
+                ${chip('receta')}
+                ${chip('juguetes')}
+              </div>
+              <div class="proj-fill-box">
+                ${SPK}
+                <div class="tts-text">"Ante fiebre debemos ir con el <span class="proj-line-box aula-tts-ignore"></span> porque tomar pastillas sin <span class="proj-line-box aula-tts-ignore"></span> daña la salud."</div>
               </div>
             `
           },
           {
+            id: 'b3_12_14',
             pill: 'B3 · 12 a 14',
             page: 'Página 1',
             block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            speech: 'Bloque 3. Reactivos 12 a 14. Escribe el color del semáforo en cada situación: Verde igual a Seguro, Amarillo igual a Precaución, Rojo igual a Peligro. Número 12: Tomar agua simple y lavarse las manos con agua y jabón. Número 13: Encender cohetes o pirotecnia de pólvora en la calle. Número 14: Caminar con cuidado por el pasillo mojado sujetándose del barandal.',
             html: `
-              <div class="proj-question">🟢 12 a 14. Escribe el color del semáforo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-traffic-grid">
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 12.</strong> Tomar agua simple y lavarse las manos con agua y jabón.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 13.</strong> Encender cohetes o pirotecnia de pólvora en la calle.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 14.</strong> Caminar con cuidado por el pasillo mojado sujetándose del barandal.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
+                ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos con agua y jabón.')}
+                ${trafficCard('<strong>🟢 13.</strong>', 'Encender cohetes o pirotecnia de pólvora en la calle.')}
+                ${trafficCard('<strong>🟢 14.</strong>', 'Caminar con cuidado por el pasillo mojado sujetándose del barandal.')}
               </div>
             `
           },
           {
+            id: 'b3_15_16',
             pill: 'B3 · 15 y 16',
             page: 'Página 1',
             block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            speech: 'Caso de los reactivos 15 y 16. En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse. Banco: enfermarse de gripe, ponerse su suéter, tomar agua helada. Reactivo 15: ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío? Puede enfriarse y espacio. Reactivo 16: ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo? Debe calmarse y espacio.',
             html: `
               <div class="proj-narrative">
-                <img src="img/prenda_chamarra.png" alt="Suéter">
-                <div>"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse."<br><span class="proj-bank">Banco: enfermarse de gripe · ponerse su suéter · tomar agua helada</span></div>
+                <img src="img/prenda_chamarra.png" alt="Suéter" class="aula-tts-ignore">
+                ${SPK}
+                <div class="tts-text">"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse."</div>
+              </div>
+              <div class="proj-chips-row">
+                ${chip('enfermarse de gripe')}
+                ${chip('ponerse su suéter')}
+                ${chip('tomar agua helada')}
               </div>
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🟢🟣 15. ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío?: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <div>Puede enfriarse y <span class="proj-line-box" style="min-width: 190px;"></span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 15. ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                  <div class="tts-line">${SPK}<div class="tts-text">Puede enfriarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🟢🟣 16. ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo?: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <div>Debe calmarse y <span class="proj-line-box" style="min-width: 190px;"></span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 16. ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                  <div class="tts-line">${SPK}<div class="tts-text">Debe calmarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
                 </div>
               </div>
             `
           },
           {
+            id: 'b4_17_19',
             pill: 'B4 · 17 a 19',
             page: 'Página 2',
             block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            speech: 'Bloque 4, Página 2. Lectura: Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba. Reactivo 17: Según el texto, ¿qué problema de salud aumenta en invierno? Reactivos 18 y 19: Escribe dos soluciones de la lectura para evitar contagios en el aula.',
             html: `
               <div class="proj-narrative">
-                <img src="img/estornudo_codo.png" alt="Prevención">
-                <div>"Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba."</div>
+                <img src="img/estornudo_codo.png" alt="Prevención" class="aula-tts-ignore">
+                ${SPK}
+                <div class="tts-text">"Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba."</div>
               </div>
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 17. Según el texto, ¿qué problema de salud aumenta en invierno? Completa: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <div>Las enfermedades respiratorias como la <span class="proj-line-box" style="min-width: 160px;"></span>.</div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 17. Según el texto, ¿qué problema de salud aumenta en invierno? Completa: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                  <div class="tts-line">${SPK}<div class="tts-text">Las enfermedades respiratorias como la <span class="proj-line-box aula-tts-ignore" style="min-width: 140px;"></span>.</div></div>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴🔵 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos">(2 aciertos)</span></div>
-                  <div>• Solución 1: <span class="proj-line-box" style="min-width: 220px;"></span></div>
-                  <div>• Solución 2: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴🔵 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                  <div>• Solución 1: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
+                  <div>• Solución 2: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
                 </div>
               </div>
             `
           },
           {
+            id: 'b4_20_21',
             pill: 'B4 · 20 y 21',
             page: 'Página 2',
             block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            speech: 'Reactivo 20. En el texto, el conector "debido a que" sirve para: Opción 1: Explicar la causa por la que ocurren los contagios. Opción 2: Comparar dos elementos distintos, como "en cambio". Reactivo 21. En el tríptico preventivo, ¿dónde va la portada con el título principal? Opción 1: En la carátula o cara exterior frontal del folleto. Opción 2: En el panel interior central donde van las soluciones.',
             html: `
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 20. En el texto, el conector <em>"debido a que"</em> sirve para: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el conector <em>"debido a que"</em> sirve para: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Explicar la causa por la que ocurren los contagios</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Comparar dos elementos distintos (como "en cambio")</span></div>
+                    ${optRow('Explicar la causa por la que ocurren los contagios')}
+                    ${optRow('Comparar dos elementos distintos (como "en cambio")')}
                   </div>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 21. En el tríptico preventivo, ¿dónde va la portada con el título principal?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde va la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En la carátula o cara exterior frontal del folleto</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En el panel interior central donde van las soluciones</span></div>
+                    ${optRow('En la carátula o cara exterior frontal del folleto')}
+                    ${optRow('En el panel interior central donde van las soluciones')}
                   </div>
                 </div>
               </div>
             `
           },
           {
+            id: 'b5_22_24',
             pill: 'B5 · 22 a 24',
             page: 'Página 2',
             block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            speech: 'Bloque 5, Situación 1, reactivos 22 a 24. Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. ¿Cuántas vacunas se reunieron en total? Reactivo 22: Marca con palomita el dato distractor que no se usa en la operación: 10 cajas térmicas o 245 vacunas. Reactivo 23: Acomoda 245 y 38 en la cuadrícula de centenas, decenas y unidades y resuelve la suma. Reactivo 24: Escribe el total reunido.',
             html: `
-              <div class="proj-question">🔵 Situación 1 (22 a 24): Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-math-grid">
                 <div>
-                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 22. Marca con (✓) el dato distractor que NO se usa:</div>
+                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Marca con (✓) el dato distractor que NO se usa:</div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>10 cajas térmicas</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>245 vacunas</span></div>
+                    ${optRow('10 cajas térmicas')}
+                    ${optRow('245 vacunas')}
                   </div>
                 </div>
                 <div>
-                  <div style="font-weight: 800; text-align: center;">🔵 23. Acomoda 245 y 38 y resuelve:</div>
+                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Acomoda 245 y 38 y resuelve:</div></div>
                   <table class="proj-cdu">
                     <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
                     <tr><td></td><td></td><td></td><td></td></tr>
@@ -1081,7 +1207,7 @@
                   </table>
                 </div>
                 <div class="proj-result-box">
-                  <div>🔵 24. Total reunido:</div>
+                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Total reunido:</div></div>
                   <div class="proj-result-slot"></div>
                   <div>vacunas en total</div>
                 </div>
@@ -1089,22 +1215,22 @@
             `
           },
           {
+            id: 'b5_25_27',
             pill: 'B5 · 25 a 27',
             page: 'Página 2',
             block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            speech: 'Bloque 5, Situación 2, reactivos 25 a 27. La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, ¿cuántos cubrebocas quedan disponibles? Reactivo 25: Marca con palomita el dato distractor que no se usa en la operación: 360 cubrebocas o 12 días de frío. Reactivo 26: Acomoda 360 y 45 en la cuadrícula y resuelve la resta. Reactivo 27: Escribe los cubrebocas disponibles.',
             html: `
-              <div class="proj-question">🔵 Situación 2 (25 a 27): La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-math-grid">
                 <div>
-                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 25. Marca con (✓) el dato distractor que NO se usa:</div>
+                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Marca con (✓) el dato distractor que NO se usa:</div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>360 cubrebocas</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>12 días de frío</span></div>
+                    ${optRow('360 cubrebocas')}
+                    ${optRow('12 días de frío')}
                   </div>
                 </div>
                 <div>
-                  <div style="font-weight: 800; text-align: center;">🔵 26. Acomoda 360 y 45 y resuelve:</div>
+                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Acomoda 360 y 45 y resuelve:</div></div>
                   <table class="proj-cdu">
                     <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
                     <tr><td></td><td></td><td></td><td></td></tr>
@@ -1113,7 +1239,7 @@
                   </table>
                 </div>
                 <div class="proj-result-box">
-                  <div>🔵 27. En reserva:</div>
+                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. En reserva:</div></div>
                   <div class="proj-result-slot"></div>
                   <div>cubrebocas disponibles</div>
                 </div>
@@ -1121,40 +1247,43 @@
             `
           },
           {
+            id: 'b6_28_30',
             pill: 'B6 · 28 a 30',
             page: 'Página 2',
             block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
-            speech: 'Bloque 6, reactivos 28 a 30. Reactivo 28: En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias? Opción 1: Hablar con volumen audible, dicción clara y postura erguida. Opción 2: Leer el folleto en voz muy baja solo para su propio equipo. Reactivo 29: Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno. Reactivo 30: Completa con el banco de palabras: prevenir enfermedades o guardar los libros. Compartir lo aprendido en casa nos ayuda a espacio en toda la comunidad escolar.',
             html: `
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 28. En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 28. En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Hablar con volumen audible, dicción clara y postura erguida</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Leer el folleto en voz muy baja solo para su propio equipo</span></div>
+                    ${optRow('Hablar con volumen audible, dicción clara y postura erguida')}
+                    ${optRow('Leer el folleto en voz muy baja solo para su propio equipo')}
                   </div>
-                  <div class="proj-question" style="margin-top: 0.7rem;">🟣 29. Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                 </div>
                 <div class="proj-sub-card" style="justify-content: center;">
-                  <div class="proj-question">🔴🟣 30. Completa con el banco de palabras por qué compartir el tríptico con las familias protege a la comunidad: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <div><span class="proj-bank">Banco: prevenir enfermedades · guardar los libros</span></div>
-                  <div style="line-height: 2;">"Compartir lo aprendido en casa nos ayuda a <span class="proj-line-box" style="min-width: 240px;"></span> en toda la comunidad escolar."</div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴🟣 30. Completa por qué compartir el tríptico con las familias protege a la comunidad: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                  <div class="proj-chips-row">
+                    ${chip('prevenir enfermedades')}
+                    ${chip('guardar los libros')}
+                  </div>
+                  <div class="tts-line" style="line-height: 2;">${SPK}<div class="tts-text">"Compartir lo aprendido en casa nos ayuda a <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span> en toda la comunidad escolar."</div></div>
                 </div>
               </div>
             `
           },
           {
+            id: 'pou',
             pill: '🎨 Pou',
             page: 'Página 2',
             block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
-            speech: 'Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno, con su gorro, bufanda y su bebida caliente.',
             html: `
               <div class="proj-pou-wrap">
-                <img src="img/pou_colorear.png" alt="Pou para colorear">
-                <div>
+                <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                <div style="flex:1;">
                   <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
-                  <div>Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y su bebida caliente).</div>
+                  <div class="tts-line">${SPK}<div class="tts-text">Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y su bebida caliente).</div></div>
                 </div>
               </div>
             `
@@ -1166,139 +1295,136 @@
         pages: ['img/p3_reg_p1.png', 'img/p3_reg_p2.png'],
         slides: [
           {
+            id: 'b1_1_3',
             pill: 'B1 · 1 a 3',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Bloque 1. Lectura: En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. Reactivos 1 a 3: Une con una línea recta cada elemento del documento oficial con la función que cumple.',
             html: `
               <div class="proj-narrative">
-                <div>"En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. El doctor explicó que estos comprobantes son indispensables para llevar el control de las defensas del cuerpo y cuidar la salud de toda la comunidad."</div>
+                ${SPK}
+                <div class="tts-text">"En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. El doctor explicó que estos comprobantes son indispensables para llevar el control de las defensas del cuerpo y cuidar la salud de toda la comunidad."</div>
               </div>
-              <div class="proj-question">🔴 1 a 3. Une con una línea recta cada elemento del documento oficial con la función que cumple: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento del documento oficial con la función que cumple: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-match-grid">
                 <div class="proj-match-col">
-                  <div class="proj-match-node"><span>Sello oficial de la institución</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Siglas SSA, IMSS o Issste</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Nombre del titular y datos escolares</span><span class="proj-dot">•</span></div>
+                  ${matchLeft('Sello oficial de la institución')}
+                  ${matchLeft('Siglas SSA, IMSS o Issste')}
+                  ${matchLeft('Nombre del titular y datos escolares')}
                 </div>
                 <div class="proj-match-col">
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Identifica al alumno y las vacunas que ha recibido</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Garantiza la autenticidad y validez oficial del documento</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Indica la institución pública de salud que expide la cartilla</span></div>
+                  ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
+                  ${matchRight('Garantiza la autenticidad y validez oficial del documento')}
+                  ${matchRight('Indica la institución pública de salud que expide la cartilla')}
                 </div>
               </div>
             `
           },
           {
+            id: 'b1_4',
             pill: 'B1 · 4',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Reactivo 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: laura martínez soto. Escríbelo de manera correcta.',
             html: `
-              <div class="proj-question">🔴 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: <em>"laura martínez soto"</em>. Escríbelo de manera correcta: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: <em>"laura martínez soto"</em>. Escríbelo de manera correcta: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
               <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
                 <span class="proj-line-full"></span>
               </div>
             `
           },
           {
+            id: 'b1_5_6',
             pill: 'B1 · 5 y 6',
             page: 'Página 1',
             block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            speech: 'Reactivos 5 y 6. Marca con palomita las dos razones por las que la receta o cartilla debe llevar la firma del médico.',
             html: `
-              <div class="proj-question">🔴 5 y 6. Marca con (✓) las dos razones por las que la receta o cartilla debe llevar la firma del médico: <span class="proj-aciertos">(2 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la receta o cartilla debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
               <div class="proj-options">
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para certificar la autorización médica profesional</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para registrar la calificación mensual de educación física</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para comprobar que el alumno recibió atención médica real</span></div>
-                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para enlistar los libros prestados en la biblioteca del aula</span></div>
+                ${optRow('Para certificar la autorización médica profesional')}
+                ${optRow('Para registrar la calificación mensual de educación física')}
+                ${optRow('Para comprobar que el alumno recibió atención médica real')}
+                ${optRow('Para enlistar los libros prestados en la biblioteca del aula')}
               </div>
             `
           },
           {
+            id: 'b2_7_9',
             pill: 'B2 · 7 a 9',
             page: 'Página 1',
             block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            speech: 'Bloque 2. Reactivos 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal.',
             html: `
-              <div class="proj-question">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-match-grid">
                 <div class="proj-match-col">
-                  <div class="proj-match-node"><span>Esqueleto y columna vertebral</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Músculos</span><span class="proj-dot">•</span></div>
-                  <div class="proj-match-node"><span>Articulaciones</span><span class="proj-dot">•</span></div>
+                  ${matchLeft('Esqueleto y columna vertebral')}
+                  ${matchLeft('Músculos')}
+                  ${matchLeft('Articulaciones')}
                 </div>
                 <div class="proj-match-col">
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Permiten flexionar y doblar extremidades como rodillas y codos</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Sostienen el cuerpo y protegen órganos vitales como pulmones</span></div>
-                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Se contraen y estiran junto con los huesos para dar movimiento</span></div>
+                  ${matchRight('Permiten flexionar y doblar extremidades como rodillas y codos')}
+                  ${matchRight('Sostienen el cuerpo y protegen órganos vitales como pulmones')}
+                  ${matchRight('Se contraen y estiran junto con los huesos para dar movimiento')}
                 </div>
               </div>
             `
           },
           {
-            pill: 'B2 · 10 y 11',
+            id: 'b2_10',
+            pill: 'B2 · 10',
             page: 'Página 1',
             block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            speech: 'Reactivo 10: ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila? Reactivo 11: Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse.',
             html: `
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">🔵🟣 10. ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila?: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Cargar la mochila ajustada con ambos tirantes sobre la espalda recta</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Llevar la mochila colgada de un solo hombro con las correas largas</span></div>
-                  </div>
-                </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">🟣 11. Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse: <span class="proj-aciertos">(1 acierto)</span></div>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
-                </div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵🟣 10. ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+              <div class="proj-options">
+                ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
+                ${optRow('Llevar la mochila colgada de un solo hombro con las correas largas')}
               </div>
             `
           },
           {
+            id: 'b2_11',
+            pill: 'B2 · 11',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            html: `
+              <div class="proj-question">${SPK}<div class="tts-text">🟣 11. Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+              <div style="margin-top: 1.2rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
+                <span class="proj-line-full"></span>
+                <span class="proj-line-full" style="margin-top: 1.1rem;"></span>
+              </div>
+            `
+          },
+          {
+            id: 'b3_12_14',
             pill: 'B3 · 12 a 14',
             page: 'Página 1',
             block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            speech: 'Bloque 3. Reactivos 12 a 14. Escribe el color del semáforo que corresponde a cada situación: Verde igual a Seguro, Amarillo igual a Precaución, Rojo igual a Peligro.',
             html: `
-              <div class="proj-question">🟢 12 a 14. Escribe el color del semáforo que corresponde a cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo que corresponde a cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-traffic-grid">
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 12.</strong> Tomar agua simple y lavarse las manos frecuentemente con jabón.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 13.</strong> Manipular cohetes o pirotecnia de pólvora en la calle durante las fiestas.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
-                <div class="proj-traffic-card">
-                  <div><strong>🟢 14.</strong> Caminar por el pasillo mojado en día de lluvia sujetándose del barandal.</div>
-                  <div class="proj-traffic-line">Color: _______________</div>
-                </div>
+                ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos frecuentemente con jabón.')}
+                ${trafficCard('<strong>🟢 13.</strong>', 'Manipular cohetes o pirotecnia de pólvora en la calle durante las fiestas.')}
+                ${trafficCard('<strong>🟢 14.</strong>', 'Caminar por el pasillo mojado en día de lluvia sujetándose del barandal.')}
               </div>
             `
           },
           {
+            id: 'b3_15_16',
             pill: 'B3 · 15 y 16',
             page: 'Página 1',
             block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            speech: 'Caso de los reactivos 15 y 16. En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir.',
             html: `
               <div class="proj-narrative">
-                <div>"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir."</div>
+                ${SPK}
+                <div class="tts-text">"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir."</div>
               </div>
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🟢🟣 15. ¿Qué consecuencia física inmediata puede sufrir Carlos si sale desabrigado al viento frío?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 15. ¿Qué consecuencia física inmediata puede sufrir Carlos si sale desabrigado al viento frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                   <span class="proj-line-full"></span>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🟢🟣 16. Escribe una decisión responsable que Carlos puede tomar para cuidar su cuerpo: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 16. Escribe una decisión responsable que Carlos puede tomar para cuidar su cuerpo: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                   <span class="proj-line-full"></span>
                 </div>
@@ -1306,66 +1432,67 @@
             `
           },
           {
+            id: 'b4_17_19',
             pill: 'B4 · 17 a 19',
             page: 'Página 2',
             block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            speech: 'Bloque 4, Página 2. Lectura: Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba.',
             html: `
               <div class="proj-narrative">
-                <div>"Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba."</div>
+                ${SPK}
+                <div class="tts-text">"Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba."</div>
               </div>
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 17. ¿Cuál es el problema central de salud que plantea el texto expositivo?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 17. ¿Cuál es el problema central de salud que plantea el texto expositivo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                   <span class="proj-line-full"></span>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴🔵 18 y 19. Escribe dos soluciones concretas de la lectura para evitar contagios en el aula: <span class="proj-aciertos">(2 aciertos)</span></div>
-                  <div>• Solución 1: <span class="proj-line-box" style="min-width: 220px;"></span></div>
-                  <div>• Solución 2: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴🔵 18 y 19. Escribe dos soluciones concretas de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                  <div>• Solución 1: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
+                  <div>• Solución 2: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
                 </div>
               </div>
             `
           },
           {
+            id: 'b4_20_21',
             pill: 'B4 · 20 y 21',
             page: 'Página 2',
             block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            speech: 'Reactivo 20: En el texto, el nexo "debido a que" establece una relación entre causa y consecuencia o una comparación. Reactivo 21: En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?',
             html: `
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 20. En el texto, el nexo <em>"debido a que"</em> establece: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el nexo <em>"debido a que"</em> establece: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Una relación entre una causa y su consecuencia</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Una comparación entre dos elementos (como "en cambio")</span></div>
+                    ${optRow('Una relación entre una causa y su consecuencia')}
+                    ${optRow('Una comparación entre dos elementos (como "en cambio")')}
                   </div>
                 </div>
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 21. En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En la carátula o cara exterior frontal del folleto</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En el panel interior central donde van las soluciones</span></div>
+                    ${optRow('En la carátula o cara exterior frontal del folleto')}
+                    ${optRow('En el panel interior central donde van las soluciones')}
                   </div>
                 </div>
               </div>
             `
           },
           {
+            id: 'b5_22_24',
             pill: 'B5 · 22 a 24',
             page: 'Página 2',
             block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            speech: 'Bloque 5, Situación 1, reactivos 22 a 24. En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. ¿Cuántas vacunas se reunieron en total?',
             html: `
-              <div class="proj-question">🔵 Situación 1 (22 a 24): En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-math-grid">
                 <div>
-                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 22. Escribe el dato distractor que no se necesita para calcular el total:</div>
+                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Escribe el dato distractor que no se necesita para calcular el total:</div></div>
                   <span class="proj-line-full"></span>
                 </div>
                 <div>
-                  <div style="font-weight: 800; text-align: center;">🔵 23. Cuadrícula posicional:</div>
+                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Cuadrícula posicional:</div></div>
                   <table class="proj-cdu">
                     <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
                     <tr><td></td><td></td><td></td><td></td></tr>
@@ -1374,7 +1501,7 @@
                   </table>
                 </div>
                 <div class="proj-result-box">
-                  <div>🔵 24. Total reunido:</div>
+                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Total reunido:</div></div>
                   <div class="proj-result-slot"></div>
                   <div>vacunas en total</div>
                 </div>
@@ -1382,19 +1509,19 @@
             `
           },
           {
+            id: 'b5_25_27',
             pill: 'B5 · 25 a 27',
             page: 'Página 2',
             block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            speech: 'Bloque 5, Situación 2, reactivos 25 a 27. La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, ¿cuántos cubrebocas quedan disponibles en el botiquín?',
             html: `
-              <div class="proj-question">🔵 Situación 2 (25 a 27): La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles en el botiquín?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles en el botiquín?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
               <div class="proj-math-grid">
                 <div>
-                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 25. Escribe el dato distractor que no se necesita para saber cuántos quedaron:</div>
+                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Escribe el dato distractor que no se necesita para saber cuántos quedaron:</div></div>
                   <span class="proj-line-full"></span>
                 </div>
                 <div>
-                  <div style="font-weight: 800; text-align: center;">🔵 26. Cuadrícula posicional:</div>
+                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Cuadrícula posicional:</div></div>
                   <table class="proj-cdu">
                     <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
                     <tr><td></td><td></td><td></td><td></td></tr>
@@ -1403,7 +1530,7 @@
                   </table>
                 </div>
                 <div class="proj-result-box">
-                  <div>🔵 27. En reserva:</div>
+                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. En reserva:</div></div>
                   <div class="proj-result-slot"></div>
                   <div>cubrebocas disponibles</div>
                 </div>
@@ -1411,23 +1538,23 @@
             `
           },
           {
+            id: 'b6_28_30',
             pill: 'B6 · 28 a 30',
             page: 'Página 2',
             block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
-            speech: 'Bloque 6, reactivos 28 a 30. Reactivo 28: En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias? Reactivo 29: Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío. Reactivo 30: Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar.',
             html: `
               <div class="proj-two-col">
                 <div class="proj-sub-card">
-                  <div class="proj-question">🔴 28. En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴 28. En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <div class="proj-options">
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Hablar con volumen audible, dicción clara y postura erguida</span></div>
-                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Leer el folleto en voz muy baja solo para su propio equipo</span></div>
+                    ${optRow('Hablar con volumen audible, dicción clara y postura erguida')}
+                    ${optRow('Leer el folleto en voz muy baja solo para su propio equipo')}
                   </div>
-                  <div class="proj-question" style="margin-top: 0.7rem;">🟣 29. Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                 </div>
                 <div class="proj-sub-card" style="justify-content: center;">
-                  <div class="proj-question">🔴🟣 30. Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-question">${SPK}<div class="tts-text">🔴🟣 30. Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                   <span class="proj-line-full"></span>
                   <span class="proj-line-full"></span>
@@ -1436,16 +1563,16 @@
             `
           },
           {
+            id: 'pou',
             pill: '🎨 Pou',
             page: 'Página 2',
             block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
-            speech: 'Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno, con su gorro, bufanda y una bebida caliente.',
             html: `
               <div class="proj-pou-wrap">
-                <img src="img/pou_colorear.png" alt="Pou para colorear">
-                <div>
+                <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                <div style="flex:1;">
                   <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
-                  <div>Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y una bebida caliente).</div>
+                  <div class="tts-line">${SPK}<div class="tts-text">Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y una bebida caliente).</div></div>
                 </div>
               </div>
             `
@@ -1453,6 +1580,17 @@
         ]
       }
     };
+
+    // =================== INICIALIZAR MOTOR DE VOZ IA CON SUBRAYADO ===================
+    if (window.AulaTTS) {
+      AulaTTS.init({ prompts: [], options: [] });
+    }
+
+    function stopSpeak() {
+      if (window.AulaTTS) {
+        try { AulaTTS.stop(); } catch (e) {}
+      }
+    }
 
     // =================== PIN LOGIC ===================
     function updatePinDots(isError = false) {
@@ -1510,9 +1648,19 @@
 
     // =================== PROYECTOR UI ===================
     function selectExam(examKey) {
+      if (examKey === currentExam) return;
       stopSpeak();
+      // Conservar exactamente el mismo reactivo al alternar entre DUA y Regular
+      const prevSlides = EXAM_DATA[currentExam].slides;
+      const prevId = prevSlides[currentSlideIdx] ? prevSlides[currentSlideIdx].id : null;
       currentExam = examKey;
-      currentSlideIdx = 0;
+      const newSlides = EXAM_DATA[currentExam].slides;
+      if (prevId) {
+        const matchIdx = newSlides.findIndex(s => s.id === prevId);
+        if (matchIdx >= 0) currentSlideIdx = matchIdx;
+      }
+      if (currentSlideIdx >= newSlides.length) currentSlideIdx = newSlides.length - 1;
+
       document.getElementById('btnExamDua').classList.toggle('active', examKey === 'dua');
       document.getElementById('btnExamDua').classList.toggle('dua-active', examKey === 'dua');
       document.getElementById('btnExamReg').classList.toggle('active', examKey === 'reg');
@@ -1529,7 +1677,6 @@
       document.getElementById('sheetView').classList.toggle('hidden', mode !== 'sheet');
       document.getElementById('btnFontMinus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
       document.getElementById('btnFontPlus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
-      document.getElementById('btnSpeak').style.display = mode === 'focus' ? 'inline-flex' : 'none';
       if (mode === 'sheet') renderSheetView();
     }
 
@@ -1559,12 +1706,24 @@
     }
 
     function renderSlide() {
+      stopSpeak();
       const data = EXAM_DATA[currentExam];
       const slide = data.slides[currentSlideIdx];
       document.getElementById('focusBlockTitle').textContent = slide.block;
       document.getElementById('focusPageBadge').textContent = `${slide.page} · ${currentSlideIdx + 1} / ${data.slides.length}`;
-      document.getElementById('focusCardBody').innerHTML = slide.html;
-      document.getElementById('focusCardBody').scrollTop = 0;
+      const body = document.getElementById('focusCardBody');
+      body.innerHTML = slide.html;
+      body.scrollTop = 0;
+
+      // Vincular cada botón de bocina con su contenedor de texto específico
+      body.querySelectorAll('.spk-icon-btn').forEach((btn) => {
+        const nextEl = btn.nextElementSibling;
+        if (nextEl && (nextEl.classList.contains('tts-text') || nextEl.classList.contains('proj-opt-text') || nextEl.classList.contains('proj-match-label') || nextEl.tagName === 'SPAN')) {
+          btn._aulaTtsTarget = nextEl;
+        } else {
+          btn._aulaTtsTarget = btn.parentElement;
+        }
+      });
 
       document.getElementById('btnPrev').disabled = currentSlideIdx === 0;
       document.getElementById('btnNext').disabled = currentSlideIdx === data.slides.length - 1;
@@ -1625,45 +1784,6 @@
         wrap.appendChild(img);
         canvas.appendChild(wrap);
       });
-    }
-
-    // =================== LECTURA EN VOZ ALTA ===================
-    let isSpeaking = false;
-    function stopSpeak() {
-      isSpeaking = false;
-      const btn = document.getElementById('btnSpeak');
-      if (btn) {
-        btn.classList.remove('speaking');
-        btn.textContent = '🔊 Leer en voz alta';
-      }
-      if (window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-    }
-
-    function toggleSpeakCurrent() {
-      if (isSpeaking) {
-        stopSpeak();
-        return;
-      }
-      const data = EXAM_DATA[currentExam];
-      const slide = data.slides[currentSlideIdx];
-      if (!slide || !slide.speech || !window.speechSynthesis) return;
-      stopSpeak();
-      isSpeaking = true;
-      const btn = document.getElementById('btnSpeak');
-      btn.classList.add('speaking');
-      btn.textContent = '⏹ Detener lectura';
-
-      const utter = new SpeechSynthesisUtterance(slide.speech);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const esVoice = voices.find(v => v.lang === 'es-MX') || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
-      if (esVoice) utter.voice = esVoice;
-      utter.lang = esVoice ? esVoice.lang : 'es-MX';
-      utter.rate = 0.92;
-      utter.onend = () => stopSpeak();
-      utter.onerror = () => stopSpeak();
-      window.speechSynthesis.speak(utter);
     }
 
     // =================== TECLADO ===================
