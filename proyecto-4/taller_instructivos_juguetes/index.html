@@ -334,7 +334,7 @@
 
     .verb-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.7rem;
     }
 
@@ -630,56 +630,154 @@
     let m1Filled = {};
 
     // DATOS MODO 2: VERBOS EN INFINITIVO / IMPERATIVO Y CONECTORES
-    const m2Questions = [
+    const m2Blank = "<span class='blank-pill' id='m2Blank'>¿ ?</span>";
+    const baseM2Questions = [
       {
-        context: "Instructivo del avioncito reciclado (Verbo en infinitivo terminado en -ir):",
+        context: "Instructivo del avioncito. Completa el paso con un verbo en infinitivo.",
         img: "instrumento_regla.png",
-        sentence: "Paso 1: <span class='blank-pill' id='m2Blank'>¿ ?</span> con la regla de 30 cm la mitad exacta del abatelenguas antes de aplicar el pegamento.",
+        sentence: `${m2Blank} con la regla la mitad del abatelenguas antes de aplicar el pegamento.`,
         options: ["Medimos", "Medir", "Midieron", "Midiendo"],
         answer: "Medir",
         explain: "Los verbos en infinitivo terminan en -ar, -er, -ir. 'Medir' termina en -ir."
       },
       {
-        context: "Instructivo de papiroflexia (Verbo en infinitivo terminado en -ar frente a verbos conjugados):",
+        context: "Instructivo del barquito. Completa el paso con un verbo en infinitivo.",
         img: "accion_doblar.png",
-        sentence: "Paso 2: <span class='blank-pill' id='m2Blank'>¿ ?</span> la hoja por la mitad marcando bien el pliegue con los dedos.",
+        sentence: `${m2Blank} la hoja por la mitad y marcar el pliegue con los dedos.`,
         options: ["Doblé", "Doblaron", "Doblar", "Doblábamos"],
         answer: "Doblar",
         explain: "'Doblar' es un verbo en infinitivo (-ar) que sirve como instrucción general, a diferencia de 'Doblé' o 'Doblaron' que están conjugados en pasado."
       },
       {
-        context: "Instructivo de la piñata tradicional (Conector de orden cronológico inicial):",
+        context: "Instructivo de la piñata. Elige el conector que presenta el primer paso.",
         img: "material_globo.png",
-        sentence: "<span class='blank-pill' id='m2Blank'>¿ ?</span> infla el globo a buen tamaño y hazle un nudo firme; después cubre su superficie con tiras y engrudo.",
+        sentence: `${m2Blank} infla el globo y hazle un nudo firme. Después, cúbrelo con tiras de periódico y engrudo.`,
         options: ["Primero,", "Finalmente,", "Después,", "Al final,"],
         answer: "Primero,",
         explain: "'Primero,' es el conector secuencial que indica el paso inicial antes de 'después cubre...'."
       },
       {
-        context: "Uso de la coma en lista de materiales:",
+        context: "Instructivo de la piñata. Elige la lista que separa correctamente los materiales.",
         img: "material_periodico.png",
-        sentence: "Materiales necesarios: papel periódico<span class='blank-pill' id='m2Blank'>¿ ?</span> engrudo, cartoncillo, tijeras y papel de China.",
-        options: [": (dos puntos)", ". (punto)", ", (coma)", "y (conjunción)"],
-        answer: ", (coma)",
-        explain: "La coma separa los elementos intermedios de una enumeración o lista de materiales sin repetir 'y'."
+        sentence: `Materiales: ${m2Blank}`,
+        options: ["periódico engrudo y cartoncillo", "periódico, engrudo y cartoncillo", "periódico, engrudo, y cartoncillo", "periódico engrudo, y cartoncillo"],
+        answer: "periódico, engrudo y cartoncillo",
+        explain: "La coma separa 'periódico' de 'engrudo'. La palabra 'y' introduce el último material."
       },
       {
-        context: "Instructivo en modo imperativo (orden directa):",
+        context: "Instructivo de la piñata. Elige un verbo en imperativo para dar la indicación directamente al lector.",
         img: "accion_pegar.png",
-        sentence: "Paso 4: <span class='blank-pill' id='m2Blank'>¿ ?</span> los conos de cartoncillo alrededor de la piñata seca y decóralos con tiras de papel.",
-        options: ["Pegaron", "Pega", "Pegando", "Pegábamos"],
+        sentence: `${m2Blank} los conos alrededor de la piñata seca.`,
+        options: ["Pegaron", "Pega", "Pegar", "Pegábamos"],
         answer: "Pega",
         explain: "'Pega' está en modo imperativo, dando una indicación directa al lector del instructivo."
       },
       {
-        context: "Conector para el último paso del instructivo:",
+        context: "Instructivo de la piñata. Elige el conector que anuncia el último paso.",
         img: "juguete_pinata.png",
-        sentence: "<span class='blank-pill' id='m2Blank'>¿ ?</span> amarra la cuerda en la parte superior y cuelga la piñata para la posada.",
-        options: ["Antes de,", "Primero,", "Mientras,", "Finalmente,"],
+        sentence: `${m2Blank} amarra la cuerda en la parte superior y cuelga la piñata para la posada.`,
+        options: ["Enseguida,", "Primero,", "Después,", "Finalmente,"],
         answer: "Finalmente,",
         explain: "'Finalmente,' señala el último paso cronológico del instructivo."
+      },
+      {
+        context: "Instructivo de la piñata. Completa el paso con un verbo en infinitivo.",
+        img: "material_periodico.png",
+        sentence: `${m2Blank} el papel periódico en tiras para cubrir el globo.`,
+        options: ["Recorta", "Recortamos", "Recortar", "Recortaron"],
+        answer: "Recortar",
+        explain: "'Recortar' es el infinitivo. Su terminación es -ar."
+      },
+      {
+        context: "Instructivo de los conos de la piñata. Completa el paso con un verbo en infinitivo.",
+        img: "juguete_pinata.png",
+        sentence: `${m2Blank} el cartoncillo para formar un cono.`,
+        options: ["Enrollamos", "Enrollar", "Enrolla", "Enrollaron"],
+        answer: "Enrollar",
+        explain: "'Enrollar' termina en -ar. 'Enrolla' da la misma indicación en imperativo."
+      },
+      {
+        context: "Instructivo de la piñata. Completa el paso con un verbo en infinitivo.",
+        img: "material_engrudo.png",
+        sentence: `${m2Blank} una capa delgada de engrudo sobre cada tira de periódico.`,
+        options: ["Extiende", "Extendieron", "Extendemos", "Extender"],
+        answer: "Extender",
+        explain: "'Extender' es el infinitivo y termina en -er."
+      },
+      {
+        context: "Instructivo del avioncito. Completa el paso con un verbo en infinitivo.",
+        img: "juguete_avioncito.png",
+        sentence: `${m2Blank} el broche mientras se pega el ala de arriba.`,
+        options: ["Sostener", "Sostiene", "Sostuvimos", "Sostuvieron"],
+        answer: "Sostener",
+        explain: "'Sostener' es el infinitivo y termina en -er."
+      },
+      {
+        context: "Instructivo de la piñata. Completa el paso con un verbo en infinitivo.",
+        img: "material_globo.png",
+        sentence: `${m2Blank} el globo con tiras de periódico sin tapar la boquilla.`,
+        options: ["Cubre", "Cubrir", "Cubrimos", "Cubrieron"],
+        answer: "Cubrir",
+        explain: "'Cubrir' termina en -ir. 'Cubre' da la misma indicación en imperativo."
+      },
+      {
+        context: "Instructivo del avioncito. Completa el paso con un verbo en infinitivo.",
+        img: "juguete_avioncito.png",
+        sentence: `${m2Blank} las alas de madera al broche con pegamento blanco.`,
+        options: ["Unimos", "Une", "Unieron", "Unir"],
+        answer: "Unir",
+        explain: "'Unir' es el infinitivo y termina en -ir."
+      },
+      {
+        context: "Instructivo del barquito. Completa el paso con un verbo en imperativo.",
+        img: "juguete_barquito.png",
+        sentence: `${m2Blank} hacia arriba las pestañas de abajo, una por cada lado.`,
+        options: ["Doblar", "Doblaste", "Dobla", "Doblaron"],
+        answer: "Dobla",
+        explain: "'Dobla' le dice al lector directamente qué hacer."
+      },
+      {
+        context: "Instructivo del avioncito. Completa el paso con un verbo en imperativo.",
+        img: "accion_pegar.png",
+        sentence: `${m2Blank} una gota de pegamento en la punta del broche.`,
+        options: ["Pon", "Poner", "Puso", "Pusieron"],
+        answer: "Pon",
+        explain: "'Pon' es el imperativo de 'poner' cuando la indicación se dirige a una sola persona."
+      },
+      {
+        context: "Instructivo de la piñata. Completa el paso con un verbo en imperativo.",
+        img: "juguete_pinata.png",
+        sentence: `${m2Blank} secar por completo el cascarón antes de quitar el globo.`,
+        options: ["Dejaron", "Deja", "Dejar", "Dejamos"],
+        answer: "Deja",
+        explain: "'Deja' indica directamente al lector que debe esperar a que el cascarón se seque."
+      },
+      {
+        context: "Instructivo del avioncito. Las marcas sirven de guía para colocar las alas. Elige el conector de orden.",
+        img: "instrumento_regla.png",
+        sentence: `${m2Blank} pegar las alas, marca su posición en el broche.`,
+        options: ["Después de", "Antes de", "Al terminar de", "Luego de"],
+        answer: "Antes de",
+        explain: "Marcar la posición es el paso previo. Usar las marcas para pegar las alas en su lugar."
+      },
+      {
+        context: "Instructivo del barquito. Elige el conector para el paso que va entre los otros dos.",
+        img: "accion_doblar.png",
+        sentence: `Primero, doblar la hoja por la mitad. ${m2Blank} llevar las esquinas superiores hacia el centro. Al final, abrir el casco del barquito.`,
+        options: ["Al principio,", "Finalmente,", "Después,", "Para terminar,"],
+        answer: "Después,",
+        explain: "'Después,' presenta el paso que sigue al primer doblez. Todavía falta abrir el casco."
+      },
+      {
+        context: "Instructivo del avioncito. Elige la lista que separa correctamente los materiales.",
+        img: "juguete_avioncito.png",
+        sentence: `Materiales: ${m2Blank}`,
+        options: ["broche abatelenguas, regla y pegamento", "broche, abatelenguas regla y pegamento", "broche, abatelenguas, regla y pegamento", "broche, abatelenguas, regla, y pegamento"],
+        answer: "broche, abatelenguas, regla y pegamento",
+        explain: "Las comas separan 'broche', 'abatelenguas' y 'regla'. La palabra 'y' introduce 'pegamento'."
       }
     ];
+    let m2Questions = shuffleArray(baseM2Questions);
     let m2Idx = 0;
 
     // DATOS MODO 3: ORDENAR PASOS
@@ -859,11 +957,13 @@
               <div class="panel-title">✍️ Verbos, Conectores y Comas (${m2Idx + 1}/${m2Questions.length})</div>
               <span class="badge-step">Lenguajes · 3° "A"</span>
             </div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.65rem;">
-              <img src="img/${q.img}" alt="" style="width:68px;height:68px;object-fit:contain;border-radius:10px;border:2px solid #cbd5e1;background:#fff;padding:4px;flex-shrink:0;">
-              <p style="font-size:0.95rem; color:#475569; font-weight:700;">${q.context}</p>
+            <div id="m2Prompt">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.65rem;">
+                <img src="img/${q.img}" alt="" style="width:68px;height:68px;object-fit:contain;border-radius:10px;border:2px solid #cbd5e1;background:#fff;padding:4px;flex-shrink:0;">
+                <p style="font-size:0.95rem; color:#475569; font-weight:700;">${q.context}</p>
+              </div>
+              <div class="sentence-card">${q.sentence}</div>
             </div>
-            <div class="sentence-card">${q.sentence}</div>
           </div>
           <div class="feedback-bar" id="m2Feedback">
             <span>Elige la opción que completa correctamente la instrucción.</span>
@@ -875,7 +975,6 @@
           <div>
             <div class="panel-header">
               <div class="panel-title">🎯 Opciones Disponibles</div>
-              <span class="badge-step">Infinitivo (-ar, -er, -ir) e Imperativo</span>
             </div>
             <div class="verb-grid">
               ${q.shuffledOptions.map(opt => `
@@ -901,13 +1000,14 @@
       } else {
         btn.classList.add('wrong');
         fb.className = "feedback-bar err";
-        fb.querySelector('span').textContent = "Revisa la terminación del verbo o el signo que pide el instructivo.";
+        fb.querySelector('span').textContent = "Revisa qué pide la consigna y prueba otra opción.";
         playTone(230, 0.2, 'sawtooth');
       }
     }
 
     function nextM2() {
       m2Idx = (m2Idx + 1) % m2Questions.length;
+      if (m2Idx === 0) m2Questions = shuffleArray(baseM2Questions);
       m2Questions[m2Idx].shuffledOptions = null;
       renderMode2();
     }
@@ -1030,7 +1130,7 @@
   <script src="aula_tts_karaoke.js"></script>
   <script>
     if (window.AulaTTS) {
-      AulaTTS.init({"prompts": [{"selector": ".sentence-card", "label": "Escuchar oración", "insert": "before"}, {"selector": "#m1Feedback", "label": "Escuchar", "insert": "before"}, {"selector": "#m2Feedback", "label": "Escuchar", "insert": "before"}, {"selector": "#m3Feedback", "label": "Escuchar", "insert": "before"}], "options": [{"selector": ".option-card", "minLength": 2}, {"selector": ".step-item", "minLength": 4}]});
+      AulaTTS.init({"prompts": [{"selector": "#m2Prompt", "label": "Escuchar consigna", "insert": "before"}, {"selector": "#m1Feedback", "label": "Escuchar", "insert": "before"}, {"selector": "#m2Feedback", "label": "Escuchar", "insert": "before"}, {"selector": "#m3Feedback", "label": "Escuchar", "insert": "before"}], "options": [{"selector": ".option-card", "minLength": 2}, {"selector": ".step-item", "minLength": 4}]});
     }
   </script>
   <!-- AULA_TTS_KARAOKE_END -->
