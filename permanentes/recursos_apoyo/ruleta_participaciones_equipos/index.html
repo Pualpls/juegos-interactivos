@@ -1101,9 +1101,9 @@
     document.addEventListener('contextmenu', e => e.preventDefault());
 
     // =================== MATRÍCULA REAL 3° "A" (14 ALUMNOS ACTIVOS) ===================
-    // Perfil interno silencioso en 4 niveles para equilibrio de músculo en equipos (nunca se muestra en interfaz)
-    // g:1 (Avanzado, músculo 4) | g:2 (Intermedio, músculo 3) | g:3 (Intermedio c/ dificultades, músculo 2) | g:4 (Apoyo prioritario, músculo 1)
-    const TIER_MUSCLE = { 1: 4, 2: 3, 3: 2, 4: 1 };
+    // Perfil interno silencioso en 5 niveles para equilibrio de músculo en equipos (nunca se muestra en interfaz)
+    // g:1 (Avanzado, 5) | g:2 (Intermedio, 4) | g:3 (Intermedio c/ dificultades, 3) | g:4 (Apoyo silábico: Dalary/José Manuel, 2) | g:5 (Apoyo máximo: Daniel/Gael, 1)
+    const TIER_MUSCLE = { 1: 5, 2: 4, 3: 3, 4: 2, 5: 1 };
 
     const INITIAL_ROSTER = [
       { id: 'estrella',   name: 'Estrella',    g: 1, present: true },
@@ -1118,8 +1118,8 @@
       { id: 'aurora',     name: 'Aurora',      g: 3, present: true },
       { id: 'dalary',     name: 'Dalary',      g: 4, present: true },
       { id: 'josemanuel', name: 'José Manuel', g: 4, present: true },
-      { id: 'daniel',     name: 'Daniel',      g: 4, present: true },
-      { id: 'gael',       name: 'Gael',        g: 4, present: true }
+      { id: 'daniel',     name: 'Daniel',      g: 5, present: true },
+      { id: 'gael',       name: 'Gael',        g: 5, present: true }
     ];
 
     const TEAM_PALETTE = [
@@ -1623,37 +1623,45 @@
           cap: sizeSlots[i],
           members: [],
           muscle: 0,
-          tierCounts: { 1: 0, 2: 0, 3: 0, 4: 0 }
+          tierCounts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
         }));
 
-        // Repartir primero los extremos (N1 avanzados y N4 apoyo prioritario) para asegurar cobertura 100% pareja,
-        // y luego los niveles intermedios (N2 y N3) como desempate exacto de músculo
-        for (const tier of [1, 4, 2, 3]) {
+        // Repartir primero los extremos (N1 avanzados, N5 apoyo máximo Gael/Daniel, N4 apoyo Dalary/José Manuel)
+        // para garantizar cero sobrecarga de apoyo, y después N2 y N3 como desempate exacto de músculo
+        for (const tier of [1, 5, 4, 2, 3]) {
           const group = shuffle(students.filter(s => (s.g || 2) === tier));
-          const mVal = TIER_MUSCLE[tier] || 2;
+          const mVal = TIER_MUSCLE[tier] || 3;
           for (const st of group) {
             const eligible = buckets.filter(b => b.members.length < b.cap);
             const ranked = shuffle(eligible).sort((a, b) => {
-              // 1) Siempre repartir de forma pareja cada nivel antes de repetir
+              // 1) Siempre repartir parejo cada nivel antes de repetir
               if (a.tierCounts[tier] !== b.tierCounts[tier]) {
                 return a.tierCounts[tier] - b.tierCounts[tier];
               }
               if (tier === 1) {
-                // Avanzados extra van al equipo con menor músculo o menor tamaño (cap)
                 if (a.muscle !== b.muscle) return a.muscle - b.muscle;
                 return a.cap - b.cap;
               }
+              if (tier === 5) {
+                // Apoyo máximo (Gael / Daniel): siempre al equipo con MÁS músculo acumulado para que tengan mayor respaldo
+                if (a.muscle !== b.muscle) return b.muscle - a.muscle;
+                return (b.cap - b.members.length) - (a.cap - a.members.length);
+              }
               if (tier === 4) {
-                // Apoyo prioritario extra va al equipo con MÁS músculo acumulado (para que tenga respaldo) y más cupo
+                // Apoyo silábico (Dalary / José Manuel): evitar juntar con N5 siempre que haya equipos sin N5, y preferir mayor músculo
+                const prioA = a.tierCounts[5] + a.tierCounts[4];
+                const prioB = b.tierCounts[5] + b.tierCounts[4];
+                if (prioA !== prioB) return prioA - prioB;
                 if (a.muscle !== b.muscle) return b.muscle - a.muscle;
                 return (b.cap - b.members.length) - (a.cap - a.members.length);
               }
               if (tier === 2) {
-                // Intermedios consolidando compensan a los equipos con MENOR músculo y menor tamaño
+                // Intermedios consolidando compensan primero a los equipos con MENOR músculo (ej. los que recibieron N5 o menos cupo)
                 if (a.muscle !== b.muscle) return a.muscle - b.muscle;
+                if (a.tierCounts[5] !== b.tierCounts[5]) return b.tierCounts[5] - a.tierCounts[5];
                 return a.cap - b.cap;
               }
-              // Nivel 3 (intermedios con dificultades): equilibrar músculo final y llenar equipos más grandes
+              // Nivel 3 (Jesús, Adriel, Aurora): equilibrar músculo final y cubrir equipos de mayor tamaño
               const freeA = a.cap - a.members.length;
               const freeB = b.cap - b.members.length;
               if (a.muscle !== b.muscle) return a.muscle - b.muscle;
@@ -1673,11 +1681,15 @@
         const avgMuscles = buckets.map(b => b.muscle / Math.max(1, b.members.length));
         const avgSpread = Math.max(...avgMuscles) - Math.min(...avgMuscles);
         let tierPenalty = 0;
-        for (const tier of [1, 2, 3, 4]) {
+        for (const tier of [1, 2, 3, 4, 5]) {
           const cts = buckets.map(b => b.tierCounts[tier]);
           const diff = Math.max(...cts) - Math.min(...cts);
-          if (diff > 1) tierPenalty += diff * 10;
+          if (diff > 1) tierPenalty += diff * 12;
         }
+        // Penalizar combinar N4+N5 en el mismo equipo si hay otros equipos sin ninguno
+        const prioCts = buckets.map(b => b.tierCounts[4] + b.tierCounts[5]);
+        const prioDiff = Math.max(...prioCts) - Math.min(...prioCts);
+        if (prioDiff > 1) tierPenalty += prioDiff * 15;
         // Penalizar si un equipo queda sin ningún N1/N2 cuando hay suficientes
         let leaderPenalty = 0;
         if (students.filter(s => s.g <= 2).length >= n) {
