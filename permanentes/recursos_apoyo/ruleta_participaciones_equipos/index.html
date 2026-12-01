@@ -1626,40 +1626,38 @@
           tierCounts: { 1: 0, 2: 0, 3: 0, 4: 0 }
         }));
 
-        // Repartir del nivel de mayor músculo (1) al menor (4)
-        for (const tier of [1, 2, 3, 4]) {
+        // Repartir primero los extremos (N1 avanzados y N4 apoyo prioritario) para asegurar cobertura 100% pareja,
+        // y luego los niveles intermedios (N2 y N3) como desempate exacto de músculo
+        for (const tier of [1, 4, 2, 3]) {
           const group = shuffle(students.filter(s => (s.g || 2) === tier));
           const mVal = TIER_MUSCLE[tier] || 2;
           for (const st of group) {
             const eligible = buckets.filter(b => b.members.length < b.cap);
-            // Ordenar candidatos priorizando:
-            // 1) Menos alumnos de este mismo nivel (reparto parejo por nivel)
-            // 2) En niveles fuertes (1 y 2): menor músculo acumulado, y en empate preferir equipo de menor tamaño (cap)
-            //    En niveles de apoyo (3 y 4): mayor capacidad libre restante y menor concentración de apoyo (g3+g4)
             const ranked = shuffle(eligible).sort((a, b) => {
+              // 1) Siempre repartir de forma pareja cada nivel antes de repetir
               if (a.tierCounts[tier] !== b.tierCounts[tier]) {
                 return a.tierCounts[tier] - b.tierCounts[tier];
               }
-              if (tier <= 2) {
+              if (tier === 1) {
+                // Avanzados extra van al equipo con menor músculo o menor tamaño (cap)
                 if (a.muscle !== b.muscle) return a.muscle - b.muscle;
-                if (a.cap !== b.cap) return a.cap - b.cap;
-                return a.members.length - b.members.length;
-              } else {
-                const freeA = a.cap - a.members.length;
-                const freeB = b.cap - b.members.length;
-                const supA = a.tierCounts[3] + a.tierCounts[4] * 1.4;
-                const supB = b.tierCounts[3] + b.tierCounts[4] * 1.4;
-                if (tier === 4) {
-                  // Evitar juntar apoyo prioritario en equipos con menos músculo; preferir equipo con mayor músculo disponible y espacio
-                  if (a.muscle !== b.muscle) return b.muscle - a.muscle;
-                  if (freeA !== freeB) return freeB - freeA;
-                  return supA - supB;
-                }
-                // Nivel 3 (intermedio con dificultades): equilibrar músculo total y huecos disponibles
-                if (freeA !== freeB) return freeB - freeA;
-                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
-                return supA - supB;
+                return a.cap - b.cap;
               }
+              if (tier === 4) {
+                // Apoyo prioritario extra va al equipo con MÁS músculo acumulado (para que tenga respaldo) y más cupo
+                if (a.muscle !== b.muscle) return b.muscle - a.muscle;
+                return (b.cap - b.members.length) - (a.cap - a.members.length);
+              }
+              if (tier === 2) {
+                // Intermedios consolidando compensan a los equipos con MENOR músculo y menor tamaño
+                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
+                return a.cap - b.cap;
+              }
+              // Nivel 3 (intermedios con dificultades): equilibrar músculo final y llenar equipos más grandes
+              const freeA = a.cap - a.members.length;
+              const freeB = b.cap - b.members.length;
+              if (a.muscle !== b.muscle) return a.muscle - b.muscle;
+              return freeB - freeA;
             });
 
             const chosen = ranked[0];
