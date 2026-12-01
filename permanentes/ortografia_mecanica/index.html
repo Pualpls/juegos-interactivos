@@ -790,6 +790,14 @@
     </div>
 
     <div class="controls-area">
+      <select id="suiteProjectSelect" aria-label="Filtrar oraciones por proyecto" onchange="setSuiteProject(this.value)" style="font-family:inherit; font-size:0.86rem; font-weight:800; padding:0.45rem 0.8rem; border-radius:999px; border:2px solid #f59e0b; background:#fffbeb; color:#92400e; cursor:pointer; outline:none;">
+        <option value="all">📁 Por Proyecto: General</option>
+        <option value="p1">🤝 Proyecto 1 · Convivencia</option>
+        <option value="p2">📚 Proyecto 2 · Biblioteca</option>
+        <option value="p3">❄️ Proyecto 3 · Salud e Invierno</option>
+        <option value="p4">🪅 Proyecto 4 · Juguetes y Piñatas</option>
+      </select>
+
       <div class="score-pill" title="Puntos acumulados">
         <img src="./recursos_juego/trofeo_maestro_escritor.webp" alt="Trofeo" onerror="this.style.display='none'">
         <span id="score-display">0 pts</span>
@@ -1993,6 +2001,289 @@
     ];
 
     /* =========================================================================
+       BANCO DE ORACIONES POR PROYECTO (PROYECTOS 1, 2, 3 Y 4) PARA M4 A M11
+       ========================================================================= */
+    let activeSuiteProject = 'all';
+
+    const PROJECT_SENTENCE_BANKS = {
+      p1: {
+        label: 'Proyecto 1 · Convivencia',
+        m4: [
+          { words: ['Escuchamos', 'con', 'respeto', 'en', 'asamblea'] },
+          { words: ['El', 'reglamento', 'cuida', 'nuestra', 'convivencia'] },
+          { words: ['Dialogamos', 'en', 'calma', 'sin', 'pelear'] },
+          { words: ['Compartimos', 'los', 'materiales', 'del', 'salón'] },
+          { words: ['Levantamos', 'la', 'mano', 'para', 'opinar'] },
+          { words: ['Todos', 'cuidamos', 'las', 'sillas', 'limpias'] }
+        ],
+        m5: [
+          { fragments: ['re', 'gla', 'men', 'to'], correct: 'reglamento', sentence: 'Firmamos el ___ del salón para convivir mejor.' },
+          { fragments: ['a', 'cuer', 'do'], correct: 'acuerdo', sentence: 'Llegamos a un ___ justo para jugar en el patio.' },
+          { fragments: ['res', 'pe', 'to'], correct: 'respeto', sentence: 'Escuchamos las opiniones de todos con ___.' },
+          { fragments: ['com', 'par', 'tir'], correct: 'compartir', sentence: 'Es importante ___ los colores en el equipo.' },
+          { fragments: ['diá', 'lo', 'go'], correct: 'diálogo', sentence: 'El ___ ayuda a resolver conflictos sin gritos.' },
+          { fragments: ['con', 'vi', 'vir'], correct: 'convivir', sentence: 'Seguimos las normas para ___ en armonía.' }
+        ],
+        m6: [
+          { idea1: 'Queríamos jugar todos en la cancha,', correct: 'por lo tanto,', options: ['por lo tanto,', 'sin embargo,', 'debido a que', 'además,'], idea2: 'acordamos turnos iguales para cada equipo.', hint: 'Muestra la consecuencia o decisión que tomaron.' },
+          { idea1: 'Hubo un malentendido en el recreo,', correct: 'sin embargo,', options: ['sin embargo,', 'por lo tanto,', 'porque', 'además,'], idea2: 'dialogaron con calma y volvieron a jugar.', hint: 'Une dos ideas opuestas: pese al conflicto, lo resolvieron bien.' },
+          { idea1: 'El salón se mantiene limpio y ordenado', correct: 'debido a que', options: ['debido a que', 'sin embargo,', 'por lo tanto,', 'pero'], idea2: 'todos cumplen sus comisiones cada día.', hint: 'Explica la causa de que el salón esté limpio.' },
+          { idea1: 'Respetamos los turnos para hablar en clase;', correct: 'además,', options: ['además,', 'sin embargo,', 'debido a que', 'pero'], idea2: 'escuchamos con atención a quien participa.', hint: 'Agrega una segunda buena acción de convivencia.' }
+        ],
+        m7c1: [
+          { words: ['Naomi', 'escuchó', 'a', 'su', 'equipo'], commaCont: ['anotó', 'los', 'acuerdos'] },
+          { words: ['Daniel', 'recogió', 'la', 'basura'], commaCont: ['limpió', 'su', 'mesa'] },
+          { words: ['Gael', 'levantó', 'la', 'mano'], commaCont: ['pidió', 'su', 'turno'] },
+          { words: ['Estrella', 'prestó', 'sus', 'colores'], commaCont: ['ayudó', 'a', 'Dalary'] }
+        ],
+        m7c2: [
+          ['El', 'reglamento', 'quedó', 'pegado', 'en', 'el', 'pintarrón'],
+          ['Todos', 'firmaron', 'el', 'acuerdo', 'del', 'salón'],
+          ['Después', 'jugaron', 'en', 'paz', 'en', 'el', 'patio'],
+          ['El', 'maestro', 'Paul', 'anotó', 'las', 'propuestas']
+        ],
+        m8: [
+          { tokens: ['Los.', 'alumnos', 'escriben', 'los', 'acuerdos', 'del', 'salón.', 'Todos', 'respetan', 'los', 'turnos.'], falseIndices: [0] },
+          { tokens: ['En', 'la', 'asamblea.', 'escuchamos', 'todas', 'las', 'ideas.', 'Nadie', 'interrumpe', 'al', 'hablar.'], falseIndices: [2] },
+          { tokens: ['Aurora', 'comparte.', 'sus', 'colores', 'con', 'su', 'equipo.', 'Trabajan', 'muy', 'ordenados.'], falseIndices: [1] },
+          { tokens: ['El', 'director', 'Abel.', 'visitó', 'nuestro', 'salón.', 'Vio', 'el', 'reglamento', 'nuevo.'], falseIndices: [2] }
+        ],
+        m9: [
+          { base: 'Qué acuerdos necesitamos para cuidar nuestro salón', type: 'interrogacion', full: '¿Qué acuerdos necesitamos para cuidar nuestro salón?', desc: 'Preguntas al grupo qué normas quieren proponer.' },
+          { base: 'Qué bien trabajamos juntos en equipo hoy', type: 'exclamacion', full: '¡Qué bien trabajamos juntos en equipo hoy!', desc: 'Expresas alegría por la buena colaboración.' },
+          { base: 'Cómo podemos resolver un conflicto sin gritar', type: 'interrogacion', full: '¿Cómo podemos resolver un conflicto sin gritar?', desc: 'Preguntas por una solución pacífica.' },
+          { base: 'Alto, primero escuchemos con calma a todos', type: 'exclamacion', full: '¡Alto, primero escuchemos con calma a todos!', desc: 'Pides atención con firmeza antes de discutir.' }
+        ],
+        m10: [
+          { intro: ['Para', 'convivir', 'bien', 'practicamos'], items: [['respeto'], ['escucha'], ['diálogo'], ['ayuda']] },
+          { intro: ['En', 'el', 'equipo', 'participan'], items: [['Jarol'], ['Keyla'], ['Jesús'], ['Brianna']] },
+          { intro: ['En', 'el', 'reglamento', 'incluimos'], items: [['turnos'], ['limpieza'], ['cuidado'], ['acuerdos']] },
+          { intro: ['Cuidamos', 'en', 'el', 'salón'], items: [['sillas'], ['mesas'], ['libros'], ['colores']] }
+        ],
+        m11: [
+          { type: 'palabra_comun', wrong: 'ReGlAmEnTo', correct: 'reglamento', hint: 'Palabra común aislada: todas sus letras van con minúscula.' },
+          { type: 'palabra_comun', wrong: 'AcUeRdO', correct: 'acuerdo', hint: 'Palabra común aislada: escríbela toda con minúsculas.' },
+          { type: 'oracion', wrong: 'nAomi y dAniel escriben el ReGlamento del salón.', correct: 'Naomi y Daniel escriben el reglamento del salón.', hint: 'Oración: Mayúscula en los nombres propios (Naomi, Daniel) y "reglamento" en minúsculas.' },
+          { type: 'oracion', wrong: 'el director aBel saludó al grupo. todos escucharon con ResPeto.', correct: 'El director Abel saludó al grupo. Todos escucharon con respeto.', hint: 'Mayúscula al iniciar, en el nombre propio Abel y después del punto (Todos).' }
+        ]
+      },
+      p2: {
+        label: 'Proyecto 2 · Biblioteca',
+        m4: [
+          { words: ['Leemos', 'cuentos', 'en', 'la', 'biblioteca'] },
+          { words: ['Mi', 'credencial', 'sirve', 'para', 'préstamos'] },
+          { words: ['Los', 'abuelos', 'cuentan', 'leyendas', 'antiguas'] },
+          { words: ['Escribimos', 'rimas', 'para', 'las', 'calaveritas'] },
+          { words: ['Cuidamos', 'las', 'hojas', 'de', 'cada', 'libro'] },
+          { words: ['Los', 'pueblos', 'originarios', 'hablan', 'lenguas', 'vivas'] }
+        ],
+        m5: [
+          { fragments: ['bi', 'blio', 'te', 'ca'], correct: 'biblioteca', sentence: 'Visitamos la ___ escolar dos veces por semana.' },
+          { fragments: ['cre', 'den', 'cial'], correct: 'credencial', sentence: 'Presentamos nuestra ___ para llevar un cuento a casa.' },
+          { fragments: ['le', 'yen', 'da'], correct: 'leyenda', sentence: 'Mi abuelo nos relató una ___ tradicional de Jalisco.' },
+          { fragments: ['prés', 'ta', 'mo'], correct: 'préstamo', sentence: 'Anotamos el título en la libreta de ___ de libros.' },
+          { fragments: ['lec', 'tu', 'ra'], correct: 'lectura', sentence: 'Registramos cada cuento en la bitácora de ___.' },
+          { fragments: ['his', 'to', 'ria'], correct: 'historia', sentence: 'Esta ___ enseña el valor de las tradiciones del pueblo.' }
+        ],
+        m6: [
+          { idea1: 'Yamileth terminó de leer su cuento favorito,', correct: 'por lo tanto,', options: ['por lo tanto,', 'sin embargo,', 'debido a que', 'aunque'], idea2: 'lo devolvió a tiempo a la biblioteca.', hint: 'Indica la consecuencia de haber terminado el libro.' },
+          { idea1: 'La portada del libro era muy sencilla,', correct: 'sin embargo,', options: ['sin embargo,', 'por lo tanto,', 'debido a que', 'además,'], idea2: 'la leyenda por dentro era muy interesante.', hint: 'Expresa contraste entre la portada sencilla y el gran contenido.' },
+          { idea1: 'Llevamos nuestra credencial de lector', correct: 'debido a que', options: ['debido a que', 'sin embargo,', 'por lo tanto,', 'pero'], idea2: 'así se registra el préstamo de cada libro.', hint: 'Señala la causa o motivo de presentar la credencial.' },
+          { idea1: 'Leímos poemas en voz alta en el atril;', correct: 'además,', options: ['además,', 'sin embargo,', 'debido a que', 'pero'], idea2: 'compartimos nuestras calaveritas con las familias.', hint: 'Suma una segunda actividad del evento.' }
+        ],
+        m7c1: [
+          { words: ['Keyla', 'eligió', 'un', 'libro', 'ilustrado'], commaCont: ['anotó', 'el', 'título'] },
+          { words: ['Alexander', 'leyó', 'una', 'leyenda'], commaCont: ['dibujó', 'al', 'personaje'] },
+          { words: ['Brianna', 'mostró', 'su', 'credencial'], commaCont: ['pidió', 'un', 'cuento'] },
+          { words: ['Adriel', 'ordenó', 'los', 'estantes'], commaCont: ['cuidó', 'las', 'portadas'] }
+        ],
+        m7c2: [
+          ['La', 'biblioteca', 'quedó', 'lista', 'para', 'los', 'préstamos'],
+          ['Todos', 'escribieron', 'su', 'opinión', 'en', 'la', 'bitácora'],
+          ['Después', 'leyeron', 'sus', 'rimas', 'ante', 'las', 'familias'],
+          ['Al', 'final', 'guardaron', 'los', 'libros', 'en', 'orden']
+        ],
+        m8: [
+          { tokens: ['En', 'la', 'biblioteca.', 'hay', 'cuentos', 'y', 'leyendas.', 'Todos', 'cuidamos', 'los', 'libros.'], falseIndices: [2] },
+          { tokens: ['Mi', 'abuelo.', 'conoce', 'relatos', 'antiguos', 'del', 'pueblo.', 'Nos', 'gusta', 'escucharlo.'], falseIndices: [1] },
+          { tokens: ['Jesús', 'anotó.', 'el', 'nombre', 'del', 'autor.', 'Guardó', 'su', 'credencial', 'azul.'], falseIndices: [1] },
+          { tokens: ['Los', 'versos.', 'de', 'la', 'calaverita', 'tienen', 'rima.', 'Suenan', 'con', 'mucho', 'ritmo.'], falseIndices: [1] }
+        ],
+        m9: [
+          { base: 'Cuál cuento te gustaría llevar prestado hoy', type: 'interrogacion', full: '¿Cuál cuento te gustaría llevar prestado hoy?', desc: 'Preguntas qué libro quiere elegir un compañero.' },
+          { base: 'Qué emocionante estuvo el final de la leyenda', type: 'exclamacion', full: '¡Qué emocionante estuvo el final de la leyenda!', desc: 'Expresas asombro al terminar de leer la historia.' },
+          { base: 'Quién escribió las rimas de esta calaverita', type: 'interrogacion', full: '¿Quién escribió las rimas de esta calaverita?', desc: 'Preguntas por el autor del texto.' },
+          { base: 'Mira qué bonitas ilustraciones tiene este libro', type: 'exclamacion', full: '¡Mira qué bonitas ilustraciones tiene este libro!', desc: 'Señalas con entusiasmo los dibujos de una página.' }
+        ],
+        m10: [
+          { intro: ['En', 'la', 'biblioteca', 'encontramos'], items: [['cuentos'], ['leyendas'], ['poemas'], ['diccionarios']] },
+          { intro: ['Nuestra', 'credencial', 'lleva'], items: [['nombre'], ['grado'], ['grupo'], ['escuela']] },
+          { intro: ['Para', 'cuidar', 'los', 'libros', 'evitamos'], items: [['doblarlos'], ['rayarlos'], ['mojarlos'], ['romperlos']] },
+          { intro: ['En', 'México', 'se', 'hablan'], items: [['náhuatl'], ['maya'], ['zapoteco'], ['wixárika']] }
+        ],
+        m11: [
+          { type: 'palabra_comun', wrong: 'BiBlIoTeCa', correct: 'biblioteca', hint: 'Palabra común aislada: todas sus letras van con minúscula.' },
+          { type: 'palabra_comun', wrong: 'LeYeNdA', correct: 'leyenda', hint: 'Palabra común aislada: escríbela toda en minúsculas.' },
+          { type: 'oracion', wrong: 'yAmileth leyó una LeYenda de jAlisco.', correct: 'Yamileth leyó una leyenda de Jalisco.', hint: 'Mayúscula en los nombres propios Yamileth y Jalisco; "leyenda" en minúsculas.' },
+          { type: 'oracion', wrong: 'abrimos la BiBlioteca escolar. los niños sacaron su CrEdencial.', correct: 'Abrimos la biblioteca escolar. Los niños sacaron su credencial.', hint: 'Mayúscula al inicio (Abrimos) y después del punto (Los).' }
+        ]
+      },
+      p3: {
+        label: 'Proyecto 3 · Salud e Invierno',
+        m4: [
+          { words: ['Las', 'vacunas', 'protegen', 'nuestras', 'defensas'] },
+          { words: ['El', 'esqueleto', 'sostiene', 'todo', 'el', 'cuerpo'] },
+          { words: ['Cubrimos', 'el', 'estornudo', 'con', 'el', 'antebrazo'] },
+          { words: ['Los', 'músculos', 'mueven', 'huesos', 'y', 'articulaciones'] },
+          { words: ['Llevamos', 'la', 'cartilla', 'al', 'centro', 'de', 'salud'] },
+          { words: ['Ventilamos', 'el', 'salón', 'abriendo', 'las', 'ventanas'] }
+        ],
+        m5: [
+          { fragments: ['va', 'cu', 'na'], correct: 'vacuna', sentence: 'La ___ contra la influenza ayuda a prevenir contagios.' },
+          { fragments: ['car', 'ti', 'lla'], correct: 'cartilla', sentence: 'En la ___ de salud sellan y firman cada aplicación.' },
+          { fragments: ['es', 'que', 'le', 'to'], correct: 'esqueleto', sentence: 'El ___ protege órganos vitales como el cerebro y pulmones.' },
+          { fragments: ['mús', 'cu', 'los'], correct: 'músculos', sentence: 'Los ___ se contraen y relajan para producir movimiento.' },
+          { fragments: ['tríp', 'ti', 'co'], correct: 'tríptico', sentence: 'Elaboramos un ___ preventivo para compartir en casa.' },
+          { fragments: ['in', 'vier', 'no'], correct: 'invierno', sentence: 'En ___ nos abrigamos bien al salir temprano.' }
+        ],
+        m6: [
+          { idea1: 'En invierno aumentan los resfriados', correct: 'debido a que', options: ['debido a que', 'sin embargo,', 'por lo tanto,', 'además,'], idea2: 'los virus viajan en gotitas de saliva en salones cerrados.', hint: 'Explica la causa de los contagios respiratorios.' },
+          { idea1: 'Hace viento frío en la tarde,', correct: 'por lo tanto,', options: ['por lo tanto,', 'sin embargo,', 'debido a que', 'porque'], idea2: 'debemos ponernos el suéter antes de salir al patio.', hint: 'Muestra la acción preventiva como consecuencia del frío.' },
+          { idea1: 'El niño sentía calor después de correr,', correct: 'sin embargo,', options: ['sin embargo,', 'por lo tanto,', 'debido a que', 'además,'], idea2: 'se abrigó para no enfermarse con el aire frío.', hint: 'Une dos ideas contrarias: tenía calor, pero se cuidó.' },
+          { idea1: 'Lavamos nuestras manos con agua y jabón;', correct: 'además,', options: ['además,', 'sin embargo,', 'debido a que', 'pero'], idea2: 'comemos frutas con vitamina C como naranja y guayaba.', hint: 'Agrega un segundo hábito saludable.' }
+        ],
+        m7c1: [
+          { words: ['Aurora', 'lavó', 'sus', 'manos', 'con', 'jabón'], commaCont: ['se', 'secó', 'muy', 'bien'] },
+          { words: ['Jarol', 'abrió', 'las', 'ventanas', 'del', 'salón'], commaCont: ['ventiló', 'el', 'aire'] },
+          { words: ['Dalary', 'revisó', 'su', 'cartilla', 'oficial'], commaCont: ['ubicó', 'el', 'sello'] },
+          { words: ['Gael', 'ajustó', 'ambos', 'tirantes', 'de', 'su', 'mochila'], commaCont: ['cuidó', 'su', 'espalda'] }
+        ],
+        m7c2: [
+          ['El', 'médico', 'firmó', 'la', 'cartilla', 'de', 'salud'],
+          ['Las', 'articulaciones', 'permiten', 'doblar', 'codos', 'y', 'rodillas'],
+          ['Después', 'compartieron', 'su', 'tríptico', 'con', 'las', 'familias'],
+          ['Así', 'prevenimos', 'las', 'enfermedades', 'en', 'invierno']
+        ],
+        m8: [
+          { tokens: ['Las', 'costillas.', 'protegen', 'el', 'corazón', 'y', 'los', 'pulmones.', 'Forman', 'una', 'caja', 'firme.'], falseIndices: [1] },
+          { tokens: ['Nunca', 'debemos.', 'tomar', 'medicinas', 'sin', 'receta.', 'Siempre', 'consultamos', 'al', 'médico.'], falseIndices: [1] },
+          { tokens: ['El', 'cráneo.', 'cubre', 'y', 'cuida', 'nuestro', 'cerebro.', 'Usar', 'casco', 'previene', 'golpes.'], falseIndices: [1] },
+          { tokens: ['En', 'el', 'semáforo.', 'el', 'color', 'rojo', 'indica', 'peligro.', 'Evitamos', 'la', 'pirotecnia.'], falseIndices: [2] }
+        ],
+        m9: [
+          { base: 'Por qué debemos cubrir el estornudo con el antebrazo', type: 'interrogacion', full: '¿Por qué debemos cubrir el estornudo con el antebrazo?', desc: 'Haces una pregunta sobre prevención de contagios.' },
+          { base: 'Cuidado, nunca toques cohetes ni pirotecnia', type: 'exclamacion', full: '¡Cuidado, nunca toques cohetes ni pirotecnia!', desc: 'Adviertes sobre un peligro en luz roja.' },
+          { base: 'Qué función cumplen el sello y la firma en la cartilla', type: 'interrogacion', full: '¿Qué función cumplen el sello y la firma en la cartilla?', desc: 'Preguntas para qué sirven esos datos oficiales.' },
+          { base: 'Qué frío está el viento esta tarde de noviembre', type: 'exclamacion', full: '¡Qué frío está el viento esta tarde de noviembre!', desc: 'Expresas asombro al sentir el aire helado.' }
+        ],
+        m10: [
+          { intro: ['Para', 'abrigarnos', 'en', 'invierno', 'usamos'], items: [['suéter'], ['chamarra'], ['bufanda'], ['gorro']] },
+          { intro: ['El', 'sistema', 'locomotor', 'incluye'], items: [['huesos'], ['músculos'], ['articulaciones'], ['columna']] },
+          { intro: ['Son', 'frutas', 'con', 'vitamina', 'C'], items: [['naranja'], ['guayaba'], ['limón'], ['mandarina']] },
+          { intro: ['Los', 'colores', 'del', 'semáforo', 'son'], items: [['verde'], ['amarillo'], ['rojo']] }
+        ],
+        m11: [
+          { type: 'palabra_comun', wrong: 'EsQuElEtO', correct: 'esqueleto', hint: 'Palabra común aislada: todas sus letras van con minúscula.' },
+          { type: 'palabra_comun', wrong: 'CaRtIlLa', correct: 'cartilla', hint: 'Palabra común aislada: escríbela toda en minúsculas.' },
+          { type: 'oracion', wrong: 'laura llevó su CaRtilla al centro de salud. el médico firmó su VaCuna.', correct: 'Laura llevó su cartilla al centro de salud. El médico firmó su vacuna.', hint: 'Mayúscula en Laura y después del punto (El); cartilla y vacuna en minúsculas.' },
+          { type: 'oracion', wrong: 'el CrÁneo protege el cerebro. las CoStillas cuidan los pulmones.', correct: 'El cráneo protege el cerebro. Las costillas cuidan los pulmones.', hint: 'Mayúscula al inicio (El) y después del punto (Las).' }
+        ]
+      },
+      p4: {
+        label: 'Proyecto 4 · Juguetes y Piñatas',
+        m4: [
+          { words: ['El', 'instructivo', 'lleva', 'pasos', 'numerados'] },
+          { words: ['Medimos', 'el', 'papel', 'desde', 'el', 'cero'] },
+          { words: ['Armamos', 'un', 'avioncito', 'con', 'broche', 'de', 'madera'] },
+          { words: ['Mezclamos', 'harina', 'y', 'agua', 'para', 'el', 'engrudo'] },
+          { words: ['Pesamos', 'los', 'dulces', 'en', 'la', 'balanza'] },
+          { words: ['Organizamos', 'comisiones', 'para', 'la', 'posada', 'escolar'] }
+        ],
+        m5: [
+          { fragments: ['ins', 'truc', 'ti', 'vo'], correct: 'instructivo', sentence: 'Seguimos el ___ paso a paso para doblar el perrito.' },
+          { fragments: ['en', 'gru', 'do'], correct: 'engrudo', sentence: 'Aplicamos ___ sobre las tiras de periódico.' },
+          { fragments: ['ba', 'lan', 'za'], correct: 'balanza', sentence: 'Comparamos la masa de las frutas con una ___.' },
+          { fragments: ['ki', 'lo', 'gra', 'mo'], correct: 'kilogramo', sentence: 'Un ___ de dulces equivale a mil gramos.' },
+          { fragments: ['cen', 'tí', 'me', 'tro'], correct: 'centímetro', sentence: 'La regla graduada marca cada ___ desde el cero.' },
+          { fragments: ['re', 'ci', 'cla', 'do'], correct: 'reciclado', sentence: 'Construimos juguetes con papel ___ y madera.' }
+        ],
+        m6: [
+          { idea1: 'Medimos exactamente la mitad del abatelenguas', correct: 'por lo tanto,', options: ['por lo tanto,', 'sin embargo,', 'debido a que', 'aunque'], idea2: 'las alas del avioncito quedaron derechas y firmes.', hint: 'Indica el buen resultado obtenido al medir bien.' },
+          { idea1: 'La bolsa de papel crepé se veía muy grande,', correct: 'sin embargo,', options: ['sin embargo,', 'por lo tanto,', 'debido a que', 'además,'], idea2: 'tuvo menor masa en la balanza que las mandarinas.', hint: 'Contrasta el gran tamaño con la poca masa.' },
+          { idea1: 'La piñata quedó dura y resistente', correct: 'debido a que', options: ['debido a que', 'sin embargo,', 'por lo tanto,', 'pero'], idea2: 'pegamos tres capas cruzadas de periódico con engrudo.', hint: 'Explica la causa de la resistencia de la piñata.' },
+          { idea1: 'Redactamos el instructivo con verbos en infinitivo;', correct: 'además,', options: ['además,', 'sin embargo,', 'debido a que', 'pero'], idea2: 'dibujamos un diagrama claro para cada paso.', hint: 'Añade un elemento gráfico del instructivo.' }
+        ],
+        m7c1: [
+          { words: ['José', 'Manuel', 'midió', 'la', 'hoja', 'desde', 'el', 'cero'], commaCont: ['recortó', 'el', 'cuadrado'] },
+          { words: ['Estrella', 'pegó', 'las', 'alas', 'al', 'broche'], commaCont: ['revisó', 'el', 'equilibrio'] },
+          { words: ['Jesús', 'midió', 'dos', 'metros', 'de', 'mecate'], commaCont: ['amarró', 'la', 'piñata'] },
+          { words: ['Keyla', 'pesó', 'la', 'bolsa', 'en', 'la', 'balanza'], commaCont: ['anotó', 'los', 'gramos'] }
+        ],
+        m7c2: [
+          ['Los', 'equipos', 'presentaron', 'sus', 'instructivos', 'en', 'Canva'],
+          ['Las', 'piñatas', 'quedaron', 'decoradas', 'con', 'papel', 'crepé'],
+          ['Todos', 'cumplieron', 'las', 'comisiones', 'de', 'la', 'posada'],
+          ['Al', 'final', 'guardaron', 'la', 'distancia', 'al', 'quebrarla']
+        ],
+        m8: [
+          { tokens: ['Primero.', 'colocamos', 'el', 'cero', 'de', 'la', 'regla', 'en', 'la', 'esquina.', 'Luego', 'marcamos', 'veinte', 'centímetros.'], falseIndices: [0] },
+          { tokens: ['Los', 'equipos.', 'prepararon', 'engrudo', 'con', 'harina', 'y', 'agua.', 'Forraron', 'el', 'globo', 'con', 'periódico.'], falseIndices: [1] },
+          { tokens: ['Una', 'bolsa', 'grande.', 'de', 'papel', 'pesa', 'menos', 'que', 'una', 'naranja.', 'El', 'tamaño', 'no', 'es', 'igual', 'a', 'la', 'masa.'], falseIndices: [2] },
+          { tokens: ['En', 'la', 'posada.', 'todas', 'las', 'familias', 'colaboran', 'con', 'respeto.', 'Nadie', 'se', 'queda', 'solo', 'con', 'el', 'trabajo.'], falseIndices: [2] }
+        ],
+        m9: [
+          { base: 'Cuántos centímetros miden los lados del cuadrado de papel', type: 'interrogacion', full: '¿Cuántos centímetros miden los lados del cuadrado de papel?', desc: 'Preguntas por la medida exacta con la regla.' },
+          { base: 'Dale, dale, dale, no pierdas el tino', type: 'exclamacion', full: '¡Dale, dale, dale, no pierdas el tino!', desc: 'Cantas con emoción el verso tradicional de la piñata.' },
+          { base: 'Por qué las pestañas del cono ayudan a pegarlo mejor', type: 'interrogacion', full: '¿Por qué las pestañas del cono ayudan a pegarlo mejor?', desc: 'Preguntas la razón técnica al armar los picos.' },
+          { base: 'Qué resistente quedó la piñata de nuestro equipo', type: 'exclamacion', full: '¡Qué resistente quedó la piñata de nuestro equipo!', desc: 'Celebras con entusiasmo el resultado del trabajo.' }
+        ],
+        m10: [
+          { intro: ['Para', 'el', 'avioncito', 'necesitamos'], items: [['broche'], ['abatelenguas'], ['pegamento'], ['regla']] },
+          { intro: ['Para', 'la', 'piñata', 'usamos'], items: [['globo'], ['periódico'], ['engrudo'], ['mecate']] },
+          { intro: ['Los', 'verbos', 'del', 'instructivo', 'son'], items: [['medir'], ['doblar'], ['recortar'], ['pegar']] },
+          { intro: ['Las', 'unidades', 'de', 'medida', 'son'], items: [['centímetro'], ['metro'], ['gramo'], ['kilogramo']] }
+        ],
+        m11: [
+          { type: 'palabra_comun', wrong: 'InStRuCtIvO', correct: 'instructivo', hint: 'Palabra común aislada: todas sus letras van con minúscula.' },
+          { type: 'palabra_comun', wrong: 'BaLaNzA', correct: 'balanza', hint: 'Palabra común aislada: escríbela toda en minúsculas.' },
+          { type: 'oracion', wrong: 'aDriel y bRianna armaron una PiÑata. usaron EnGrudo y papel.', correct: 'Adriel y Brianna armaron una piñata. Usaron engrudo y papel.', hint: 'Mayúscula en Adriel, Brianna y después del punto (Usaron).' },
+          { type: 'oracion', wrong: 'en dIciembre celebramos la PoSada en sAyula.', correct: 'En diciembre celebramos la posada en Sayula.', hint: 'Mayúscula al inicio (En) y en el nombre propio Sayula; los meses van con minúscula.' }
+        ]
+      }
+    };
+
+    function getModuleDataset(modKey, defaultDataset) {
+      if (activeSuiteProject !== 'all' && PROJECT_SENTENCE_BANKS[activeSuiteProject] && PROJECT_SENTENCE_BANKS[activeSuiteProject][modKey]) {
+        return PROJECT_SENTENCE_BANKS[activeSuiteProject][modKey];
+      }
+      return defaultDataset;
+    }
+
+    function setSuiteProject(proj) {
+      activeSuiteProject = proj || 'all';
+      const sel = document.getElementById('suiteProjectSelect');
+      if (sel) {
+        sel.value = activeSuiteProject;
+        if (activeSuiteProject !== 'all') {
+          sel.style.background = '#d97706';
+          sel.style.color = '#ffffff';
+          sel.style.borderColor = '#fef08a';
+        } else {
+          sel.style.background = '#fffbeb';
+          sel.style.color = '#92400e';
+          sel.style.borderColor = '#f59e0b';
+        }
+      }
+      // Limpiar mazos para cargar el banco del proyecto seleccionado
+      Object.keys(shuffledDecks).forEach(k => delete shuffledDecks[k]);
+      const gameView = document.getElementById('game-view');
+      if (gameView && gameView.style.display !== 'none' && currentModule) {
+        challengeIndex = 0;
+        renderCurrentChallenge();
+      }
+    }
+
+    /* =========================================================================
        MOTOR DE BARAJEO ALEATORIO UNIVERSAL (FISHER-YATES) PARA TODOS LOS MÓDULOS
        ========================================================================= */
     const shuffledDecks = {};
@@ -2083,7 +2374,10 @@
       challengeSolved = false;
       updateProgressDots(8);
       const badge = document.getElementById('active-mod-badge');
-      badge.textContent = `Módulo ${currentModule}`;
+      const projLabel = (activeSuiteProject !== 'all' && PROJECT_SENTENCE_BANKS[activeSuiteProject] && currentModule >= 4 && currentModule <= 11)
+        ? ` · ${PROJECT_SENTENCE_BANKS[activeSuiteProject].label}`
+        : '';
+      badge.textContent = `Módulo ${currentModule}${projLabel}`;
 
       switch (currentModule) {
         case 1: renderM1_M2_M3('m1', DATA_M1, 'Destrabador de la "L" (bl, cl, fl, gl, pl, tl)', ['bl', 'cl', 'fl', 'gl', 'pl', 'tl']); break;
@@ -2216,7 +2510,7 @@
 
     function renderM4() {
       document.getElementById('active-mod-title').textContent = 'Tarjetas Espaciadoras (Separar palabras pegadas)';
-      const item = getRandomItemFromDeck('m4', DATA_M4);
+      const item = getRandomItemFromDeck('m4_' + activeSuiteProject, getModuleDataset('m4', DATA_M4));
       activeChallengeData = item;
       m4CutPositions.clear();
 
@@ -2359,7 +2653,7 @@
 
     function renderM5() {
       document.getElementById('active-mod-title').textContent = 'Pegamento de Palabras (Unir sílabas sin separar de más)';
-      const item = getRandomItemFromDeck('m5', DATA_M5);
+      const item = getRandomItemFromDeck('m5_' + activeSuiteProject, getModuleDataset('m5', DATA_M5));
       activeChallengeData = item;
       m5SelectedOrder = [];
       currentPromptAudioText = item.sentence.replace('___', item.correct);
@@ -2486,7 +2780,7 @@
 
     function renderM6() {
       document.getElementById('active-mod-title').textContent = 'Conectores Lógicos (Elige el conector que une mejor las dos ideas)';
-      m6CurrentItem = getRandomItemFromDeck('m6', DATA_M6);
+      m6CurrentItem = getRandomItemFromDeck('m6_' + activeSuiteProject, getModuleDataset('m6', DATA_M6));
       m6SelectedConnector = null;
       currentPromptAudioText = `${m6CurrentItem.idea1} ... ${m6CurrentItem.idea2}`;
 
@@ -2615,10 +2909,13 @@
     const M7_SEEDS = Array.from({ length: M7_CLAUSE_1.length * M7_CLAUSE_2_CAP.length * 2 }, (_, i) => i);
 
     function buildM7Challenge() {
-      const seedIdx = getRandomItemFromDeck('m7', M7_SEEDS);
-      const c1 = M7_CLAUSE_1[seedIdx % M7_CLAUSE_1.length];
-      const c2 = M7_CLAUSE_2_CAP[Math.floor(seedIdx / M7_CLAUSE_1.length) % M7_CLAUSE_2_CAP.length];
-      const pattern = Math.floor(seedIdx / (M7_CLAUSE_1.length * M7_CLAUSE_2_CAP.length)) % 2;
+      const c1List = getModuleDataset('m7c1', M7_CLAUSE_1);
+      const c2List = getModuleDataset('m7c2', M7_CLAUSE_2_CAP);
+      const seeds = Array.from({ length: c1List.length * c2List.length * 2 }, (_, i) => i);
+      const seedIdx = getRandomItemFromDeck('m7_' + activeSuiteProject, seeds);
+      const c1 = c1List[seedIdx % c1List.length];
+      const c2 = c2List[Math.floor(seedIdx / c1List.length) % c2List.length];
+      const pattern = Math.floor(seedIdx / (c1List.length * c2List.length)) % 2;
 
       if (pattern === 0) {
         const words = [...c1.words, ...c1.commaCont, ...c2];
@@ -2795,7 +3092,7 @@
 
     function renderM8() {
       document.getElementById('active-mod-title').textContent = 'Borrador del Punto Falso (Lee con atención y borra el punto intruso)';
-      const item = getRandomItemFromDeck('m8', DATA_M8);
+      const item = getRandomItemFromDeck('m8_' + activeSuiteProject, getModuleDataset('m8', DATA_M8));
       activeChallengeData = item;
       m8ErasedIndices.clear();
 
@@ -2932,7 +3229,7 @@
 
     function renderM9() {
       document.getElementById('active-mod-title').textContent = 'Teatro de los Signos (¿Pregunta ¿? o Exclamación ¡!?)';
-      const item = getRandomItemFromDeck('m9', DATA_M9);
+      const item = getRandomItemFromDeck('m9_' + activeSuiteProject, getModuleDataset('m9', DATA_M9));
       activeChallengeData = item;
       m9OpenSign = '';
       m9CloseSign = '';
@@ -3071,7 +3368,7 @@
 
     function renderM10() {
       document.getElementById('active-mod-title').textContent = 'Enumeraciones en la Cooperativa (Coloca comas, la "y" y el punto)';
-      const raw = getRandomItemFromDeck('m10', DATA_M10);
+      const raw = getRandomItemFromDeck('m10_' + activeSuiteProject, getModuleDataset('m10', DATA_M10));
       const flatWords = [...raw.intro];
       const expectedMap = {};
 
@@ -3223,7 +3520,7 @@
 
     function renderM11() {
       document.getElementById('active-mod-title').textContent = 'Mayúsculas en Rojo y Minúsculas (Palabras y Oraciones)';
-      const item = getRandomItemFromDeck('m11', DATA_M11);
+      const item = getRandomItemFromDeck('m11_' + activeSuiteProject, getModuleDataset('m11', DATA_M11));
       activeChallengeData = item;
       m11Chars = item.wrong.split('');
       currentPromptAudioText = item.correct;

@@ -2146,10 +2146,59 @@
       </div>
     </div>
 
+    <!-- MODAL NIP DOCENTE PARA PROYECTOR DE EXÁMENES (PROYECTO 3) -->
+    <div class="teacher-exams-overlay" id="examProjectorPinModal" role="dialog" aria-modal="true" aria-labelledby="examPinTitle" onclick="if (event.target === this) closeExamProjectorPinModal()">
+      <div class="teacher-exams-modal" style="max-width: 360px; text-align: center;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.65rem;">
+          <div style="text-align:left;">
+            <div style="font-size:0.72rem; font-weight:700; color:#93c5fd; text-transform:uppercase; letter-spacing:0.05em;">Acceso Protegido</div>
+            <h3 id="examPinTitle" style="font-family:'Fredoka','Lexend',sans-serif; font-size:1.1rem; color:#ffffff;">Proyector de Exámenes · P3</h3>
+          </div>
+          <button type="button" onclick="closeExamProjectorPinModal()" style="background:rgba(255,255,255,0.12); color:#e2e8f0; border:none; border-radius:8px; padding:0.35rem 0.65rem; font-weight:700; cursor:pointer;">✕</button>
+        </div>
+        <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.8rem;">Ingresa el NIP de 4 dígitos para proyectar el examen DUA o Regular.</p>
+        <div id="portalPinDots" style="display:flex; justify-content:center; gap:0.65rem; margin-bottom:0.5rem;">
+          <div style="width:44px;height:48px;border-radius:10px;background:#0f172a;border:2px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#60a5fa;"></div>
+          <div style="width:44px;height:48px;border-radius:10px;background:#0f172a;border:2px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#60a5fa;"></div>
+          <div style="width:44px;height:48px;border-radius:10px;background:#0f172a;border:2px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#60a5fa;"></div>
+          <div style="width:44px;height:48px;border-radius:10px;background:#0f172a;border:2px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#60a5fa;"></div>
+        </div>
+        <div id="portalPinError" style="min-height:1.15rem; font-size:0.78rem; font-weight:700; color:#fda4af; margin-bottom:0.55rem;"></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.45rem;">
+          <button type="button" onclick="portalPinPress('1')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">1</button>
+          <button type="button" onclick="portalPinPress('2')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">2</button>
+          <button type="button" onclick="portalPinPress('3')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">3</button>
+          <button type="button" onclick="portalPinPress('4')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">4</button>
+          <button type="button" onclick="portalPinPress('5')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">5</button>
+          <button type="button" onclick="portalPinPress('6')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">6</button>
+          <button type="button" onclick="portalPinPress('7')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">7</button>
+          <button type="button" onclick="portalPinPress('8')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">8</button>
+          <button type="button" onclick="portalPinPress('9')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">9</button>
+          <button type="button" onclick="portalPinClear()" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.75);color:#cbd5e1;font-size:0.82rem;font-weight:700;cursor:pointer;">Limpiar</button>
+          <button type="button" onclick="portalPinPress('0')" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:1.25rem;font-weight:700;cursor:pointer;">0</button>
+          <button type="button" onclick="portalPinBack()" style="height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.75);color:#cbd5e1;font-size:1rem;font-weight:700;cursor:pointer;">⌫</button>
+        </div>
+      </div>
+    </div>
+
     <!-- FOOTER -->
     <footer style="position: relative;">
       <p>Diseñado para uso docente en pantalla táctil interactiva Computerland · Primaria Federal "José Clemente Orozco" (CCT: 14DPR0334N · Sayula, Jalisco)</p>
       <p style="margin-top: 0.35rem; color: #475569;">100% Offline y compatible con cualquier navegador moderno · Sin anuncios ni rastreadores</p>
+      <button type="button"
+         onclick="openExamProjectorPinModal()"
+         title="Proyector de exámenes (NIP)"
+         aria-label="Proyector de exámenes"
+         style="position: absolute; right: 4.25rem; bottom: 0.3rem; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; border: none; background: transparent; color: #64748b; opacity: 0.24; cursor: pointer; transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease;"
+         onmouseover="this.style.opacity='0.92';this.style.background='rgba(30,41,59,0.85)';this.style.color='#cbd5e1';"
+         onmouseout="this.style.opacity='0.24';this.style.background='transparent';this.style.color='#64748b';">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="9" y1="13" x2="15" y2="13"></line>
+          <line x1="9" y1="17" x2="13" y2="17"></line>
+        </svg>
+      </button>
       <button type="button"
          onclick="openTeacherExamsModal()"
          title="Prueba de exámenes"
@@ -2683,11 +2732,66 @@
       if (modal) modal.classList.remove('open');
     }
 
+    let portalPinVal = '';
+    function renderPortalPinDots(isError = false) {
+      const dots = document.querySelectorAll('#portalPinDots > div');
+      dots.forEach((d, idx) => {
+        d.textContent = idx < portalPinVal.length ? '•' : '';
+        d.style.borderColor = isError ? '#f43f5e' : (idx < portalPinVal.length ? '#38bdf8' : 'rgba(148,163,184,0.35)');
+      });
+    }
+    function openExamProjectorPinModal() {
+      portalPinVal = '';
+      const err = document.getElementById('portalPinError');
+      if (err) err.textContent = '';
+      renderPortalPinDots(false);
+      const modal = document.getElementById('examProjectorPinModal');
+      if (modal) modal.classList.add('open');
+    }
+    function closeExamProjectorPinModal() {
+      portalPinVal = '';
+      const modal = document.getElementById('examProjectorPinModal');
+      if (modal) modal.classList.remove('open');
+    }
+    function portalPinPress(digit) {
+      if (portalPinVal.length >= 4) return;
+      const err = document.getElementById('portalPinError');
+      if (err) err.textContent = '';
+      portalPinVal += digit;
+      renderPortalPinDots(false);
+      if (portalPinVal.length === 4) {
+        if (portalPinVal === '1702') {
+          try { sessionStorage.setItem('aula3a_exam_proj_unlocked_1702', '1'); } catch (e) {}
+          window.location.href = 'permanentes/recursos_apoyo/proyector_examenes/index.html';
+        } else {
+          if (err) err.textContent = 'NIP incorrecto. Intenta de nuevo.';
+          renderPortalPinDots(true);
+          setTimeout(() => { portalPinVal = ''; renderPortalPinDots(false); }, 480);
+        }
+      }
+    }
+    function portalPinBack() {
+      portalPinVal = portalPinVal.slice(0, -1);
+      renderPortalPinDots(false);
+    }
+    function portalPinClear() {
+      portalPinVal = '';
+      const err = document.getElementById('portalPinError');
+      if (err) err.textContent = '';
+      renderPortalPinDots(false);
+    }
+
     document.addEventListener('keydown', (e) => {
+      const pinModal = document.getElementById('examProjectorPinModal');
+      if (pinModal && pinModal.classList.contains('open')) {
+        if (/^[0-9]$/.test(e.key)) { portalPinPress(e.key); return; }
+        if (e.key === 'Backspace') { portalPinBack(); return; }
+      }
       if (e.key === 'Escape') {
         closeExamLockModal();
         closeProjectInfoModal();
         closeTeacherExamsModal();
+        closeExamProjectorPinModal();
       }
     });
 

@@ -914,6 +914,17 @@
       <button class="level-tab" data-level="6" onclick="selectLevel(6)">🩷 N6: Diptongos (ue, ie, ia...)</button>
       <button class="level-tab" data-level="7" onclick="selectLevel(7)">🩵 N7: Trabadas (pl, br, tr...)</button>
       <button class="level-tab" data-level="8" onclick="selectLevel(8)">🌟 N8: Oraciones Bicolor</button>
+      <select id="dictadoProjectSelect" aria-label="Filtrar palabras y oraciones por proyecto" onchange="setDictadoProject(this.value)" style="font-family:inherit; font-size:0.78rem; font-weight:800; padding:0.32rem 0.65rem; border-radius:999px; border:2px solid #f59e0b; background:#fffbeb; color:#92400e; cursor:pointer; outline:none;">
+        <option value="all">📁 Por Proyecto (Todos)</option>
+        <option value="p1_w">🤝 P1 · Palabras (Convivencia)</option>
+        <option value="p1_s">🤝 P1 · Oraciones (Convivencia)</option>
+        <option value="p2_w">📚 P2 · Palabras (Biblioteca)</option>
+        <option value="p2_s">📚 P2 · Oraciones (Biblioteca)</option>
+        <option value="p3_w">❄️ P3 · Palabras (Salud)</option>
+        <option value="p3_s">❄️ P3 · Oraciones (Salud)</option>
+        <option value="p4_w">🪅 P4 · Palabras (Juguetes y Piñatas)</option>
+        <option value="p4_s">🪅 P4 · Oraciones (Juguetes y Piñatas)</option>
+      </select>
     </nav>
   </header>
 
@@ -1718,6 +1729,52 @@
       }
     }
 
+    const DICTADO_PROJECT_WORDS = {
+      p1: ['escuela', 'mesa', 'piso', 'escoba', 'campana', 'mano', 'puerta', 'pelota', 'balón', 'bote', 'suma', 'hormiga'],
+      p2: ['libro', 'abuela', 'vela', 'flores', 'luna', 'pluma', 'mapa', 'lupa', 'corona', 'princesa', 'dragón', 'duende'],
+      p3: ['hueso', 'diente', 'jabón', 'invierno', 'manzana', 'jugo', 'vaso', 'boca', 'dedo', 'sopa', 'fresa', 'lluvia', 'plátano', 'bota'],
+      p4: ['avión', 'barco', 'regla', 'globo', 'dulce', 'estrella', 'pino', 'masa', 'pesa', 'trompo', 'nudo', 'caja', 'taza', 'dado', 'lazo', 'lata']
+    };
+
+    const DICTADO_PROJECT_SENTENCES = {
+      p1: [
+        { words: ['Cuidamos', 'la', 'escuela', 'en', 'equipo.'], img: 'ref_escuela.webp' },
+        { words: ['Daniel', 'limpia', 'su', 'mesa', 'ordenada.'], img: 'ref_mesa.webp' },
+        { words: ['Dalary', 'barre', 'el', 'piso', 'limpio.'], img: 'ref_escoba.webp' },
+        { words: ['Suena', 'la', 'campana', 'del', 'recreo.'], img: 'ref_campana.webp' },
+        { words: ['Levantamos', 'la', 'mano', 'para', 'opinar.'], img: 'ref_mano.webp' },
+        { words: ['Compartimos', 'el', 'balón', 'sin', 'pelear.'], img: 'ref_balon.webp' }
+      ],
+      p2: [
+        { words: ['Naomi', 'lee', 'un', 'libro', 'nuevo.'], img: 'ref_libro.webp' },
+        { words: ['Mi', 'abuela', 'cuenta', 'una', 'leyenda.'], img: 'ref_abuela.webp' },
+        { words: ['Gael', 'busca', 'pistas', 'con', 'lupa.'], img: 'ref_lupa.webp' },
+        { words: ['La', 'vela', 'alumbra', 'las', 'flores.'], img: 'ref_vela.webp' },
+        { words: ['El', 'dragón', 'aparece', 'en', 'el', 'cuento.'], img: 'ref_dragon.webp' },
+        { words: ['Jarol', 'mira', 'el', 'mapa', 'antiguo.'], img: 'ref_mapa.webp' }
+      ],
+      p3: [
+        { words: ['Lavamos', 'las', 'manos', 'con', 'jabón.'], img: 'ref_jabon.webp' },
+        { words: ['Cada', 'hueso', 'sostiene', 'nuestro', 'cuerpo.'], img: 'ref_hueso.webp' },
+        { words: ['Cepillamos', 'cada', 'diente', 'al', 'comer.'], img: 'ref_diente.webp' },
+        { words: ['En', 'invierno', 'usamos', 'suéter', 'caliente.'], img: 'ref_invierno.webp' },
+        { words: ['Estrella', 'come', 'una', 'manzana', 'roja.'], img: 'ref_manzana.webp' },
+        { words: ['Tomamos', 'un', 'vaso', 'de', 'agua.'], img: 'ref_vaso.webp' }
+      ],
+      p4: [
+        { words: ['Armamos', 'un', 'avión', 'de', 'madera.'], img: 'ref_avion.webp' },
+        { words: ['Medimos', 'el', 'papel', 'con', 'regla.'], img: 'ref_regla.webp' },
+        { words: ['Inflamos', 'el', 'globo', 'para', 'la', 'piñata.'], img: 'ref_globo.webp' },
+        { words: ['Doblamos', 'un', 'barco', 'de', 'papel.'], img: 'ref_barco.webp' },
+        { words: ['Atamos', 'la', 'cuerda', 'con', 'un', 'nudo.'], img: 'ref_nudo.webp' },
+        { words: ['Comparamos', 'la', 'masa', 'con', 'una', 'pesa.'], img: 'ref_pesa.webp' },
+        { words: ['Compartimos', 'cada', 'dulce', 'en', 'la', 'posada.'], img: 'ref_dulce.webp' },
+        { words: ['Aurora', 'decora', 'una', 'estrella', 'de', 'papel.'], img: 'ref_estrella.webp' }
+      ]
+    };
+
+    let activeDictadoProject = 'all';
+
     /* =========================================================================
        NAVEGACIÓN DE LOS 8 NIVELES (SIEMPRE EN ORDEN ALEATORIO)
        ========================================================================= */
@@ -1725,6 +1782,14 @@
       if (pendingAdvanceTimer) {
         clearTimeout(pendingAdvanceTimer);
         pendingAdvanceTimer = null;
+      }
+      activeDictadoProject = 'all';
+      const pSel = document.getElementById('dictadoProjectSelect');
+      if (pSel) {
+        pSel.value = 'all';
+        pSel.style.background = '#fffbeb';
+        pSel.style.color = '#92400e';
+        pSel.style.borderColor = '#f59e0b';
       }
       currentLevel = lvl;
       document.querySelectorAll('.level-tab').forEach(btn => {
@@ -1759,8 +1824,64 @@
       loadCurrentWord(false);
     }
 
+    function setDictadoProject(val) {
+      if (!val || val === 'all') {
+        selectLevel(currentLevel || 1);
+        return;
+      }
+      if (pendingAdvanceTimer) {
+        clearTimeout(pendingAdvanceTimer);
+        pendingAdvanceTimer = null;
+      }
+      activeDictadoProject = val;
+      const pSel = document.getElementById('dictadoProjectSelect');
+      if (pSel) {
+        pSel.value = val;
+        pSel.style.background = '#d97706';
+        pSel.style.color = '#ffffff';
+        pSel.style.borderColor = '#fef08a';
+      }
+      document.querySelectorAll('.level-tab').forEach(btn => btn.classList.remove('active'));
+
+      const [proj, kind] = val.split('_');
+      if (kind === 's') {
+        currentLevel = 8;
+        const sList = DICTADO_PROJECT_SENTENCES[proj] || SENTENCES_L8_DB;
+        sessionWords = shuffleArray(sList.map(item => ({
+          isSentence: true,
+          words: item.words,
+          fullSentence: item.words.join(' '),
+          img: item.img
+        })));
+      } else {
+        const wanted = new Set(DICTADO_PROJECT_WORDS[proj] || []);
+        const filtered = WORDS_DB.filter(w => wanted.has(w.text));
+        currentLevel = filtered.length ? filtered[0].level : 1;
+        sessionWords = shuffleArray(filtered.length ? filtered : WORDS_DB.slice(0, 12));
+      }
+
+      currentWordIdx = 0;
+      wordStates = sessionWords.map(() => ({
+        slots: [],
+        completed: false,
+        feedbackClass: 'feedback-message',
+        feedbackHtml: ''
+      }));
+      completedCount = 0;
+      totalInLevel = sessionWords.length;
+      isTransitioning = false;
+      document.getElementById('winOverlay').style.display = 'none';
+      updateStats();
+      updateNavButtons();
+      loadCurrentWord(false);
+    }
+
     function restartCurrentLevel() {
-      selectLevel(currentLevel);
+      if (activeDictadoProject && activeDictadoProject !== 'all') {
+        setDictadoProject(activeDictadoProject);
+      } else {
+        selectLevel(currentLevel);
+      }
     }
 
     function advanceToNextLevel() {

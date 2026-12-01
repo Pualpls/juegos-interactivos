@@ -237,6 +237,39 @@
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
     }
 
+    .cat-select {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      font-family: 'Lexend', system-ui, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    .cat-select:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    .cat-select.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      border-color: #fde68a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .cat-select option {
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
     /* FILA VISUAL + CONTEXTO ORACIONAL */
     .visual-context-row {
       display: flex;
@@ -622,7 +655,7 @@
       <div class="progress-fill" id="progressBar"></div>
     </div>
 
-    <!-- BARRA DE FILTROS DE CATEGORÍA ORTOGRÁFICA -->
+    <!-- BARRA DE FILTROS DE CATEGORÍA ORTOGRÁFICA Y POR PROYECTO -->
     <div class="category-bar" id="categoryBar">
       <button class="cat-btn active" data-cat="all" onclick="setCategory('all')">🌟 Todas (110)</button>
       <button class="cat-btn" data-cat="orto" onclick="setCategory('orto')">🔥 Ortografía Frecuente (74)</button>
@@ -631,6 +664,13 @@
       <button class="cat-btn" data-cat="bv" onclick="setCategory('bv')">🅱️ B / V · MB / MP (20)</button>
       <button class="cat-btn" data-cat="lly_gj" onclick="setCategory('lly_gj')">⚡ LL/Y · G/J · Qu (16)</button>
       <button class="cat-btn" data-cat="ilustradas" onclick="setCategory('ilustradas')">🖼️ Ilustradas (36)</button>
+      <select id="projectSelect" class="cat-select" aria-label="Filtrar palabras por proyecto" onchange="setProjectFilter(this.value)">
+        <option value="all">📁 Por Proyecto (Todos)</option>
+        <option value="p1">🤝 Proyecto 1 · Convivencia y Reglamento</option>
+        <option value="p2">📚 Proyecto 2 · Biblioteca y Tradiciones</option>
+        <option value="p3">❄️ Proyecto 3 · Salud y Cuerpo Humano</option>
+        <option value="p4">🪅 Proyecto 4 · Juguetes, Piñatas y Posadas</option>
+      </select>
     </div>
 
     <div class="game-arena">
@@ -820,7 +860,56 @@
       { word: "después", syllables: ["des", "pués"], distractors: ["de", "pues", "puez"], wrong: "despues", cat: "lly_gj", badge: "⚡ Conector + Tilde", context: "En un instructivo, conectores temporales como primero y ___ indican el orden de los pasos.", rule: "Termina con s y lleva tilde en la é (des-pués).", img: "./recursos/despues.png" }
     ];
 
+    // PALABRAS COMPLEMENTARIAS POR PROYECTO (PROYECTOS 1, 2, 3 Y 4)
+    const PROJECT_EXTRA_WORDS = {
+      p1: [
+        { word: "reglamento", syllables: ["re", "gla", "men", "to"], distractors: ["rre", "gra", "man"], wrong: "rreglamento", cat: "proj", badge: "🤝 Proyecto 1 · Trabada GL", context: "El ___ del salón reúne los acuerdos que todos respetamos para trabajar en armonía.", rule: "Inicia con una sola r y lleva la sílaba trabada gla (re-gla-men-to)." },
+        { word: "acuerdo", syllables: ["a", "cuer", "do"], distractors: ["ha", "kuer", "bo"], wrong: "hacuerdo", cat: "proj", badge: "🤝 Proyecto 1 · Diptongo UE", context: "Llegar a un ___ justo permite resolver diferencias sin gritos ni peleas.", rule: "Se escribe sin h inicial y con c en -cuer- (a-cuer-do)." },
+        { word: "respeto", syllables: ["res", "pe", "to"], distractors: ["rres", "be", "do"], wrong: "rrespeto", cat: "proj", badge: "🤝 Proyecto 1 · R Inicial", context: "Tratar con ___ a cada compañero garantiza que todos se sientan seguros en la escuela.", rule: "Al inicio de palabra siempre se escribe una sola r (res-pe-to)." },
+        { word: "diálogo", syllables: ["diá", "lo", "go"], distractors: ["dia", "lu", "jo"], wrong: "dialogo", cat: "proj", badge: "🤝 Proyecto 1 · Esdrújula", context: "El ___ calmado ayuda a escuchar lo que siente cada persona ante un conflicto.", rule: "Palabra esdrújula: lleva tilde en diá- (diá-lo-go)." },
+        { word: "asamblea", syllables: ["a", "sam", "ble", "a"], distractors: ["ha", "san", "bre"], wrong: "asanblea", cat: "proj", badge: "🤝 Proyecto 1 · Regla MB", context: "En la ___ grupal levantamos la mano para opinar y votar propuestas.", rule: "Antes de b siempre se escribe m (a-sam-ble-a)." },
+        { word: "derecho", syllables: ["de", "re", "cho"], distractors: ["be", "rre", "sho"], wrong: "deresho", cat: "proj", badge: "🤝 Proyecto 1 · Dígrafo CH", context: "Toda niña y niño tiene ___ a aprender, jugar y recibir un trato digno.", rule: "Lleva una sola r suave intermedia y termina con ch (de-re-cho)." },
+        { word: "escuchar", syllables: ["es", "cu", "char"], distractors: ["se", "ku", "shar"], wrong: "secuchar", cat: "proj", badge: "🤝 Proyecto 1 · Sílaba Inversa", context: "Para entender a un compañero primero debemos ___ con atención sin interrumpir.", rule: "Inicia con es- y termina en -char con ch." }
+      ],
+      p2: [
+        { word: "biblioteca", syllables: ["bi", "blio", "te", "ca"], distractors: ["vi", "brio", "ka"], wrong: "viblioteca", cat: "proj", badge: "📚 Proyecto 2 · B y Trabada BL", context: "En la ___ escolar ordenamos cuentos, enciclopedias y libros informativos por tema.", rule: "Lleva dos b: bi- y la trabada blio- (bi-blio-te-ca)." },
+        { word: "credencial", syllables: ["cre", "den", "cial"], distractors: ["cle", "ben", "sial"], wrong: "credensial", cat: "proj", badge: "📚 Proyecto 2 · Trabada CR y C", context: "Presentamos nuestra ___ de lector para llevar libros prestados a casa.", rule: "Inicia con la trabada cre- y termina en -cial con c." },
+        { word: "préstamo", syllables: ["prés", "ta", "mo"], distractors: ["pres", "ples", "no"], wrong: "prestamo", cat: "proj", badge: "📚 Proyecto 2 · Esdrújula", context: "En la libreta de ___ anotamos el título del libro y la fecha de devolución.", rule: "Palabra esdrújula con trabada PR y tilde en prés- (prés-ta-mo)." },
+        { word: "leyenda", syllables: ["le", "yen", "da"], distractors: ["lle", "llen", "ba"], wrong: "lellenda", cat: "proj", badge: "📚 Proyecto 2 · Y vs LL", context: "Una ___ mezcla hechos reales de un pueblo con elementos fantásticos transmitidos de voz en voz.", rule: "Se escribe con y en la sílaba intermedia (le-yen-da, no 'lellenda')." },
+        { word: "calaverita", syllables: ["ca", "la", "ve", "ri", "ta"], distractors: ["ka", "be", "rri"], wrong: "calaberita", cat: "proj", badge: "📚 Proyecto 2 · V vs B", context: "Una ___ literaria utiliza versos con rima y humor respetuoso como tradición mexicana.", rule: "Lleva v en -ve- y r suave en -ri- (ca-la-ve-ri-ta)." },
+        { word: "poema", syllables: ["po", "e", "ma"], distractors: ["bo", "he", "na"], wrong: "pohema", cat: "proj", badge: "📚 Proyecto 2 · Hiato Sin H", context: "Cada estrofa de un ___ agrupa versos que expresan emociones o describen paisajes.", rule: "Se escribe sin h intermedia entre o y e (po-e-ma)." },
+        { word: "lectura", syllables: ["lec", "tu", "ra"], distractors: ["leg", "du", "rra"], wrong: "legtura", cat: "proj", badge: "📚 Proyecto 2 · Sílaba Mixta", context: "La ___ diaria en voz alta mejora la entonación, el vocabulario y la comprensión.", rule: "La primera sílaba termina en c (lec-tu-ra)." }
+      ],
+      p3: [
+        { word: "cartilla", syllables: ["car", "ti", "lla"], distractors: ["kar", "di", "ya"], wrong: "cartiya", cat: "proj", badge: "❄️ Proyecto 3 · Terminación -ILLA", context: "La ___ Nacional de Salud registra las vacunas, el peso y la estatura desde el nacimiento.", rule: "Termina en -illa con doble l (car-ti-lla)." },
+        { word: "esqueleto", syllables: ["es", "que", "le", "to"], distractors: ["se", "ke", "ce"], wrong: "eskeleto", cat: "proj", badge: "❄️ Proyecto 3 · Sílaba QUE", context: "El ___ humano está compuesto por más de doscientos huesos que sostienen el cuerpo.", rule: "Inicia con es- y lleva el dígrafo que (es-que-le-to)." },
+        { word: "columna", syllables: ["co", "lum", "na"], distractors: ["ko", "lun", "ma"], wrong: "colunna", cat: "proj", badge: "❄️ Proyecto 3 · Grupo MN", context: "Cargar la mochila con ambos tirantes protege la ___ vertebral de lesiones.", rule: "Se escribe con m antes de n en -lum-na (co-lum-na)." },
+        { word: "tríptico", syllables: ["tríp", "ti", "co"], distractors: ["trip", "tríb", "ko"], wrong: "triptico", cat: "proj", badge: "❄️ Proyecto 3 · Esdrújula", context: "Un ___ informativo se dobla en tres partes para presentar prevención de enfermedades.", rule: "Palabra esdrújula con trabada TR y tilde en tríp- (tríp-ti-co)." },
+        { word: "prevención", syllables: ["pre", "ven", "ción"], distractors: ["per", "ben", "sión"], wrong: "prebension", cat: "proj", badge: "❄️ Proyecto 3 · V y -CIÓN", context: "Lavarse las manos y abrigarse son medidas de ___ contra enfermedades de invierno.", rule: "Lleva v en -ven- y termina en -ción con c y tilde." }
+      ],
+      p4: [
+        { word: "instructivo", syllables: ["ins", "truc", "ti", "vo"], distractors: ["is", "truk", "bo"], wrong: "istructibo", cat: "proj", badge: "🪅 Proyecto 4 · Terminación -IVO", context: "Un ___ indica los materiales y los pasos numerados para construir un objeto paso a paso.", rule: "Inicia con ins-, lleva c en truc- y termina en -ivo con v." },
+        { word: "piñata", syllables: ["pi", "ña", "ta"], distractors: ["bi", "na", "nia"], wrong: "pinata", cat: "proj", badge: "🪅 Proyecto 4 · Letra Ñ", context: "Para forrar una ___ tradicional en equipo mezclamos harina con agua para hacer engrudo.", rule: "Lleva ñ en la segunda sílaba (pi-ña-ta)." },
+        { word: "engrudo", syllables: ["en", "gru", "do"], distractors: ["em", "glu", "bo"], wrong: "emgrudo", cat: "proj", badge: "🪅 Proyecto 4 · Trabada GRU", context: "El ___ casero se prepara con agua y harina para pegar capas resistentes de periódico.", rule: "Lleva n (no m) antes de la trabada gru (en-gru-do)." },
+        { word: "balanza", syllables: ["ba", "lan", "za"], distractors: ["va", "lam", "sa"], wrong: "valansa", cat: "proj", badge: "🪅 Proyecto 4 · B y Z", context: "Con la ___ de platillos comparamos la masa de las frutas y los dulces en kilogramos.", rule: "Inicia con b y termina en -za con z (ba-lan-za)." },
+        { word: "kilogramo", syllables: ["ki", "lo", "gra", "mo"], distractors: ["qui", "gla", "no"], wrong: "quilogramo", cat: "proj", badge: "🪅 Proyecto 4 · Letra K y GR", context: "Un ___ equivale exactamente a mil gramos y es la unidad básica para medir la masa.", rule: "Se escribe con k inicial y la trabada gra (ki-lo-gra-mo)." },
+        { word: "centímetro", syllables: ["cen", "tí", "me", "tro"], distractors: ["sen", "ti", "to"], wrong: "sentimetro", cat: "proj", badge: "🪅 Proyecto 4 · C y Esdrújula", context: "En la regla graduada cada ___ nos permite medir con precisión las alas del avioncito.", rule: "Inicia con c, lleva tilde en tí- y termina en -tro." },
+        { word: "posada", syllables: ["po", "sa", "da"], distractors: ["bo", "za", "ba"], wrong: "pozada", cat: "proj", badge: "🪅 Proyecto 4 · S vs Z", context: "En la ___ escolar las familias y alumnos se organizan con comisiones para convivir.", rule: "Se escribe con s en la segunda sílaba (po-sa-da)." },
+        { word: "reciclado", syllables: ["re", "ci", "cla", "do"], distractors: ["rre", "si", "cra"], wrong: "resiclado", cat: "proj", badge: "🪅 Proyecto 4 · C y Trabada CL", context: "Armar juguetes con papel ___ aprovecha materiales usados y reduce la basura.", rule: "Lleva c suave en -ci- y la trabada cla (re-ci-cla-do)." },
+        { word: "avioncito", syllables: ["a", "vion", "ci", "to"], distractors: ["ha", "bion", "si"], wrong: "abionsito", cat: "proj", badge: "🪅 Proyecto 4 · V y Diminutivo -CITO", context: "Medimos los abatelenguas desde el cero para pegar derechas las alas del ___ de madera.", rule: "Viene de avión (con v) y diminutivo en -cito con c." },
+        { word: "papiroflexia", syllables: ["pa", "pi", "ro", "fle", "xia"], distractors: ["ba", "rro", "fre"], wrong: "papiroflesia", cat: "proj", badge: "🪅 Proyecto 4 · Trabada FL y X", context: "La ___ consiste en doblar hojas cuadradas de papel paso a paso para formar figuras.", rule: "Lleva trabada fle y x en la última sílaba (pa-pi-ro-fle-xia)." }
+      ]
+    };
+
+    const PROJECT_EXISTING_WORDS = {
+      p1: ["escuela", "pizarrón", "cuaderno", "mochila", "convivir", "compartir", "compañero", "personas", "ayudar", "pelear", "platicar", "trabajos", "abrazo", "honores", "estudiantes", "siempre"],
+      p2: ["historia", "escribir", "hoja", "abuelo", "gente", "guitarra", "estuche", "cuaderno", "lápiz", "septiembre", "ahora", "hizo", "había", "ayer", "campana", "ciudad"],
+      p3: ["vacuna", "hueso", "jarabe", "jabón", "corazón", "músculo", "cráneo", "vendaje", "termómetro", "pulmón", "doctor", "diente", "botiquín", "cerebro", "costilla", "alcohol", "parche", "camilla", "hospital", "invierno", "hace", "nariz", "naranja", "manzana", "zanahoria"],
+      p4: ["juguete", "regla", "tijeras", "estrella", "hecho", "dulce", "después", "entonces", "empezar", "dice", "necesito", "nuevo", "verde", "azul", "amarillo", "porque", "pequeño", "vaso", "trabajos", "recoger"]
+    };
+
     let currentCategory = 'all';
+    let currentProject = 'all';
     let activeWordBank = [];
     let currentIndex = 0;
     let currentSlotIndex = 0;
@@ -830,7 +919,13 @@
     let pendingIntroSpeechTimer = null;
     let pendingCompleteSpeechTimer = null;
 
-    function getFilteredBank(cat) {
+    function getFilteredBank(cat, proj = 'all') {
+      if (proj && proj !== 'all') {
+        const wanted = new Set(PROJECT_EXISTING_WORDS[proj] || []);
+        const fromBase = WORD_BANK.filter(w => wanted.has(w.word));
+        const extras = PROJECT_EXTRA_WORDS[proj] || [];
+        return [...extras, ...fromBase];
+      }
       if (cat === 'all') return [...WORD_BANK];
       if (cat === 'orto') return WORD_BANK.filter(w => w.cat !== 'ilustradas');
       return WORD_BANK.filter(w => w.cat === cat);
@@ -842,11 +937,42 @@
       clearTimeout(pendingCompleteSpeechTimer);
       isReadingSentence = false;
       currentCategory = cat;
+      currentProject = 'all';
+      const projSel = document.getElementById('projectSelect');
+      if (projSel) {
+        projSel.value = 'all';
+        projSel.classList.remove('active');
+      }
       document.querySelectorAll('#categoryBar .cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.cat === cat);
       });
       score = 0;
-      activeWordBank = shuffle(getFilteredBank(cat));
+      activeWordBank = shuffle(getFilteredBank(cat, 'all'));
+      document.getElementById('scoreVal').textContent = `0 / ${activeWordBank.length}`;
+      document.getElementById('victoryModal').style.display = 'none';
+      loadWord(0);
+    }
+
+    function setProjectFilter(proj) {
+      if (!proj || proj === 'all') {
+        setCategory(currentCategory || 'all');
+        return;
+      }
+      stopTtsAudio();
+      clearTimeout(pendingIntroSpeechTimer);
+      clearTimeout(pendingCompleteSpeechTimer);
+      isReadingSentence = false;
+      currentProject = proj;
+      const projSel = document.getElementById('projectSelect');
+      if (projSel) {
+        projSel.value = proj;
+        projSel.classList.add('active');
+      }
+      document.querySelectorAll('#categoryBar .cat-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      score = 0;
+      activeWordBank = shuffle(getFilteredBank('all', proj));
       document.getElementById('scoreVal').textContent = `0 / ${activeWordBank.length}`;
       document.getElementById('victoryModal').style.display = 'none';
       loadWord(0);
@@ -1340,7 +1466,11 @@
     }
 
     function restartGame() {
-      setCategory(currentCategory);
+      if (currentProject && currentProject !== 'all') {
+        setProjectFilter(currentProject);
+      } else {
+        setCategory(currentCategory);
+      }
     }
 
     // GESTO CON DOS DEDOS DESLIZANDO A LA DERECHA

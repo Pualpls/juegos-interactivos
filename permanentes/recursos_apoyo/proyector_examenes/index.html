@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <title>Proyector de Exámenes · Proyecto 3 · 3° "A"</title>
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-bar: #1e293b;
+      --border: rgba(148, 163, 184, 0.25);
+      --primary: #2563eb;
+      --primary-light: #60a5fa;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none !important;
+      user-select: none !important;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+    }
+
+    /* ================= PANTALLA DE NIP ================= */
+    #pinGate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #pinGate.hidden {
+      display: none;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 390px;
+      background: #1e293b;
+      border: 2px solid rgba(96, 165, 250, 0.45);
+      border-radius: 1.5rem;
+      padding: 1.5rem 1.4rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .pin-badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .pin-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+
+    .pin-sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 1.1rem;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .pin-dot {
+      width: 52px;
+      height: 58px;
+      border-radius: 0.85rem;
+      background: #0f172a;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #60a5fa;
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .pin-dot.error {
+      border-color: #f43f5e;
+      color: #fda4af;
+      animation: shake 0.35s ease;
+    }
+
+    .pin-error-msg {
+      min-height: 1.25rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fda4af;
+      margin-bottom: 0.75rem;
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .pin-key {
+      height: 58px;
+      border-radius: 0.9rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1.45rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pin-key:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+
+    .pin-key:active {
+      transform: scale(0.95);
+    }
+
+    .pin-key.action-key {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .pin-back-link {
+      display: inline-block;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      text-decoration: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    .pin-back-link:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    /* ================= PROYECTOR PRINCIPAL ================= */
+    #projectorApp {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #projectorApp.hidden {
+      display: none;
+    }
+
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .app-title-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #dbeafe;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: #1e293b;
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 0.75rem;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      border-radius: 0.55rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .seg-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+    }
+
+    .seg-btn.active.dua-active {
+      background: #0d9488;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.45);
+    }
+
+    .tool-btn {
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.42rem 0.78rem;
+      border-radius: 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .tool-btn:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+
+    .tool-btn.speak-btn {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(14, 165, 233, 0.18);
+      color: #e0f2fe;
+    }
+
+    .tool-btn.speak-btn.speaking {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .tool-btn.lock-btn {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fecdd3;
+    }
+
+    .tool-btn.lock-btn:hover {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    /* ================= BARRA DE REACTIVOS (MODO FOCO) ================= */
+    .slide-nav-strip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 1rem;
+      background: rgba(30, 41, 59, 0.9);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .slide-nav-strip.hidden {
+      display: none;
+    }
+
+    .slide-pill {
+      flex-shrink: 0;
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .slide-pill:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .slide-pill.active {
+      background: #f59e0b;
+      border-color: #fde68a;
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+
+    /* ================= ZONA DE CONTENIDO ================= */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 0.85rem 1rem;
+      gap: 0.85rem;
+      overflow: hidden;
+    }
+
+    .nav-arrow-btn {
+      flex-shrink: 0;
+      width: 68px;
+      border-radius: 1rem;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .nav-arrow-btn:hover:not(:disabled) {
+      background: #2563eb;
+      border-color: #93c5fd;
+    }
+
+    .nav-arrow-btn:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
+    }
+
+    .focus-card-shell {
+      flex: 1;
+      min-width: 0;
+      max-width: 1180px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 1.35rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .focus-card-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.4rem;
+      background: #f1f5f9;
+      border-bottom: 2.5px solid #0f172a;
+    }
+
+    .focus-block-title {
+      font-size: calc(1.18rem * var(--font-scale));
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .focus-page-badge {
+      flex-shrink: 0;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .focus-card-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1.35rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.1rem;
+      font-size: calc(1.22rem * var(--font-scale));
+      line-height: 1.48;
+    }
+
+    /* ESTILOS INTERNOS DEL REACTIVO PROYECTADO */
+    .proj-narrative {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-left: 7px solid #0f172a;
+      border-radius: 0.85rem;
+      padding: 0.95rem 1.2rem;
+      font-size: calc(1.12rem * var(--font-scale));
+      line-height: 1.45;
+    }
+
+    .proj-narrative img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .proj-question {
+      font-size: calc(1.3rem * var(--font-scale));
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .proj-aciertos {
+      display: inline-block;
+      font-size: calc(0.95rem * var(--font-scale));
+      font-weight: 700;
+      color: #475569;
+      margin-left: 0.35rem;
+    }
+
+    .proj-bank {
+      display: inline-block;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-weight: 800;
+      padding: 0.35rem 0.9rem;
+      border-radius: 0.65rem;
+      font-size: calc(1.1rem * var(--font-scale));
+      margin: 0.35rem 0;
+    }
+
+    .proj-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.2rem;
+    }
+
+    .proj-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 0.85rem;
+      font-size: calc(1.18rem * var(--font-scale));
+      font-weight: 600;
+    }
+
+    .proj-checkbox {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #0f172a;
+      border-radius: 6px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .proj-match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 2.2rem;
+      margin-top: 0.25rem;
+    }
+
+    .proj-match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .proj-match-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border: 2.5px solid #0f172a;
+      border-radius: 0.75rem;
+      background: #f8fafc;
+      font-size: calc(1.12rem * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .proj-match-node.right {
+      justify-content: flex-start;
+      background: #ffffff;
+      font-weight: 600;
+    }
+
+    .proj-dot {
+      font-size: 1.5rem;
+      line-height: 1;
+      color: #0f172a;
+    }
+
+    .proj-traffic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .proj-traffic-card {
+      border: 2.5px solid #0f172a;
+      border-radius: 0.9rem;
+      padding: 1rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: calc(1.12rem * var(--font-scale));
+    }
+
+    .proj-traffic-line {
+      font-weight: 800;
+      border-top: 2px dashed #94a3b8;
+      padding-top: 0.6rem;
+      color: #334155;
+    }
+
+    .proj-line-box {
+      display: inline-block;
+      border-bottom: 3px solid #0f172a;
+      min-width: 220px;
+      height: 1.35em;
+      vertical-align: bottom;
+    }
+
+    .proj-line-full {
+      display: block;
+      width: 100%;
+      border-bottom: 3px solid #0f172a;
+      height: 2.1rem;
+      margin-top: 0.35rem;
+    }
+
+    .proj-math-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 0.85fr;
+      gap: 1.2rem;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.9rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .proj-cdu {
+      border-collapse: collapse;
+      margin: 0.4rem auto 0 auto;
+      background: #ffffff;
+    }
+
+    .proj-cdu td {
+      width: 52px;
+      height: 48px;
+      border: 2.5px solid #0f172a;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .proj-cdu .hdr td {
+      height: 36px;
+      background: #e2e8f0;
+      font-size: 1.05rem;
+    }
+
+    .proj-cdu .hdr .c-col { background: #fef08a; }
+    .proj-cdu .hdr .d-col { background: #fecaca; }
+    .proj-cdu .hdr .u-col { background: #bfdbfe; }
+
+    .proj-result-box {
+      text-align: center;
+      border: 2.5px dashed #0f172a;
+      border-radius: 0.85rem;
+      padding: 1rem 0.75rem;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: calc(1.1rem * var(--font-scale));
+    }
+
+    .proj-result-slot {
+      margin: 0.6rem auto;
+      width: 140px;
+      height: 48px;
+      border: 2.5px solid #0f172a;
+      border-radius: 0.5rem;
+      background: #f8fafc;
+    }
+
+    .proj-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .proj-sub-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.85rem;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .proj-pou-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      border: 3px dashed #0f172a;
+      border-radius: 1rem;
+      padding: 1.4rem;
+      background: #f8fafc;
+    }
+
+    .proj-pou-wrap img {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* ================= MODO HOJA COMPLETA ================= */
+    #sheetView {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #sheetView.hidden {
+      display: none;
+    }
+
+    .sheet-toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      background: rgba(30, 41, 59, 0.9);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .sheet-canvas {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .sheet-img-wrap {
+      background: #ffffff;
+      border-radius: 0.6rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sheet-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .nav-arrow-btn { width: 46px; font-size: 1.4rem; }
+      .proj-traffic-grid, .proj-math-grid, .proj-two-col, .proj-match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COMPUERTA DE NIP 1702 -->
+  <div id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle">
+    <div class="pin-card">
+      <div class="pin-badge">Acceso Docente Protegido</div>
+      <h1 class="pin-title" id="pinGateTitle">Proyector de Exámenes</h1>
+      <p class="pin-sub">Ingresa el NIP docente de 4 dígitos para proyectar</p>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="pin-error-msg" id="pinError"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="pinPress('1')">1</button>
+        <button type="button" class="pin-key" onclick="pinPress('2')">2</button>
+        <button type="button" class="pin-key" onclick="pinPress('3')">3</button>
+        <button type="button" class="pin-key" onclick="pinPress('4')">4</button>
+        <button type="button" class="pin-key" onclick="pinPress('5')">5</button>
+        <button type="button" class="pin-key" onclick="pinPress('6')">6</button>
+        <button type="button" class="pin-key" onclick="pinPress('7')">7</button>
+        <button type="button" class="pin-key" onclick="pinPress('8')">8</button>
+        <button type="button" class="pin-key" onclick="pinPress('9')">9</button>
+        <button type="button" class="pin-key action-key" onclick="pinClear()">Limpiar</button>
+        <button type="button" class="pin-key" onclick="pinPress('0')">0</button>
+        <button type="button" class="pin-key action-key" onclick="pinBack()">⌫</button>
+      </div>
+      <a href="../../../index.html" class="pin-back-link">← Volver al Portal</a>
+    </div>
+  </div>
+
+  <!-- INTERFAZ DEL PROYECTOR -->
+  <div id="projectorApp" class="hidden">
+    <div class="top-bar">
+      <div class="bar-group">
+        <div class="app-title-pill">📽️ Proyector · Proyecto 3</div>
+        <div class="seg-control" role="tablist" aria-label="Versión del examen">
+          <button type="button" class="seg-btn active dua-active" id="btnExamDua" onclick="selectExam('dua')">♿ Examen DUA</button>
+          <button type="button" class="seg-btn" id="btnExamReg" onclick="selectExam('reg')">📝 Examen Regular</button>
+        </div>
+        <div class="seg-control" role="tablist" aria-label="Modo de proyección">
+          <button type="button" class="seg-btn active" id="btnModeFocus" onclick="selectMode('focus')">🎯 Por Reactivo</button>
+          <button type="button" class="seg-btn" id="btnModeSheet" onclick="selectMode('sheet')">📄 Hoja Completa</button>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <button type="button" class="tool-btn" id="btnFontMinus" onclick="changeFontScale(-0.1)" title="Reducir texto">A−</button>
+        <button type="button" class="tool-btn" id="btnFontPlus" onclick="changeFontScale(0.1)" title="Agrandar texto">A+</button>
+        <button type="button" class="tool-btn speak-btn" id="btnSpeak" onclick="toggleSpeakCurrent()">🔊 Leer en voz alta</button>
+        <button type="button" class="tool-btn lock-btn" onclick="lockAndExit()">🔒 Bloquear y Salir</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE REACTIVOS EN MODO FOCO -->
+    <div class="slide-nav-strip" id="slideNavStrip"></div>
+
+    <!-- ESCENARIO MODO FOCO (1 REACTIVO / BLOQUE A LA VEZ) -->
+    <div class="stage-wrap" id="focusView">
+      <button type="button" class="nav-arrow-btn" id="btnPrev" onclick="stepSlide(-1)" aria-label="Reactivo anterior">◀</button>
+
+      <div class="focus-card-shell">
+        <div class="focus-card-header">
+          <div class="focus-block-title" id="focusBlockTitle">Bloque 1</div>
+          <div class="focus-page-badge" id="focusPageBadge">Página 1 · 1 / 14</div>
+        </div>
+        <div class="focus-card-body" id="focusCardBody"></div>
+      </div>
+
+      <button type="button" class="nav-arrow-btn" id="btnNext" onclick="stepSlide(1)" aria-label="Siguiente reactivo">▶</button>
+    </div>
+
+    <!-- ESCENARIO MODO HOJA COMPLETA -->
+    <div id="sheetView" class="hidden">
+      <div class="sheet-toolbar">
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" id="btnPage1" onclick="selectSheetPage('1')">Página 1</button>
+          <button type="button" class="seg-btn" id="btnPage2" onclick="selectSheetPage('2')">Página 2</button>
+          <button type="button" class="seg-btn" id="btnPageBoth" onclick="selectSheetPage('both')">Ambas Páginas</button>
+        </div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" id="btnZoomFit" onclick="selectSheetZoom('fit')">Ajustar</button>
+          <button type="button" class="seg-btn" id="btnZoom100" onclick="selectSheetZoom('100')">100%</button>
+          <button type="button" class="seg-btn" id="btnZoom135" onclick="selectSheetZoom('135')">135%</button>
+        </div>
+      </div>
+      <div class="sheet-canvas" id="sheetCanvas"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('dragstart', e => e.preventDefault());
+
+    const REQUIRED_PIN = '1702';
+    const UNLOCK_KEY = 'aula3a_exam_proj_unlocked_1702';
+    let pinBuffer = '';
+
+    let currentExam = 'dua'; // 'dua' | 'reg'
+    let currentMode = 'focus'; // 'focus' | 'sheet'
+    let currentSlideIdx = 0;
+    let currentSheetPage = '1'; // '1' | '2' | 'both'
+    let currentSheetZoom = 'fit'; // 'fit' | '100' | '135'
+    let fontScale = 1.0;
+
+    // =================== DATOS EXACTOS DEL EXAMEN PROYECTO 3 ===================
+    const EXAM_DATA = {
+      dua: {
+        title: 'Examen DUA · Proyecto 3',
+        pages: ['img/p3_dua_p1.png', 'img/p3_dua_p2.png'],
+        slides: [
+          {
+            pill: 'B1 · 1 a 3',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Bloque 1. Escucha la lectura: En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud. Reactivos 1 a 3: Une con una línea recta cada elemento de la cartilla de salud con la función que cumple. Sello oficial de la clínica. Siglas S S A, IMSS o Issste. Nombre del titular y datos.',
+            html: `
+              <div class="proj-narrative">
+                <img src="img/vacuna.jpg" alt="Cartilla">
+                <div>"En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud."</div>
+              </div>
+              <div class="proj-question">🔴 1 a 3. Une con una línea recta cada elemento de la cartilla de salud con la función que cumple: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-match-grid">
+                <div class="proj-match-col">
+                  <div class="proj-match-node"><span>Sello oficial de la clínica</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Siglas SSA, IMSS o Issste</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Nombre del titular y datos</span><span class="proj-dot">•</span></div>
+                </div>
+                <div class="proj-match-col">
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Identifica al alumno y las vacunas que ha recibido</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Garantiza que el documento es auténtico y válido</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Indica la institución pública de salud que da el servicio</span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B1 · 4',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Reactivo 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: laura martínez soto. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra.',
+            html: `
+              <div class="proj-question">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"laura martínez soto"</em>. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
+                <span class="proj-line-full"></span>
+              </div>
+            `
+          },
+          {
+            pill: 'B1 · 5 y 6',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Reactivos 5 y 6. Marca con palomita las dos razones por las que la cartilla o receta debe llevar la firma del médico. Opción 1: Para certificar que el médico autorizó la vacuna o receta. Opción 2: Para anotar la calificación mensual de educación física. Opción 3: Para comprobar que el alumno recibió atención médica real. Opción 4: Para registrar la lista de libros prestados en la biblioteca.',
+            html: `
+              <div class="proj-question">🔴 5 y 6. Marca con (✓) las dos razones por las que la cartilla o receta debe llevar la firma del médico: <span class="proj-aciertos">(2 aciertos)</span></div>
+              <div class="proj-options">
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para certificar que el médico autorizó la vacuna o receta</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para anotar la calificación mensual de educación física</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para comprobar que el alumno recibió atención médica real</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para registrar la lista de libros prestados en la biblioteca</span></div>
+              </div>
+            `
+          },
+          {
+            pill: 'B2 · 7 a 9',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            speech: 'Bloque 2. Reactivos 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo. Esqueleto y columna vertebral. Músculos. Articulaciones, codos y rodillas.',
+            html: `
+              <div class="proj-question">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-match-grid">
+                <div class="proj-match-col">
+                  <div class="proj-match-node"><span>Esqueleto y columna vertebral</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Músculos</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Articulaciones (codos y rodillas)</span><span class="proj-dot">•</span></div>
+                </div>
+                <div class="proj-match-col">
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Permiten doblar y flexionar nuestras extremidades</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Sostienen el cuerpo y protegen órganos como pulmones</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Se estiran y contraen con los huesos para dar movimiento</span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B2 · 10',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            speech: 'Reactivo 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar? Primera opción: Cargar la mochila ajustada con ambos tirantes sobre la espalda recta. Segunda opción: Colgar la mochila pesada en un solo hombro con las correas largas.',
+            html: `
+              <div class="proj-question">🔵🟣 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar?: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div class="proj-options">
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Cargar la mochila ajustada con ambos tirantes sobre la espalda recta</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Colgar la mochila pesada en un solo hombro con las correas largas</span></div>
+              </div>
+            `
+          },
+          {
+            pill: 'B2 · 11',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            speech: 'Reactivo 11. Completa con el banco por qué no debemos automedicarnos. Banco de palabras: médico, receta, juguetes. Ante fiebre debemos ir con el espacio, porque tomar pastillas sin espacio daña la salud.',
+            html: `
+              <div class="proj-question">🟣 11. Completa con el banco por qué NO debemos automedicarnos: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div><span class="proj-bank">Banco: médico · receta · juguetes</span></div>
+              <div style="font-size: calc(1.32rem * var(--font-scale)); line-height: 2.1; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem; padding: 1.2rem;">
+                "Ante fiebre debemos ir con el <span class="proj-line-box"></span> porque tomar pastillas sin <span class="proj-line-box"></span> daña la salud."
+              </div>
+            `
+          },
+          {
+            pill: 'B3 · 12 a 14',
+            page: 'Página 1',
+            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+            speech: 'Bloque 3. Reactivos 12 a 14. Escribe el color del semáforo en cada situación: Verde igual a Seguro, Amarillo igual a Precaución, Rojo igual a Peligro. Número 12: Tomar agua simple y lavarse las manos con agua y jabón. Número 13: Encender cohetes o pirotecnia de pólvora en la calle. Número 14: Caminar con cuidado por el pasillo mojado sujetándose del barandal.',
+            html: `
+              <div class="proj-question">🟢 12 a 14. Escribe el color del semáforo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-traffic-grid">
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 12.</strong> Tomar agua simple y lavarse las manos con agua y jabón.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 13.</strong> Encender cohetes o pirotecnia de pólvora en la calle.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 14.</strong> Caminar con cuidado por el pasillo mojado sujetándose del barandal.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B3 · 15 y 16',
+            page: 'Página 1',
+            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+            speech: 'Caso de los reactivos 15 y 16. En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse. Banco: enfermarse de gripe, ponerse su suéter, tomar agua helada. Reactivo 15: ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío? Puede enfriarse y espacio. Reactivo 16: ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo? Debe calmarse y espacio.',
+            html: `
+              <div class="proj-narrative">
+                <img src="img/prenda_chamarra.png" alt="Suéter">
+                <div>"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse."<br><span class="proj-bank">Banco: enfermarse de gripe · ponerse su suéter · tomar agua helada</span></div>
+              </div>
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🟢🟣 15. ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div>Puede enfriarse y <span class="proj-line-box" style="min-width: 190px;"></span></div>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🟢🟣 16. ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div>Debe calmarse y <span class="proj-line-box" style="min-width: 190px;"></span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B4 · 17 a 19',
+            page: 'Página 2',
+            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+            speech: 'Bloque 4, Página 2. Lectura: Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba. Reactivo 17: Según el texto, ¿qué problema de salud aumenta en invierno? Reactivos 18 y 19: Escribe dos soluciones de la lectura para evitar contagios en el aula.',
+            html: `
+              <div class="proj-narrative">
+                <img src="img/estornudo_codo.png" alt="Prevención">
+                <div>"Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba."</div>
+              </div>
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 17. Según el texto, ¿qué problema de salud aumenta en invierno? Completa: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div>Las enfermedades respiratorias como la <span class="proj-line-box" style="min-width: 160px;"></span>.</div>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴🔵 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos">(2 aciertos)</span></div>
+                  <div>• Solución 1: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                  <div>• Solución 2: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B4 · 20 y 21',
+            page: 'Página 2',
+            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+            speech: 'Reactivo 20. En el texto, el conector "debido a que" sirve para: Opción 1: Explicar la causa por la que ocurren los contagios. Opción 2: Comparar dos elementos distintos, como "en cambio". Reactivo 21. En el tríptico preventivo, ¿dónde va la portada con el título principal? Opción 1: En la carátula o cara exterior frontal del folleto. Opción 2: En el panel interior central donde van las soluciones.',
+            html: `
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 20. En el texto, el conector <em>"debido a que"</em> sirve para: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Explicar la causa por la que ocurren los contagios</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Comparar dos elementos distintos (como "en cambio")</span></div>
+                  </div>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 21. En el tríptico preventivo, ¿dónde va la portada con el título principal?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En la carátula o cara exterior frontal del folleto</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En el panel interior central donde van las soluciones</span></div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B5 · 22 a 24',
+            page: 'Página 2',
+            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+            speech: 'Bloque 5, Situación 1, reactivos 22 a 24. Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. ¿Cuántas vacunas se reunieron en total? Reactivo 22: Marca con palomita el dato distractor que no se usa en la operación: 10 cajas térmicas o 245 vacunas. Reactivo 23: Acomoda 245 y 38 en la cuadrícula de centenas, decenas y unidades y resuelve la suma. Reactivo 24: Escribe el total reunido.',
+            html: `
+              <div class="proj-question">🔵 Situación 1 (22 a 24): Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-math-grid">
+                <div>
+                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 22. Marca con (✓) el dato distractor que NO se usa:</div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>10 cajas térmicas</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>245 vacunas</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-weight: 800; text-align: center;">🔵 23. Acomoda 245 y 38 y resuelve:</div>
+                  <table class="proj-cdu">
+                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr><td>+</td><td></td><td></td><td></td></tr>
+                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                  </table>
+                </div>
+                <div class="proj-result-box">
+                  <div>🔵 24. Total reunido:</div>
+                  <div class="proj-result-slot"></div>
+                  <div>vacunas en total</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B5 · 25 a 27',
+            page: 'Página 2',
+            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+            speech: 'Bloque 5, Situación 2, reactivos 25 a 27. La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, ¿cuántos cubrebocas quedan disponibles? Reactivo 25: Marca con palomita el dato distractor que no se usa en la operación: 360 cubrebocas o 12 días de frío. Reactivo 26: Acomoda 360 y 45 en la cuadrícula y resuelve la resta. Reactivo 27: Escribe los cubrebocas disponibles.',
+            html: `
+              <div class="proj-question">🔵 Situación 2 (25 a 27): La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-math-grid">
+                <div>
+                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 25. Marca con (✓) el dato distractor que NO se usa:</div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>360 cubrebocas</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>12 días de frío</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-weight: 800; text-align: center;">🔵 26. Acomoda 360 y 45 y resuelve:</div>
+                  <table class="proj-cdu">
+                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr><td>−</td><td></td><td></td><td></td></tr>
+                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                  </table>
+                </div>
+                <div class="proj-result-box">
+                  <div>🔵 27. En reserva:</div>
+                  <div class="proj-result-slot"></div>
+                  <div>cubrebocas disponibles</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B6 · 28 a 30',
+            page: 'Página 2',
+            block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
+            speech: 'Bloque 6, reactivos 28 a 30. Reactivo 28: En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias? Opción 1: Hablar con volumen audible, dicción clara y postura erguida. Opción 2: Leer el folleto en voz muy baja solo para su propio equipo. Reactivo 29: Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno. Reactivo 30: Completa con el banco de palabras: prevenir enfermedades o guardar los libros. Compartir lo aprendido en casa nos ayuda a espacio en toda la comunidad escolar.',
+            html: `
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 28. En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Hablar con volumen audible, dicción clara y postura erguida</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Leer el folleto en voz muy baja solo para su propio equipo</span></div>
+                  </div>
+                  <div class="proj-question" style="margin-top: 0.7rem;">🟣 29. Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div class="proj-sub-card" style="justify-content: center;">
+                  <div class="proj-question">🔴🟣 30. Completa con el banco de palabras por qué compartir el tríptico con las familias protege a la comunidad: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div><span class="proj-bank">Banco: prevenir enfermedades · guardar los libros</span></div>
+                  <div style="line-height: 2;">"Compartir lo aprendido en casa nos ayuda a <span class="proj-line-box" style="min-width: 240px;"></span> en toda la comunidad escolar."</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: '🎨 Pou',
+            page: 'Página 2',
+            block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
+            speech: 'Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno, con su gorro, bufanda y su bebida caliente.',
+            html: `
+              <div class="proj-pou-wrap">
+                <img src="img/pou_colorear.png" alt="Pou para colorear">
+                <div>
+                  <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
+                  <div>Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y su bebida caliente).</div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+      reg: {
+        title: 'Examen Regular · Proyecto 3',
+        pages: ['img/p3_reg_p1.png', 'img/p3_reg_p2.png'],
+        slides: [
+          {
+            pill: 'B1 · 1 a 3',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Bloque 1. Lectura: En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. Reactivos 1 a 3: Une con una línea recta cada elemento del documento oficial con la función que cumple.',
+            html: `
+              <div class="proj-narrative">
+                <div>"En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. El doctor explicó que estos comprobantes son indispensables para llevar el control de las defensas del cuerpo y cuidar la salud de toda la comunidad."</div>
+              </div>
+              <div class="proj-question">🔴 1 a 3. Une con una línea recta cada elemento del documento oficial con la función que cumple: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-match-grid">
+                <div class="proj-match-col">
+                  <div class="proj-match-node"><span>Sello oficial de la institución</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Siglas SSA, IMSS o Issste</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Nombre del titular y datos escolares</span><span class="proj-dot">•</span></div>
+                </div>
+                <div class="proj-match-col">
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Identifica al alumno y las vacunas que ha recibido</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Garantiza la autenticidad y validez oficial del documento</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Indica la institución pública de salud que expide la cartilla</span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B1 · 4',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Reactivo 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: laura martínez soto. Escríbelo de manera correcta.',
+            html: `
+              <div class="proj-question">🔴 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: <em>"laura martínez soto"</em>. Escríbelo de manera correcta: <span class="proj-aciertos">(1 acierto)</span></div>
+              <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
+                <span class="proj-line-full"></span>
+              </div>
+            `
+          },
+          {
+            pill: 'B1 · 5 y 6',
+            page: 'Página 1',
+            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+            speech: 'Reactivos 5 y 6. Marca con palomita las dos razones por las que la receta o cartilla debe llevar la firma del médico.',
+            html: `
+              <div class="proj-question">🔴 5 y 6. Marca con (✓) las dos razones por las que la receta o cartilla debe llevar la firma del médico: <span class="proj-aciertos">(2 aciertos)</span></div>
+              <div class="proj-options">
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para certificar la autorización médica profesional</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para registrar la calificación mensual de educación física</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para comprobar que el alumno recibió atención médica real</span></div>
+                <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Para enlistar los libros prestados en la biblioteca del aula</span></div>
+              </div>
+            `
+          },
+          {
+            pill: 'B2 · 7 a 9',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            speech: 'Bloque 2. Reactivos 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal.',
+            html: `
+              <div class="proj-question">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal: <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-match-grid">
+                <div class="proj-match-col">
+                  <div class="proj-match-node"><span>Esqueleto y columna vertebral</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Músculos</span><span class="proj-dot">•</span></div>
+                  <div class="proj-match-node"><span>Articulaciones</span><span class="proj-dot">•</span></div>
+                </div>
+                <div class="proj-match-col">
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Permiten flexionar y doblar extremidades como rodillas y codos</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Sostienen el cuerpo y protegen órganos vitales como pulmones</span></div>
+                  <div class="proj-match-node right"><span class="proj-dot">•</span><span>Se contraen y estiran junto con los huesos para dar movimiento</span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B2 · 10 y 11',
+            page: 'Página 1',
+            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
+            speech: 'Reactivo 10: ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila? Reactivo 11: Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse.',
+            html: `
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔵🟣 10. ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Cargar la mochila ajustada con ambos tirantes sobre la espalda recta</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Llevar la mochila colgada de un solo hombro con las correas largas</span></div>
+                  </div>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🟣 11. Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B3 · 12 a 14',
+            page: 'Página 1',
+            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+            speech: 'Bloque 3. Reactivos 12 a 14. Escribe el color del semáforo que corresponde a cada situación: Verde igual a Seguro, Amarillo igual a Precaución, Rojo igual a Peligro.',
+            html: `
+              <div class="proj-question">🟢 12 a 14. Escribe el color del semáforo que corresponde a cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-traffic-grid">
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 12.</strong> Tomar agua simple y lavarse las manos frecuentemente con jabón.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 13.</strong> Manipular cohetes o pirotecnia de pólvora en la calle durante las fiestas.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+                <div class="proj-traffic-card">
+                  <div><strong>🟢 14.</strong> Caminar por el pasillo mojado en día de lluvia sujetándose del barandal.</div>
+                  <div class="proj-traffic-line">Color: _______________</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B3 · 15 y 16',
+            page: 'Página 1',
+            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+            speech: 'Caso de los reactivos 15 y 16. En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir.',
+            html: `
+              <div class="proj-narrative">
+                <div>"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir."</div>
+              </div>
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🟢🟣 15. ¿Qué consecuencia física inmediata puede sufrir Carlos si sale desabrigado al viento frío?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🟢🟣 16. Escribe una decisión responsable que Carlos puede tomar para cuidar su cuerpo: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B4 · 17 a 19',
+            page: 'Página 2',
+            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+            speech: 'Bloque 4, Página 2. Lectura: Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba.',
+            html: `
+              <div class="proj-narrative">
+                <div>"Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba."</div>
+              </div>
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 17. ¿Cuál es el problema central de salud que plantea el texto expositivo?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴🔵 18 y 19. Escribe dos soluciones concretas de la lectura para evitar contagios en el aula: <span class="proj-aciertos">(2 aciertos)</span></div>
+                  <div>• Solución 1: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                  <div>• Solución 2: <span class="proj-line-box" style="min-width: 220px;"></span></div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B4 · 20 y 21',
+            page: 'Página 2',
+            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+            speech: 'Reactivo 20: En el texto, el nexo "debido a que" establece una relación entre causa y consecuencia o una comparación. Reactivo 21: En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?',
+            html: `
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 20. En el texto, el nexo <em>"debido a que"</em> establece: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Una relación entre una causa y su consecuencia</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Una comparación entre dos elementos (como "en cambio")</span></div>
+                  </div>
+                </div>
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 21. En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En la carátula o cara exterior frontal del folleto</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>En el panel interior central donde van las soluciones</span></div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B5 · 22 a 24',
+            page: 'Página 2',
+            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+            speech: 'Bloque 5, Situación 1, reactivos 22 a 24. En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. ¿Cuántas vacunas se reunieron en total?',
+            html: `
+              <div class="proj-question">🔵 Situación 1 (22 a 24): En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-math-grid">
+                <div>
+                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 22. Escribe el dato distractor que no se necesita para calcular el total:</div>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div>
+                  <div style="font-weight: 800; text-align: center;">🔵 23. Cuadrícula posicional:</div>
+                  <table class="proj-cdu">
+                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                  </table>
+                </div>
+                <div class="proj-result-box">
+                  <div>🔵 24. Total reunido:</div>
+                  <div class="proj-result-slot"></div>
+                  <div>vacunas en total</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B5 · 25 a 27',
+            page: 'Página 2',
+            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+            speech: 'Bloque 5, Situación 2, reactivos 25 a 27. La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, ¿cuántos cubrebocas quedan disponibles en el botiquín?',
+            html: `
+              <div class="proj-question">🔵 Situación 2 (25 a 27): La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles en el botiquín?</strong> <span class="proj-aciertos">(3 aciertos)</span></div>
+              <div class="proj-math-grid">
+                <div>
+                  <div style="font-weight: 800; margin-bottom: 0.6rem;">🔵 25. Escribe el dato distractor que no se necesita para saber cuántos quedaron:</div>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div>
+                  <div style="font-weight: 800; text-align: center;">🔵 26. Cuadrícula posicional:</div>
+                  <table class="proj-cdu">
+                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr><td></td><td></td><td></td><td></td></tr>
+                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                  </table>
+                </div>
+                <div class="proj-result-box">
+                  <div>🔵 27. En reserva:</div>
+                  <div class="proj-result-slot"></div>
+                  <div>cubrebocas disponibles</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: 'B6 · 28 a 30',
+            page: 'Página 2',
+            block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
+            speech: 'Bloque 6, reactivos 28 a 30. Reactivo 28: En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias? Reactivo 29: Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío. Reactivo 30: Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar.',
+            html: `
+              <div class="proj-two-col">
+                <div class="proj-sub-card">
+                  <div class="proj-question">🔴 28. En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias?: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <div class="proj-options">
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Hablar con volumen audible, dicción clara y postura erguida</span></div>
+                    <div class="proj-opt-row"><span class="proj-checkbox"></span><span>Leer el folleto en voz muy baja solo para su propio equipo</span></div>
+                  </div>
+                  <div class="proj-question" style="margin-top: 0.7rem;">🟣 29. Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                </div>
+                <div class="proj-sub-card" style="justify-content: center;">
+                  <div class="proj-question">🔴🟣 30. Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar: <span class="proj-aciertos">(1 acierto)</span></div>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full"></span>
+                </div>
+              </div>
+            `
+          },
+          {
+            pill: '🎨 Pou',
+            page: 'Página 2',
+            block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
+            speech: 'Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno, con su gorro, bufanda y una bebida caliente.',
+            html: `
+              <div class="proj-pou-wrap">
+                <img src="img/pou_colorear.png" alt="Pou para colorear">
+                <div>
+                  <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
+                  <div>Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y una bebida caliente).</div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      }
+    };
+
+    // =================== PIN LOGIC ===================
+    function updatePinDots(isError = false) {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, idx) => {
+        d.classList.toggle('filled', idx < pinBuffer.length);
+        d.classList.toggle('error', isError);
+        d.textContent = idx < pinBuffer.length ? '•' : '';
+      });
+    }
+
+    function pinPress(digit) {
+      if (pinBuffer.length >= 4) return;
+      document.getElementById('pinError').textContent = '';
+      pinBuffer += digit;
+      updatePinDots(false);
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === REQUIRED_PIN) {
+          try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+          unlockApp();
+        } else {
+          document.getElementById('pinError').textContent = 'NIP incorrecto. Intenta de nuevo.';
+          updatePinDots(true);
+          setTimeout(() => {
+            pinBuffer = '';
+            updatePinDots(false);
+          }, 520);
+        }
+      }
+    }
+
+    function pinBack() {
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots(false);
+    }
+
+    function pinClear() {
+      pinBuffer = '';
+      document.getElementById('pinError').textContent = '';
+      updatePinDots(false);
+    }
+
+    function unlockApp() {
+      document.getElementById('pinGate').classList.add('hidden');
+      document.getElementById('projectorApp').classList.remove('hidden');
+      renderAll();
+    }
+
+    function lockAndExit() {
+      stopSpeak();
+      try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+      window.location.href = '../../../index.html';
+    }
+
+    // =================== PROYECTOR UI ===================
+    function selectExam(examKey) {
+      stopSpeak();
+      currentExam = examKey;
+      currentSlideIdx = 0;
+      document.getElementById('btnExamDua').classList.toggle('active', examKey === 'dua');
+      document.getElementById('btnExamDua').classList.toggle('dua-active', examKey === 'dua');
+      document.getElementById('btnExamReg').classList.toggle('active', examKey === 'reg');
+      renderAll();
+    }
+
+    function selectMode(mode) {
+      stopSpeak();
+      currentMode = mode;
+      document.getElementById('btnModeFocus').classList.toggle('active', mode === 'focus');
+      document.getElementById('btnModeSheet').classList.toggle('active', mode === 'sheet');
+      document.getElementById('focusView').style.display = mode === 'focus' ? 'flex' : 'none';
+      document.getElementById('slideNavStrip').classList.toggle('hidden', mode !== 'focus');
+      document.getElementById('sheetView').classList.toggle('hidden', mode !== 'sheet');
+      document.getElementById('btnFontMinus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
+      document.getElementById('btnFontPlus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
+      document.getElementById('btnSpeak').style.display = mode === 'focus' ? 'inline-flex' : 'none';
+      if (mode === 'sheet') renderSheetView();
+    }
+
+    function changeFontScale(delta) {
+      fontScale = Math.max(0.8, Math.min(1.45, +(fontScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--font-scale', fontScale);
+    }
+
+    function renderAll() {
+      const data = EXAM_DATA[currentExam];
+      const strip = document.getElementById('slideNavStrip');
+      strip.innerHTML = '';
+      data.slides.forEach((s, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slide-pill' + (idx === currentSlideIdx ? ' active' : '');
+        b.textContent = s.pill;
+        b.onclick = () => {
+          stopSpeak();
+          currentSlideIdx = idx;
+          renderSlide();
+        };
+        strip.appendChild(b);
+      });
+      renderSlide();
+      if (currentMode === 'sheet') renderSheetView();
+    }
+
+    function renderSlide() {
+      const data = EXAM_DATA[currentExam];
+      const slide = data.slides[currentSlideIdx];
+      document.getElementById('focusBlockTitle').textContent = slide.block;
+      document.getElementById('focusPageBadge').textContent = `${slide.page} · ${currentSlideIdx + 1} / ${data.slides.length}`;
+      document.getElementById('focusCardBody').innerHTML = slide.html;
+      document.getElementById('focusCardBody').scrollTop = 0;
+
+      document.getElementById('btnPrev').disabled = currentSlideIdx === 0;
+      document.getElementById('btnNext').disabled = currentSlideIdx === data.slides.length - 1;
+
+      const pills = document.querySelectorAll('#slideNavStrip .slide-pill');
+      pills.forEach((p, idx) => {
+        const isAct = idx === currentSlideIdx;
+        p.classList.toggle('active', isAct);
+        if (isAct) p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
+
+    function stepSlide(delta) {
+      const data = EXAM_DATA[currentExam];
+      const next = currentSlideIdx + delta;
+      if (next < 0 || next >= data.slides.length) return;
+      stopSpeak();
+      currentSlideIdx = next;
+      renderSlide();
+    }
+
+    function selectSheetPage(pg) {
+      currentSheetPage = pg;
+      document.getElementById('btnPage1').classList.toggle('active', pg === '1');
+      document.getElementById('btnPage2').classList.toggle('active', pg === '2');
+      document.getElementById('btnPageBoth').classList.toggle('active', pg === 'both');
+      renderSheetView();
+    }
+
+    function selectSheetZoom(zm) {
+      currentSheetZoom = zm;
+      document.getElementById('btnZoomFit').classList.toggle('active', zm === 'fit');
+      document.getElementById('btnZoom100').classList.toggle('active', zm === '100');
+      document.getElementById('btnZoom135').classList.toggle('active', zm === '135');
+      renderSheetView();
+    }
+
+    function renderSheetView() {
+      const data = EXAM_DATA[currentExam];
+      const canvas = document.getElementById('sheetCanvas');
+      canvas.innerHTML = '';
+      const imgs = currentSheetPage === '1' ? [data.pages[0]] : currentSheetPage === '2' ? [data.pages[1]] : data.pages;
+
+      let widthCss = 'min(92vw, 760px)';
+      if (currentSheetPage === 'both') {
+        widthCss = currentSheetZoom === 'fit' ? 'min(46vw, 600px)' : currentSheetZoom === '100' ? '760px' : '980px';
+      } else {
+        widthCss = currentSheetZoom === 'fit' ? 'min(90vw, 660px)' : currentSheetZoom === '100' ? '820px' : '1100px';
+      }
+
+      imgs.forEach((src, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sheet-img-wrap';
+        wrap.style.width = widthCss;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = `${data.title} - Página ${i + 1}`;
+        wrap.appendChild(img);
+        canvas.appendChild(wrap);
+      });
+    }
+
+    // =================== LECTURA EN VOZ ALTA ===================
+    let isSpeaking = false;
+    function stopSpeak() {
+      isSpeaking = false;
+      const btn = document.getElementById('btnSpeak');
+      if (btn) {
+        btn.classList.remove('speaking');
+        btn.textContent = '🔊 Leer en voz alta';
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function toggleSpeakCurrent() {
+      if (isSpeaking) {
+        stopSpeak();
+        return;
+      }
+      const data = EXAM_DATA[currentExam];
+      const slide = data.slides[currentSlideIdx];
+      if (!slide || !slide.speech || !window.speechSynthesis) return;
+      stopSpeak();
+      isSpeaking = true;
+      const btn = document.getElementById('btnSpeak');
+      btn.classList.add('speaking');
+      btn.textContent = '⏹ Detener lectura';
+
+      const utter = new SpeechSynthesisUtterance(slide.speech);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const esVoice = voices.find(v => v.lang === 'es-MX') || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+      if (esVoice) utter.voice = esVoice;
+      utter.lang = esVoice ? esVoice.lang : 'es-MX';
+      utter.rate = 0.92;
+      utter.onend = () => stopSpeak();
+      utter.onerror = () => stopSpeak();
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =================== TECLADO ===================
+    document.addEventListener('keydown', e => {
+      const gateVisible = !document.getElementById('pinGate').classList.contains('hidden');
+      if (gateVisible) {
+        if (/^[0-9]$/.test(e.key)) pinPress(e.key);
+        else if (e.key === 'Backspace') pinBack();
+        else if (e.key === 'Escape') pinClear();
+        return;
+      }
+      if (currentMode === 'focus') {
+        if (e.key === 'ArrowRight') stepSlide(1);
+        else if (e.key === 'ArrowLeft') stepSlide(-1);
+      }
+    });
+
+    // INICIO: Verificar si ya se desbloqueó con NIP 1702 desde el portal
+    try {
+      if (sessionStorage.getItem(UNLOCK_KEY) === '1') {
+        unlockApp();
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
