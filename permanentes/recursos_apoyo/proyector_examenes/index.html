@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="referrer" content="no-referrer">
-  <title>Proyector de Exámenes · Proyecto 3 · 3° "A"</title>
+  <title>Proyector de Exámenes · 3° "A"</title>
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <style>
     :root {
@@ -205,31 +205,37 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.6rem 1rem;
-      background: rgba(15, 23, 42, 0.95);
+      gap: 0.55rem;
+      padding: 0.5rem 0.85rem;
+      background: rgba(15, 23, 42, 0.96);
       border-bottom: 1.5px solid var(--border);
       flex-wrap: wrap;
+      z-index: 30;
     }
 
     .bar-group {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
     }
 
-    .app-title-pill {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: rgba(37, 99, 235, 0.2);
-      border: 1px solid rgba(96, 165, 250, 0.4);
-      padding: 0.38rem 0.8rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
+    .project-select {
+      background: rgba(37, 99, 235, 0.22);
+      border: 1.5px solid rgba(96, 165, 250, 0.48);
+      color: #eff6ff;
+      font-size: 0.84rem;
       font-weight: 800;
-      color: #dbeafe;
+      padding: 0.4rem 0.72rem;
+      border-radius: 0.7rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .project-select option {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
     }
 
     .seg-control {
@@ -237,17 +243,17 @@
       background: #1e293b;
       border: 1.5px solid rgba(148, 163, 184, 0.25);
       border-radius: 0.75rem;
-      padding: 0.2rem;
-      gap: 0.2rem;
+      padding: 0.18rem;
+      gap: 0.18rem;
     }
 
     .seg-btn {
       border: none;
       background: transparent;
       color: #cbd5e1;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       font-weight: 700;
-      padding: 0.42rem 0.85rem;
+      padding: 0.38rem 0.74rem;
       border-radius: 0.55rem;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -274,20 +280,28 @@
       border: 1.5px solid rgba(148, 163, 184, 0.3);
       background: #1e293b;
       color: #f1f5f9;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 0.42rem 0.78rem;
+      padding: 0.4rem 0.68rem;
       border-radius: 0.65rem;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.32rem;
+      white-space: nowrap;
     }
 
     .tool-btn:hover {
       background: #334155;
       border-color: #60a5fa;
+    }
+
+    .tool-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
     }
 
     .tool-btn.lock-btn {
@@ -301,13 +315,253 @@
       color: #ffffff;
     }
 
+    /* ================= PANEL FLOTANTE MOVIBLE DE DIBUJO (IGUAL QUE LTG) ================= */
+    #drawFloatingPanel {
+      position: fixed;
+      top: 72px;
+      right: 84px;
+      width: 148px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    #drawFloatingPanel.visible {
+      display: flex;
+    }
+
+    .dfp-handle {
+      background: #1e293b;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: grab;
+      touch-action: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .dfp-handle:active {
+      cursor: grabbing;
+    }
+
+    .dfp-handle-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .dfp-close {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dfp-close:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .dfp-section {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dfp-section:last-child {
+      border-bottom: none;
+    }
+
+    .dfp-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dfp-colors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      justify-items: center;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.8);
+      transform: scale(1.12);
+    }
+
+    .thickness-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .thickness-track {
+      position: relative;
+      width: 34px;
+      height: 116px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      cursor: ns-resize;
+      touch-action: none;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .thickness-fill {
+      width: 100%;
+      height: 40%;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      border-radius: 0 0 999px 999px;
+      pointer-events: none;
+      transition: height 0.04s linear;
+    }
+
+    .thickness-thumb {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      transform: translateY(50%);
+    }
+
+    .thickness-preview-box {
+      width: 64px;
+      height: 116px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .thickness-preview-dot {
+      border-radius: 50%;
+      transition: width 0.04s linear, height 0.04s linear, background 0.1s ease;
+    }
+
+    .dfp-layer-btn {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .dfp-layer-btn:hover {
+      background: #1e293b;
+    }
+
+    .dfp-layer-btn.on {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .dfp-layer-btn.saved {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+    }
+
+    /* CAPAS DE ANOTACIÓN SEPARADAS (IDÉNTICAS A BIBLIOTECA LTG):
+       #highlightCanvas usa mix-blend-mode: multiply + opacidad uniforme (jamás se apila ni tapa el texto) */
+    #highlightCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 14;
+      mix-blend-mode: multiply;
+      opacity: 0.34;
+    }
+
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
     /* ================= BARRA DE REACTIVOS (MODO FOCO) ================= */
     .slide-nav-strip {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.48rem 1rem;
+      padding: 0.45rem 1rem;
       background: rgba(30, 41, 59, 0.9);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
@@ -325,7 +579,7 @@
       color: #cbd5e1;
       font-size: 0.82rem;
       font-weight: 700;
-      padding: 0.35rem 0.72rem;
+      padding: 0.34rem 0.7rem;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -350,14 +604,14 @@
       display: flex;
       align-items: stretch;
       justify-content: center;
-      padding: 0.85rem 1rem;
-      gap: 0.85rem;
+      padding: 0.8rem 1rem;
+      gap: 0.8rem;
       overflow: hidden;
     }
 
     .nav-arrow-btn {
       flex-shrink: 0;
-      width: 68px;
+      width: 64px;
       border-radius: 1rem;
       border: 2px solid rgba(148, 163, 184, 0.28);
       background: rgba(30, 41, 59, 0.85);
@@ -382,6 +636,7 @@
     }
 
     .focus-card-shell {
+      position: relative;
       flex: 1;
       min-width: 0;
       max-width: 1180px;
@@ -392,6 +647,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      isolation: isolate;
     }
 
     .focus-card-header {
@@ -400,13 +656,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.85rem 1.4rem;
+      padding: 0.8rem 1.35rem;
       background: #f1f5f9;
       border-bottom: 2.5px solid #0f172a;
     }
 
     .focus-block-title {
-      font-size: calc(1.18rem * var(--font-scale));
+      font-size: calc(1.14rem * var(--font-scale));
       font-weight: 800;
       color: #0f172a;
     }
@@ -415,9 +671,9 @@
       flex-shrink: 0;
       background: #0f172a;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
-      padding: 0.35rem 0.85rem;
+      padding: 0.34rem 0.82rem;
       border-radius: 999px;
     }
 
@@ -425,17 +681,19 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 1.35rem 1.75rem;
+      padding: 1.3rem 1.7rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 1.1rem;
-      font-size: calc(1.22rem * var(--font-scale));
-      line-height: 1.48;
+      gap: 1.05rem;
+      font-size: calc(1.2rem * var(--font-scale));
+      line-height: 1.46;
     }
 
-    /* BOTÓN COMPACTO DE BOCINA IA (SOLO ÍCONO, SIN TEXTO) */
+    /* BOTÓN COMPACTO DE BOCINA IA (SIEMPRE PULSABLE INCLUSO CON RESALTADOR ACTIVO) */
     .spk-icon-btn {
+      position: relative;
+      z-index: 20;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -482,7 +740,6 @@
       font-size: 0.92rem;
     }
 
-    /* CONTENEDOR DE LECTURA CON BOTÓN BOCINA */
     .tts-line {
       display: flex;
       align-items: flex-start;
@@ -503,14 +760,14 @@
       border: 2px solid #cbd5e1;
       border-left: 7px solid #0f172a;
       border-radius: 0.85rem;
-      padding: 0.95rem 1.15rem;
-      font-size: calc(1.12rem * var(--font-scale));
-      line-height: 1.48;
+      padding: 0.9rem 1.1rem;
+      font-size: calc(1.1rem * var(--font-scale));
+      line-height: 1.46;
     }
 
     .proj-narrative img {
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       object-fit: contain;
       border: 2px solid #cbd5e1;
       border-radius: 0.75rem;
@@ -523,21 +780,20 @@
       display: flex;
       align-items: flex-start;
       gap: 0.7rem;
-      font-size: calc(1.26rem * var(--font-scale));
+      font-size: calc(1.24rem * var(--font-scale));
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     .proj-aciertos {
       display: inline-block;
-      font-size: calc(0.9rem * var(--font-scale));
+      font-size: calc(0.88rem * var(--font-scale));
       font-weight: 700;
       color: #475569;
       margin-left: 0.35rem;
     }
 
-    /* FICHAS SEPARADAS DE OPCIONES (SIN LA PALABRA "BANCO") */
     .proj-chips-row {
       display: flex;
       flex-wrap: wrap;
@@ -556,14 +812,14 @@
       font-weight: 800;
       padding: 0.35rem 0.85rem 0.35rem 0.45rem;
       border-radius: 0.8rem;
-      font-size: calc(1.1rem * var(--font-scale));
+      font-size: calc(1.08rem * var(--font-scale));
       box-shadow: 0 2px 6px rgba(245, 158, 11, 0.16);
     }
 
     .proj-options {
       display: flex;
       flex-direction: column;
-      gap: 0.7rem;
+      gap: 0.65rem;
       margin-top: 0.2rem;
     }
 
@@ -571,11 +827,11 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.7rem 0.95rem;
+      padding: 0.68rem 0.92rem;
       background: #f8fafc;
       border: 2px solid #94a3b8;
       border-radius: 0.85rem;
-      font-size: calc(1.16rem * var(--font-scale));
+      font-size: calc(1.14rem * var(--font-scale));
       font-weight: 600;
     }
 
@@ -593,17 +849,26 @@
       flex-shrink: 0;
     }
 
+    .proj-paren-slot {
+      font-weight: 800;
+      font-size: calc(1.22rem * var(--font-scale));
+      color: #0f172a;
+      min-width: 58px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
     .proj-match-grid {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 2.2rem;
-      margin-top: 0.25rem;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 2.1rem;
+      margin-top: 0.2rem;
     }
 
     .proj-match-col {
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.8rem;
     }
 
     .proj-match-node {
@@ -611,11 +876,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.65rem;
-      padding: 0.72rem 0.9rem;
+      padding: 0.68rem 0.88rem;
       border: 2.5px solid #0f172a;
       border-radius: 0.75rem;
       background: #f8fafc;
-      font-size: calc(1.1rem * var(--font-scale));
+      font-size: calc(1.08rem * var(--font-scale));
       font-weight: 700;
     }
 
@@ -628,6 +893,27 @@
     .proj-match-label {
       flex: 1;
       min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .proj-mini-icon {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .proj-side-icon {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.9rem;
+      padding: 6px;
     }
 
     .proj-dot {
@@ -646,35 +932,44 @@
     .proj-traffic-card {
       border: 2.5px solid #0f172a;
       border-radius: 0.9rem;
-      padding: 0.95rem;
+      padding: 0.9rem;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.9rem;
-      font-size: calc(1.1rem * var(--font-scale));
+      gap: 0.85rem;
+      font-size: calc(1.08rem * var(--font-scale));
     }
 
     .proj-traffic-line {
       font-weight: 800;
       border-top: 2px dashed #94a3b8;
-      padding-top: 0.55rem;
+      padding-top: 0.5rem;
       color: #334155;
     }
 
     .proj-line-box {
       display: inline-block;
       border-bottom: 3px solid #0f172a;
-      min-width: 200px;
+      min-width: 190px;
       height: 1.25em;
       vertical-align: bottom;
+    }
+
+    .proj-comma-slot {
+      display: inline-block;
+      border-bottom: 3.5px solid #0f172a;
+      width: 44px;
+      height: 1.1em;
+      vertical-align: bottom;
+      margin: 0 6px;
     }
 
     .proj-line-full {
       display: block;
       width: 100%;
       border-bottom: 3px solid #0f172a;
-      height: 2.1rem;
+      height: 2.05rem;
       margin-top: 0.35rem;
     }
 
@@ -682,23 +977,23 @@
       display: flex;
       align-items: flex-start;
       gap: 0.7rem;
-      font-size: calc(1.26rem * var(--font-scale));
-      line-height: 2.05;
+      font-size: calc(1.22rem * var(--font-scale));
+      line-height: 2;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 0.85rem;
-      padding: 1rem 1.15rem;
+      padding: 0.95rem 1.1rem;
     }
 
     .proj-math-grid {
       display: grid;
       grid-template-columns: 1.28fr 0.9fr 0.82fr;
-      gap: 1.15rem;
+      gap: 1.1rem;
       align-items: center;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 0.9rem;
-      padding: 1rem 1.15rem;
+      padding: 0.95rem 1.1rem;
     }
 
     .proj-cdu {
@@ -709,10 +1004,10 @@
 
     .proj-cdu td {
       width: 52px;
-      height: 48px;
+      height: 46px;
       border: 2.5px solid #0f172a;
       text-align: center;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
     }
 
@@ -722,24 +1017,24 @@
       font-size: 1.05rem;
     }
 
-    .proj-cdu .hdr .c-col { background: #fef08a; }
-    .proj-cdu .hdr .d-col { background: #fecaca; }
-    .proj-cdu .hdr .u-col { background: #bfdbfe; }
+    .proj-cdu .hdr .c-col { background: #fef08a; color: #b45309; }
+    .proj-cdu .hdr .d-col { background: #fecaca; color: #dc2626; }
+    .proj-cdu .hdr .u-col { background: #bfdbfe; color: #1d4ed8; }
 
     .proj-result-box {
       text-align: center;
       border: 2.5px dashed #0f172a;
       border-radius: 0.85rem;
-      padding: 0.9rem 0.75rem;
+      padding: 0.85rem 0.7rem;
       background: #ffffff;
       font-weight: 800;
-      font-size: calc(1.06rem * var(--font-scale));
+      font-size: calc(1.04rem * var(--font-scale));
     }
 
     .proj-result-slot {
-      margin: 0.55rem auto;
-      width: 140px;
-      height: 46px;
+      margin: 0.5rem auto;
+      width: 138px;
+      height: 44px;
       border: 2.5px solid #0f172a;
       border-radius: 0.5rem;
       background: #f8fafc;
@@ -748,17 +1043,85 @@
     .proj-two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.2rem;
+      gap: 1.15rem;
     }
 
     .proj-sub-card {
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 0.85rem;
-      padding: 0.95rem 1.05rem;
+      padding: 0.92rem 1.05rem;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.62rem;
+    }
+
+    /* APOYOS VISUALES DUA PROYECTADOS */
+    .proj-chip-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .proj-visual-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.85rem;
+      font-weight: 800;
+      font-size: calc(1.05rem * var(--font-scale));
+      color: #1e293b;
+    }
+
+    .proj-stick {
+      display: inline-block;
+      width: 14px;
+      height: 38px;
+      background: #fde68a;
+      border: 2px solid #92400e;
+      border-radius: 6px;
+    }
+
+    .proj-stick.added {
+      background: #bae6fd;
+      border-color: #0369a1;
+    }
+
+    .proj-fruit-dot {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      background: #fdba74;
+      border: 2px solid #c2410c;
+      border-radius: 50%;
+    }
+
+    .proj-fruit-dot.crossed {
+      background: #f1f5f9;
+      border-color: #64748b;
+      position: relative;
+    }
+
+    .proj-fruit-dot.crossed::after {
+      content: '×';
+      position: absolute;
+      inset: -4px 0 0 0;
+      text-align: center;
+      font-size: 1.45rem;
+      line-height: 1;
+      color: #dc2626;
+      font-weight: 900;
     }
 
     .proj-pou-wrap {
@@ -767,13 +1130,13 @@
       gap: 1.5rem;
       border: 3px dashed #0f172a;
       border-radius: 1rem;
-      padding: 1.4rem;
+      padding: 1.35rem;
       background: #f8fafc;
     }
 
     .proj-pou-wrap img {
-      width: 180px;
-      height: 180px;
+      width: 170px;
+      height: 170px;
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -797,7 +1160,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.6rem;
-      padding: 0.45rem 1rem;
+      padding: 0.42rem 1rem;
       background: rgba(30, 41, 59, 0.9);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
@@ -809,15 +1172,32 @@
       overflow: auto;
       padding: 1rem;
       display: flex;
+      overscroll-behavior: contain;
+    }
+
+    .sheet-canvas.pannable {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-canvas.pannable.panning {
+      cursor: grabbing;
+    }
+
+    .sheet-stage-inner {
+      position: relative;
+      margin: 0 auto;
+      display: inline-flex;
       justify-content: center;
       align-items: flex-start;
       gap: 1.25rem;
-      flex-wrap: wrap;
+      flex-shrink: 0;
+      isolation: isolate;
     }
 
     .sheet-img-wrap {
       background: #ffffff;
-      border-radius: 0.6rem;
+      border-radius: 0.55rem;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       overflow: hidden;
       flex-shrink: 0;
@@ -828,12 +1208,17 @@
       width: 100%;
       height: auto;
       pointer-events: none;
+      -webkit-user-drag: none;
     }
 
     @media (max-width: 900px) {
       .nav-arrow-btn { width: 46px; font-size: 1.4rem; }
       .proj-traffic-grid, .proj-math-grid, .proj-two-col, .proj-match-grid {
         grid-template-columns: 1fr;
+      }
+      .sheet-stage-inner {
+        flex-direction: column;
+        align-items: center;
       }
     }
   </style>
@@ -875,11 +1260,16 @@
   <div id="projectorApp" class="hidden">
     <div class="top-bar">
       <div class="bar-group">
-        <div class="app-title-pill">📽️ Proyector · Proyecto 3</div>
+        <select id="projectSelect" class="project-select" aria-label="Seleccionar proyecto" onchange="selectProject(this.value)">
+          <option value="p4" selected>🪅 Proyecto 4 · Dic</option>
+          <option value="p3">❄️ Proyecto 3 · Nov</option>
+        </select>
+
         <div class="seg-control" role="tablist" aria-label="Versión del examen">
-          <button type="button" class="seg-btn active dua-active" id="btnExamDua" onclick="selectExam('dua')">♿ Examen DUA</button>
-          <button type="button" class="seg-btn" id="btnExamReg" onclick="selectExam('reg')">📝 Examen Regular</button>
+          <button type="button" class="seg-btn" id="btnExamDua" onclick="selectExam('dua')">♿ Examen DUA</button>
+          <button type="button" class="seg-btn active" id="btnExamReg" onclick="selectExam('reg')">📝 Examen Regular</button>
         </div>
+
         <div class="seg-control" role="tablist" aria-label="Modo de proyección">
           <button type="button" class="seg-btn active" id="btnModeFocus" onclick="selectMode('focus')">🎯 Por Reactivo</button>
           <button type="button" class="seg-btn" id="btnModeSheet" onclick="selectMode('sheet')">📄 Hoja Completa</button>
@@ -889,7 +1279,51 @@
       <div class="bar-group">
         <button type="button" class="tool-btn" id="btnFontMinus" onclick="changeFontScale(-0.1)" title="Reducir texto">A−</button>
         <button type="button" class="tool-btn" id="btnFontPlus" onclick="changeFontScale(0.1)" title="Agrandar texto">A+</button>
-        <button type="button" class="tool-btn lock-btn" onclick="lockAndExit()">🔒 Bloquear y Salir</button>
+
+        <!-- HERRAMIENTAS DE RESALTADOR Y LÁPIZ IDÉNTICAS A BIBLIOTECA LTG -->
+        <button type="button" class="tool-btn active" id="btnToolPan" onclick="setDrawTool('none')" title="Navegar y mover">✋ Mover</button>
+        <button type="button" class="tool-btn" id="btnToolHighlight" onclick="setDrawTool('highlight')" title="Resaltador transparente">🖍️ Resaltar</button>
+        <button type="button" class="tool-btn" id="btnToolPen" onclick="setDrawTool('pen')" title="Lápiz de colores">✏️ Lápiz</button>
+        <button type="button" class="tool-btn" onclick="undoLastStroke()" title="Deshacer último trazo">↩</button>
+        <button type="button" class="tool-btn" onclick="clearCanvas()" title="Borrar anotaciones">🗑️</button>
+        <button type="button" class="tool-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+        <button type="button" class="tool-btn lock-btn" onclick="lockAndExit()">🔒 Salir</button>
+      </div>
+    </div>
+
+    <!-- PANEL FLOTANTE MOVIBLE (COLOR, BARRA VERTICAL DE GROSOR Y CAPA DE TRAZOS) -->
+    <div id="drawFloatingPanel">
+      <div class="dfp-handle" id="dfpHandle" title="Arrastra para mover este cuadro a cualquier lado">
+        <span class="dfp-handle-title" id="dfpTitle">⠿ 🖍️ Resaltar</span>
+        <button type="button" class="dfp-close" onclick="closeFloatingPanel()" title="Ocultar paleta">✕</button>
+      </div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Color</span></div>
+        <div class="dfp-colors-grid" id="drawColorSwatches"></div>
+      </div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Grosor</span><span id="thicknessValLabel" style="color:#fde68a;">28 px</span></div>
+        <div class="thickness-row">
+          <div class="thickness-track" id="thicknessTrack" title="Desliza hacia arriba para mayor grosor o abajo para menor grosor">
+            <div class="thickness-fill" id="thicknessFill"></div>
+            <div class="thickness-thumb" id="thicknessThumb"></div>
+          </div>
+          <div class="thickness-preview-box">
+            <div class="thickness-preview-dot" id="thicknessPreviewDot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Capa de trazos</span></div>
+        <button type="button" class="dfp-layer-btn on" id="btnKeepSession" onclick="toggleKeepSession()" title="Mantiene los trazos en memoria temporal al cambiar de reactivo o página">
+          <span>📌 Al cambiar</span><span id="lblKeepSession">ON</span>
+        </button>
+        <button type="button" class="dfp-layer-btn on" id="btnToggleLayerVis" onclick="toggleLayerVisibility()" title="Oculta o muestra los trazos sin borrarlos">
+          <span>👁️ Capa</span><span id="lblLayerVis">Visible</span>
+        </button>
+        <button type="button" class="dfp-layer-btn" id="btnSavePageLayer" onclick="toggleSaveCurrentLayer()" title="Guarda los trazos vectoriales de esta vista en este equipo">
+          <span id="lblSaveLayer">💾 Guardar hoja</span>
+        </button>
       </div>
     </div>
 
@@ -900,12 +1334,14 @@
     <div class="stage-wrap" id="focusView">
       <button type="button" class="nav-arrow-btn" id="btnPrev" onclick="stepSlide(-1)" aria-label="Reactivo anterior">◀</button>
 
-      <div class="focus-card-shell">
+      <div class="focus-card-shell" id="focusCardShell">
         <div class="focus-card-header">
           <div class="focus-block-title" id="focusBlockTitle">Bloque 1</div>
-          <div class="focus-page-badge" id="focusPageBadge">Página 1 · 1 / 14</div>
+          <div class="focus-page-badge" id="focusPageBadge">Página 1 · 1 / 13</div>
         </div>
         <div class="focus-card-body" id="focusCardBody"></div>
+        <canvas id="highlightCanvas"></canvas>
+        <canvas id="drawCanvas"></canvas>
       </div>
 
       <button type="button" class="nav-arrow-btn" id="btnNext" onclick="stepSlide(1)" aria-label="Siguiente reactivo">▶</button>
@@ -920,12 +1356,17 @@
           <button type="button" class="seg-btn" id="btnPageBoth" onclick="selectSheetPage('both')">Ambas Páginas</button>
         </div>
         <div class="seg-control">
+          <button type="button" class="seg-btn" onclick="stepSheetZoom(-1)" title="Alejar">➖</button>
           <button type="button" class="seg-btn active" id="btnZoomFit" onclick="selectSheetZoom('fit')">Ajustar</button>
           <button type="button" class="seg-btn" id="btnZoom100" onclick="selectSheetZoom('100')">100%</button>
           <button type="button" class="seg-btn" id="btnZoom135" onclick="selectSheetZoom('135')">135%</button>
+          <button type="button" class="seg-btn" id="btnZoom170" onclick="selectSheetZoom('170')">170%</button>
+          <button type="button" class="seg-btn" onclick="stepSheetZoom(1)" title="Acercar">➕</button>
         </div>
       </div>
-      <div class="sheet-canvas" id="sheetCanvas"></div>
+      <div class="sheet-canvas" id="sheetCanvas">
+        <div class="sheet-stage-inner" id="sheetStageInner"></div>
+      </div>
     </div>
   </div>
 
@@ -938,12 +1379,61 @@
     const UNLOCK_KEY = 'aula3a_exam_proj_unlocked_1702';
     let pinBuffer = '';
 
-    let currentExam = 'dua'; // 'dua' | 'reg'
+    let currentProject = 'p4'; // 'p4' | 'p3'
+    let currentExam = 'reg'; // 'reg' | 'dua'
     let currentMode = 'focus'; // 'focus' | 'sheet'
     let currentSlideIdx = 0;
     let currentSheetPage = '1'; // '1' | '2' | 'both'
-    let currentSheetZoom = 'fit'; // 'fit' | '100' | '135'
+    let currentSheetZoom = 'fit'; // 'fit' | '100' | '135' | '170'
     let fontScale = 1.0;
+
+    // Estado de dibujo y capas (idéntico a Biblioteca LTG)
+    const drawState = {
+      tool: 'none', // 'none' | 'highlight' | 'pen'
+      strokes: [],
+      currentLayerKey: null,
+      sessionLayers: {},
+      keepStrokesInSession: true,
+      layerVisible: true,
+      floatingPanelOpen: false,
+      penColor: '#ef4444',
+      penSize: 5,
+      highlightColor: '#fde047',
+      highlightSize: 28
+    };
+
+    const DRAW_PRESETS = {
+      pen: {
+        title: '⠿ ✏️ Lápiz',
+        minSize: 2,
+        maxSize: 26,
+        colors: [
+          { hex: '#ef4444', name: 'Rojo' },
+          { hex: '#2563eb', name: 'Azul' },
+          { hex: '#16a34a', name: 'Verde' },
+          { hex: '#0f172a', name: 'Negro' },
+          { hex: '#9333ea', name: 'Morado' },
+          { hex: '#ea580c', name: 'Naranja' }
+        ]
+      },
+      highlight: {
+        title: '⠿ 🖍️ Resaltar',
+        minSize: 10,
+        maxSize: 72,
+        colors: [
+          { hex: '#fde047', name: 'Amarillo' },
+          { hex: '#86efac', name: 'Verde' },
+          { hex: '#f9a8d4', name: 'Rosa' },
+          { hex: '#7dd3fc', name: 'Azul cielo' },
+          { hex: '#fdba74', name: 'Naranja' },
+          { hex: '#ef4444', name: 'Rojo' }
+        ]
+      }
+    };
+
+    function clamp(v, mn, mx) {
+      return Math.max(mn, Math.min(mx, v));
+    }
 
     // Botón compacto únicamente con ícono de bocina (sin texto)
     const SPK = '<button type="button" class="spk-icon-btn aula-tts-ignore" aria-label="Escuchar" onclick="speakBtnTarget(this)"></button>';
@@ -964,12 +1454,18 @@
       return `<div class="proj-opt-row"><span class="proj-checkbox aula-tts-ignore"></span>${SPK}<span class="proj-opt-text">${text}</span></div>`;
     }
 
-    function matchLeft(text) {
-      return `<div class="proj-match-node">${SPK}<span class="proj-match-label">${text}</span><span class="proj-dot aula-tts-ignore">•</span></div>`;
+    function orderRow(text) {
+      return `<div class="proj-opt-row"><span class="proj-paren-slot aula-tts-ignore">( &nbsp;&nbsp;&nbsp; )</span>${SPK}<span class="proj-opt-text">${text}</span></div>`;
     }
 
-    function matchRight(text) {
-      return `<div class="proj-match-node right"><span class="proj-dot aula-tts-ignore">•</span>${SPK}<span class="proj-match-label">${text}</span></div>`;
+    function matchLeft(text, iconSrc) {
+      const iconHtml = iconSrc ? `<img src="img/${iconSrc}" alt="" class="proj-mini-icon aula-tts-ignore">` : '';
+      return `<div class="proj-match-node">${SPK}<span class="proj-match-label">${iconHtml}<span>${text}</span></span><span class="proj-dot aula-tts-ignore">•</span></div>`;
+    }
+
+    function matchRight(text, iconSrc) {
+      const iconHtml = iconSrc ? `<img src="img/${iconSrc}" alt="" class="proj-mini-icon aula-tts-ignore">` : '';
+      return `<div class="proj-match-node right"><span class="proj-dot aula-tts-ignore">•</span>${SPK}<span class="proj-match-label">${iconHtml}<span>${text}</span></span></div>`;
     }
 
     function trafficCard(numHtml, text) {
@@ -981,605 +1477,1177 @@
       `;
     }
 
-    // =================== DATOS EXACTOS DEL EXAMEN PROYECTO 3 (14 REACTIVOS 1:1 DUA <-> REGULAR) ===================
-    const EXAM_DATA = {
-      dua: {
-        title: 'Examen DUA · Proyecto 3',
-        pages: ['img/p3_dua_p1.png', 'img/p3_dua_p2.png'],
-        slides: [
-          {
-            id: 'b1_1_3',
-            pill: 'B1 · 1 a 3',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-narrative">
-                <img src="img/vacuna.jpg" alt="Cartilla" class="aula-tts-ignore">
-                ${SPK}
-                <div class="tts-text">"En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Laura presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud."</div>
-              </div>
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento de la cartilla de salud con la función que cumple: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-match-grid">
-                <div class="proj-match-col">
-                  ${matchLeft('Sello oficial de la clínica')}
-                  ${matchLeft('Siglas SSA, IMSS o Issste')}
-                  ${matchLeft('Nombre del titular y datos')}
-                </div>
-                <div class="proj-match-col">
-                  ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
-                  ${matchRight('Garantiza que el documento es auténtico y válido')}
-                  ${matchRight('Indica la institución pública de salud que da el servicio')}
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b1_4',
-            pill: 'B1 · 4',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"laura martínez soto"</em>. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
-                <span class="proj-line-full"></span>
-              </div>
-            `
-          },
-          {
-            id: 'b1_5_6',
-            pill: 'B1 · 5 y 6',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la cartilla o receta debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
-              <div class="proj-options">
-                ${optRow('Para certificar que el médico autorizó la vacuna o receta')}
-                ${optRow('Para anotar la calificación mensual de educación física')}
-                ${optRow('Para comprobar que el alumno recibió atención médica real')}
-                ${optRow('Para registrar la lista de libros prestados en la biblioteca')}
-              </div>
-            `
-          },
-          {
-            id: 'b2_7_9',
-            pill: 'B2 · 7 a 9',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-match-grid">
-                <div class="proj-match-col">
-                  ${matchLeft('Esqueleto y columna vertebral')}
-                  ${matchLeft('Músculos')}
-                  ${matchLeft('Articulaciones (codos y rodillas)')}
-                </div>
-                <div class="proj-match-col">
-                  ${matchRight('Permiten doblar y flexionar nuestras extremidades')}
-                  ${matchRight('Sostienen el cuerpo y protegen órganos como pulmones')}
-                  ${matchRight('Se estiran y contraen con los huesos para dar movimiento')}
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b2_10',
-            pill: 'B2 · 10',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵🟣 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div class="proj-options">
-                ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
-                ${optRow('Colgar la mochila pesada en un solo hombro con las correas largas')}
-              </div>
-            `
-          },
-          {
-            id: 'b2_11',
-            pill: 'B2 · 11',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🟣 11. Completa por qué NO debemos automedicarnos: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div class="proj-chips-row">
-                ${chip('médico')}
-                ${chip('receta')}
-                ${chip('juguetes')}
-              </div>
-              <div class="proj-fill-box">
-                ${SPK}
-                <div class="tts-text">"Ante fiebre debemos ir con el <span class="proj-line-box aula-tts-ignore"></span> porque tomar pastillas sin <span class="proj-line-box aula-tts-ignore"></span> daña la salud."</div>
-              </div>
-            `
-          },
-          {
-            id: 'b3_12_14',
-            pill: 'B3 · 12 a 14',
-            page: 'Página 1',
-            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-traffic-grid">
-                ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos con agua y jabón.')}
-                ${trafficCard('<strong>🟢 13.</strong>', 'Encender cohetes o pirotecnia de pólvora en la calle.')}
-                ${trafficCard('<strong>🟢 14.</strong>', 'Caminar con cuidado por el pasillo mojado sujetándose del barandal.')}
-              </div>
-            `
-          },
-          {
-            id: 'b3_15_16',
-            pill: 'B3 · 15 y 16',
-            page: 'Página 1',
-            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            html: `
-              <div class="proj-narrative">
-                <img src="img/prenda_chamarra.png" alt="Suéter" class="aula-tts-ignore">
-                ${SPK}
-                <div class="tts-text">"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse."</div>
-              </div>
-              <div class="proj-chips-row">
-                ${chip('enfermarse de gripe')}
-                ${chip('ponerse su suéter')}
-                ${chip('tomar agua helada')}
-              </div>
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 15. ¿Qué consecuencia física puede sufrir Carlos si sale sin abrigo al frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="tts-line">${SPK}<div class="tts-text">Puede enfriarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
-                </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 16. ¿Qué decisión responsable debe tomar Carlos para cuidar su cuerpo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="tts-line">${SPK}<div class="tts-text">Debe calmarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b4_17_19',
-            pill: 'B4 · 17 a 19',
-            page: 'Página 2',
-            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            html: `
-              <div class="proj-narrative">
-                <img src="img/estornudo_codo.png" alt="Prevención" class="aula-tts-ignore">
-                ${SPK}
-                <div class="tts-text">"Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba."</div>
-              </div>
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 17. Según el texto, ¿qué problema de salud aumenta en invierno? Completa: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="tts-line">${SPK}<div class="tts-text">Las enfermedades respiratorias como la <span class="proj-line-box aula-tts-ignore" style="min-width: 140px;"></span>.</div></div>
-                </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴🔵 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
-                  <div>• Solución 1: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
-                  <div>• Solución 2: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b4_20_21',
-            pill: 'B4 · 20 y 21',
-            page: 'Página 2',
-            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            html: `
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el conector <em>"debido a que"</em> sirve para: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('Explicar la causa por la que ocurren los contagios')}
-                    ${optRow('Comparar dos elementos distintos (como "en cambio")')}
+    function repeatSticks(n, cls) {
+      return Array.from({ length: n }, () => `<span class="proj-stick ${cls || ''}"></span>`).join('');
+    }
+
+    function repeatFruits(n, cls) {
+      return Array.from({ length: n }, () => `<span class="proj-fruit-dot ${cls || ''}"></span>`).join('');
+    }
+
+    // =================== BANCO DE EXÁMENES POR PROYECTO (PROYECTO 4 + PROYECTO 3) ===================
+    const PROJECTS_DATA = {
+      p4: {
+        name: 'Proyecto 4',
+        dua: {
+          title: 'Examen Adaptado DUA · Proyecto 4 (10 aciertos)',
+          pages: ['img/p4_dua_p1.png', 'img/p4_dua_p2.png'],
+          slides: [
+            {
+              id: 'b1_1',
+              mapTo: 'b1_1_3',
+              pill: 'B1 · 1',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Instructivos, Juguetes y Piñatas',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 1. Une con una línea recta cada material con el objeto que construimos en el salón: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Broche de madera y abatelenguas', 'objeto_abatelenguas.png')}
+                    ${matchLeft('Globo, periódico y engrudo', 'material_globo.png')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Piñata tradicional de estrella', 'juguete_pinata.png')}
+                    ${matchRight('Avioncito de madera', 'juguete_avioncito.png')}
                   </div>
                 </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde va la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('En la carátula o cara exterior frontal del folleto')}
-                    ${optRow('En el panel interior central donde van las soluciones')}
+              `
+            },
+            {
+              id: 'b1_2',
+              mapTo: 'b1_4_5',
+              pill: 'B1 · 2',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Instructivos, Juguetes y Piñatas',
+              html: `
+                <div style="display:flex; align-items:center; gap:1.25rem;">
+                  <div style="flex:1;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 2. Marca con (✓) el paso del instructivo que inicia con un verbo en infinitivo (-ar, -er, -ir): <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options" style="margin-top:0.85rem;">
+                      ${optRow('<b>Doblé</b> la hoja de papel por la mitad')}
+                      ${optRow('<b>Doblar</b> la hoja de papel por la mitad')}
+                    </div>
+                  </div>
+                  <img src="img/accion_doblar.png" alt="Doblar papel" class="proj-side-icon aula-tts-ignore">
+                </div>
+              `
+            },
+            {
+              id: 'b1_3',
+              mapTo: 'b1_6',
+              pill: 'B1 · 3',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Instructivos, Juguetes y Piñatas',
+              html: `
+                <div style="display:flex; align-items:center; gap:1.25rem;">
+                  <div style="flex:1;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 3. Escribe 1 a lo que se hace primero y 2 a lo que se hace después al armar la piñata: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options" style="margin-top:0.85rem;">
+                      ${orderRow('Pegar tiras de periódico con engrudo sobre el globo.')}
+                      ${orderRow('Decorar la piñata seca con papel china de colores.')}
+                    </div>
+                  </div>
+                  <img src="img/accion_pegar.png" alt="Pegar periódico" class="proj-side-icon aula-tts-ignore">
+                </div>
+              `
+            },
+            {
+              id: 'b2_4',
+              mapTo: 'b3_12_14',
+              pill: 'B2 · 4',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Medición con Regla y Balanza',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 4. Une con una línea recta cada instrumento con lo que sirve para medir: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Regla en centímetros', 'instrumento_regla.png')}
+                    ${matchLeft('Balanza de dos platos', 'instrumento_balanza.png')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Pesar cuánta fruta tiene la piñata')}
+                    ${matchRight('Medir el largo de un abatelenguas de madera')}
                   </div>
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'b5_22_24',
-            pill: 'B5 · 22 a 24',
-            page: 'Página 2',
-            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-math-grid">
-                <div>
-                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Marca con (✓) el dato distractor que NO se usa:</div></div>
-                  <div class="proj-options">
-                    ${optRow('10 cajas térmicas')}
-                    ${optRow('245 vacunas')}
+              `
+            },
+            {
+              id: 'b2_5',
+              mapTo: 'b3_15_16',
+              pill: 'B2 · 5',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Medición con Regla y Balanza',
+              html: `
+                <div style="display:flex; align-items:center; gap:1.25rem;">
+                  <div style="flex:1;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔵 5. Marca con (✓) cuál de estos dos objetos pesa más (tiene mayor masa): <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options" style="margin-top:0.85rem;">
+                      ${optRow('Una hoja suelta de papel china')}
+                      ${optRow('Una piñata llena de mandarinas y cañas')}
+                    </div>
+                  </div>
+                  <img src="img/pares_fruta.png" alt="Fruta" class="proj-side-icon aula-tts-ignore">
+                </div>
+              `
+            },
+            {
+              id: 'b3_6',
+              mapTo: 'b4_17_18',
+              pill: 'B3 · 6',
+              page: 'Página 2',
+              block: '🔵 Bloque 3: Valor Posicional y Problemas con Apoyo Visual',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 6. Une cada ficha de color con el valor que representa en nuestro tablero posicional: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    <div class="proj-match-node">${SPK}<span class="proj-match-label"><span class="proj-chip-badge aula-tts-ignore" style="background:#16a34a;">UM</span><span>Ficha Verde (Unidad de Millar)</span></span><span class="proj-dot aula-tts-ignore">•</span></div>
+                    <div class="proj-match-node">${SPK}<span class="proj-match-label"><span class="proj-chip-badge aula-tts-ignore" style="background:#2563eb;">U</span><span>Ficha Azul (Unidad)</span></span><span class="proj-dot aula-tts-ignore">•</span></div>
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('<b>Vale 1</b>')}
+                    ${matchRight('<b>Vale 1,000</b>')}
                   </div>
                 </div>
-                <div>
-                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Acomoda 245 y 38 y resuelve:</div></div>
-                  <table class="proj-cdu">
-                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>+</td><td></td><td></td><td></td></tr>
-                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
-                  </table>
+              `
+            },
+            {
+              id: 'b3_7',
+              mapTo: 'b4_19_21',
+              pill: 'B3 · 7',
+              page: 'Página 2',
+              block: '🔵 Bloque 3: Valor Posicional y Problemas con Apoyo Visual',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 7. Daniel tenía 10 abatelenguas en su mesa y Gael colocó 6 abatelenguas más. ¿Cuántos abatelenguas tienen en total?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-visual-strip aula-tts-ignore">
+                  <span>10 de Daniel:</span>
+                  ${repeatSticks(10, '')}
+                  <span style="margin-left:8px;">+ 6 de Gael:</span>
+                  ${repeatSticks(6, 'added')}
                 </div>
-                <div class="proj-result-box">
-                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Total reunido:</div></div>
-                  <div class="proj-result-slot"></div>
-                  <div>vacunas en total</div>
+                <div class="proj-two-col">
+                  ${optRow('<b>14</b> abatelenguas en total')}
+                  ${optRow('<b>16</b> abatelenguas en total')}
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'b5_25_27',
-            pill: 'B5 · 25 a 27',
-            page: 'Página 2',
-            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-math-grid">
-                <div>
-                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Marca con (✓) el dato distractor que NO se usa:</div></div>
-                  <div class="proj-options">
-                    ${optRow('360 cubrebocas')}
-                    ${optRow('12 días de frío')}
+              `
+            },
+            {
+              id: 'b3_8',
+              mapTo: 'b4_22_24',
+              pill: 'B3 · 8',
+              page: 'Página 2',
+              block: '🔵 Bloque 3: Valor Posicional y Problemas con Apoyo Visual',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 8. En una caja había 18 mandarinas para la posada y repartieron 8 mandarinas. ¿Cuántas mandarinas quedaron?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-visual-strip aula-tts-ignore">
+                  <span>18 mandarinas (8 repartidas):</span>
+                  ${repeatFruits(10, '')}
+                  ${repeatFruits(8, 'crossed')}
+                </div>
+                <div class="proj-two-col">
+                  ${optRow('Quedaron <b>10</b> mandarinas')}
+                  ${optRow('Quedaron <b>26</b> mandarinas')}
+                </div>
+              `
+            },
+            {
+              id: 'b4_9_10',
+              mapTo: 'b5_25_27',
+              pill: 'B4 · 9 y 10',
+              page: 'Página 2',
+              block: '🟢🟣 Bloque 4: Trabajo en Equipo, Inclusión y Seguridad',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+                      <div class="proj-question">${SPK}<div class="tts-text">🟢 9. Cuando armamos una piñata en equipo, ¿qué acción demuestra ayuda mutua e inclusión?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                      <img src="img/inclusion_equipo_recorte.png" alt="" class="proj-mini-icon aula-tts-ignore" style="width:68px; height:68px;">
+                    </div>
+                    <div class="proj-options">
+                      ${optRow('Realizar todas las tareas sin repartir comisiones en la mesa')}
+                      ${optRow('Repartir las tareas y apoyar a todos los compañeros para que participen')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+                      <div class="proj-question">${SPK}<div class="tts-text">🟣 10. Para evitar accidentes al romper la piñata en el patio, ¿qué regla de seguridad debemos respetar?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                      <img src="img/inclusion_fila_segura.png" alt="" class="proj-mini-icon aula-tts-ignore" style="width:68px; height:68px;">
+                    </div>
+                    <div class="proj-options">
+                      ${optRow('Esperar nuestro turno formados atrás de la línea de seguridad')}
+                      ${optRow('Pasar al centro del patio antes de que termine el turno del compañero')}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Acomoda 360 y 45 y resuelve:</div></div>
-                  <table class="proj-cdu">
-                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>−</td><td></td><td></td><td></td></tr>
-                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
-                  </table>
-                </div>
-                <div class="proj-result-box">
-                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. En reserva:</div></div>
-                  <div class="proj-result-slot"></div>
-                  <div>cubrebocas disponibles</div>
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b6_28_30',
-            pill: 'B6 · 28 a 30',
-            page: 'Página 2',
-            block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
-            html: `
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 28. En la Presentación en la escuela, ¿cómo debemos hablar al exponer ante las familias?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('Hablar con volumen audible, dicción clara y postura erguida')}
-                    ${optRow('Leer el folleto en voz muy baja solo para su propio equipo')}
+              `
+            },
+            {
+              id: 'pou',
+              mapTo: 'pou',
+              pill: '🎨 Pou',
+              page: 'Página 2',
+              block: '🎨 Espacio Libre al Terminar [Sin Puntaje]',
+              html: `
+                <div class="proj-pou-wrap">
+                  <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                  <div style="flex:1;">
+                    <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Espacio Libre al Terminar [Sin Puntaje]</div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Mientras tus compañeros concluyen en silencio, colorea a Pou y dibuja a la derecha su piñata y sus juguetes.</div></div>
                   </div>
-                  <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                </div>
+              `
+            }
+          ]
+        },
+        reg: {
+          title: 'Examen Regular · Proyecto 4 (30 aciertos)',
+          pages: ['img/p4_reg_p1.png', 'img/p4_reg_p2.png'],
+          slides: [
+            {
+              id: 'b1_1_3',
+              mapTo: 'b1_1',
+              pill: 'B1 · 1 a 3',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Textos Instructivos de Juguetes y Piñatas',
+              html: `
+                <div class="proj-narrative">
+                  <img src="img/juguete_avioncito.png" alt="Avioncito" class="aula-tts-ignore">
+                  ${SPK}
+                  <div class="tts-text"><b>"Avioncito con broche de madera y abatelenguas"</b> · <b>Materiales:</b> Un broche de madera, tres abatelenguas, pegamento blanco y regla. · <b>Procedimiento:</b> 1. Medir con la regla el centro de dos abatelenguas. 2. Colocar una gota de pegamento en el broche. 3. Pegar los dos abatelenguas cruzados para formar las alas. 4. Colocar una pieza pequeña en la cola y dejar secar.</div>
+                </div>
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada parte del texto instructivo con su función: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Título del instructivo')}
+                    ${matchLeft('Lista de materiales')}
+                    ${matchLeft('Procedimiento')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Indica en orden numerado los pasos para armar el objeto')}
+                    ${matchRight('Nombra el juguete u objeto que se va a construir')}
+                    ${matchRight('Menciona los objetos necesarios antes de empezar')}
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b1_4_5',
+              mapTo: 'b1_2',
+              pill: 'B1 · 4 y 5',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Textos Instructivos de Juguetes y Piñatas',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 4. ¿En qué forma están escritos los verbos "Medir", "Colocar" y "Pegar"?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('En modo imperativo (órdenes directas)')}
+                      ${optRow('En infinitivo (terminaciones -ar, -er, -ir)')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content:center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 5. Cambia el verbo "Pegar" a modo imperativo (orden): <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-fill-box" style="margin-top:0.5rem;">
+                      ${SPK}
+                      <div class="tts-text"><span class="proj-line-box aula-tts-ignore" style="min-width:170px;"></span> los dos abatelenguas cruzados.</div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b1_6',
+              mapTo: 'b1_3',
+              pill: 'B1 · 6',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Textos Instructivos de Juguetes y Piñatas',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 6. Ordena del 1 al 4 los pasos para elaborar y decorar una piñata: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-options">
+                  ${orderRow('Dejar secar al sol y decorar con papel china.')}
+                  ${orderRow('Inflar el globo grande y hacerle un nudo firme.')}
+                  ${orderRow('Pegar tres capas de periódico con engrudo.')}
+                  ${orderRow('Reunir materiales: globo, periódico y engrudo.')}
+                </div>
+              `
+            },
+            {
+              id: 'b2_7_8',
+              mapTo: 'b1_3',
+              pill: 'B2 · 7 y 8',
+              page: 'Página 1',
+              block: '🔴 Bloque 2: Descripción Cronológica, Comas y Mayúsculas',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 7. ¿Para qué sirven las palabras "Primero", "Después" y "Finalmente"?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Para ordenar cronológicamente los pasos de principio a fin')}
+                      ${optRow('Para indicar la cantidad en gramos y centímetros del material')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content:center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 8. Escribe las comas que faltan para separar la enumeración: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-fill-box" style="margin-top:0.5rem;">
+                      ${SPK}
+                      <div class="tts-text">"Usamos papel china rojo<span class="proj-comma-slot aula-tts-ignore"></span>verde<span class="proj-comma-slot aula-tts-ignore"></span>amarillo y azul."</div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b2_9_11',
+              mapTo: 'b1_3',
+              pill: 'B2 · 9 a 11',
+              page: 'Página 1',
+              block: '🔴 Bloque 2: Descripción Cronológica, Comas y Mayúsculas',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 9. Escribe con mayúsculas donde corresponde: <em>"jarol lópez vive en sayula"</em> <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full" style="margin-top:1.1rem;"></span>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 10 y 11. Describe en orden dos pasos que seguiste para doblar tu figura de papiroflexia: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                    <div style="font-weight:700; margin-top:0.4rem;">1. <span class="proj-line-box" style="width:90%;"></span></div>
+                    <div style="font-weight:700; margin-top:0.55rem;">2. <span class="proj-line-box" style="width:90%;"></span></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b3_12_14',
+              mapTo: 'b2_4',
+              pill: 'B3 · 12 a 14',
+              page: 'Página 1',
+              block: '🔵 Bloque 3: Propiedades de los Materiales: Masa y Longitud',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 12 a 14. Une con una línea recta cada unidad o instrumento con lo que permite medir: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('El kilogramo (kg) y la balanza')}
+                    ${matchLeft('El metro (m)')}
+                    ${matchLeft('La regla en centímetros (cm)')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Unidad básica para medir el largo de la cuerda de la piñata')}
+                    ${matchRight('Instrumento escolar para medir el largo de un abatelenguas')}
+                    ${matchRight('Unidad e instrumento para medir la masa (peso) de la fruta')}
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b3_15_16',
+              mapTo: 'b2_5',
+              pill: 'B3 · 15 y 16',
+              page: 'Página 1',
+              block: '🔵 Bloque 3: Propiedades de los Materiales: Masa y Longitud',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔵 15. En la balanza, el plato con mandarinas baja y el plato con papel china sube. ¿Cuál tiene mayor masa?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('La caja con papel china')}
+                      ${optRow('La caja con mandarinas')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content:center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔵 16. Si un lado de una hoja cuadrada para papiroflexia mide 20 cm, ¿cuánto debe medir cada uno de los otros tres lados?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-fill-box" style="margin-top:0.5rem;">
+                      ${SPK}
+                      <div class="tts-text">Respuesta: Debe medir <span class="proj-line-box aula-tts-ignore" style="min-width:130px;"></span> <b>cm</b>.</div>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_17_18',
+              mapTo: 'b3_6',
+              pill: 'B4 · 17 y 18',
+              page: 'Página 2',
+              block: '🔵 Bloque 4: Números de Cuatro Cifras y Problemas de Suma y Resta',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔵 17. Se contaron 2 unidades de millar (verde), 4 centenas (amarillo), 3 decenas (rojo) y 5 unidades (azul). ¿Qué número se forma?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div style="margin-top:0.5rem; font-weight:700;">Con cifras: <span class="proj-line-box" style="min-width:150px;"></span></div>
+                    <div style="margin-top:0.55rem; font-weight:700;">Con letra: <span class="proj-line-full"></span></div>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content:center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔵 18. Ordena de menor a mayor los precios: $1,850, $1,290, $2,100 y $1,540: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div style="margin-top:1.1rem; font-weight:800; font-size:calc(1.2rem * var(--font-scale)); text-align:center;">
+                      $<span class="proj-line-box" style="min-width:90px;"></span> &lt;
+                      $<span class="proj-line-box" style="min-width:90px;"></span> &lt;
+                      $<span class="proj-line-box" style="min-width:90px;"></span> &lt;
+                      $<span class="proj-line-box" style="min-width:90px;"></span>
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_19_21',
+              mapTo: 'b3_7',
+              pill: 'B4 · 19 a 21',
+              page: 'Página 2',
+              block: '🔵 Bloque 4: Números de Cuatro Cifras y Problemas de Suma y Resta',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (19 a 21): Para rellenar las piñatas de la escuela se compraron 468 mandarinas en 12 bolsas de plástico y más tarde las familias trajeron 85 cañas dulces adicionales. <strong>¿Cuántas piezas de fruta se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 19. Dato distractor que no se utiliza:</div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 20. Cuadrícula posicional:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 21. Total reunido:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>piezas de fruta</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_22_24',
+              mapTo: 'b3_8',
+              pill: 'B4 · 22 a 24',
+              page: 'Página 2',
+              block: '🔵 Bloque 4: Números de Cuatro Cifras y Problemas de Suma y Resta',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (22 a 24): En el taller escolar se recortaron 530 tiras de papel de colores durante 15 minutos de trabajo. Si los equipos ya pegaron 68 tiras en las piñatas, <strong>¿cuántas tiras de papel quedan disponibles?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Dato distractor que no se utiliza:</div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Cuadrícula posicional:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Tiras disponibles:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>tiras de papel</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_25_27',
+              mapTo: 'b4_9_10',
+              pill: 'B5 · 25 a 27',
+              page: 'Página 2',
+              block: '🟢🟣 Bloque 5: Organización Comunitaria, Inclusión y Acuerdos de Juego',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 25. Cuando las familias y vecinos se reparten comisiones para organizar una posada, practican: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('El trabajo individual donde cada familia celebra sin compartir tareas')}
+                      ${optRow('La colaboración, la ayuda mutua y la reciprocidad entre vecinos')}
+                    </div>
+                    <div class="proj-question" style="margin-top:0.55rem;">${SPK}<div class="tts-text">🟢 26. Escribe una comisión o tarea en la que colaboraste con tu equipo al hacer la piñata: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content:center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 27. En relación con el Día Internacional de las Personas con Discapacidad (3 de diciembre), ¿qué acción demuestra inclusión?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Adaptar las reglas y despejar espacios para que todos participen')}
+                      ${optRow('Asignar únicamente tareas de observación desde la banca')}
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_28_30',
+              mapTo: 'b4_9_10',
+              pill: 'B5 · 28 a 30',
+              page: 'Página 2',
+              block: '🟢🟣 Bloque 5: Organización Comunitaria, Inclusión y Acuerdos de Juego',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🟣 28 y 29. Une cada situación de juego o taller con el acuerdo que permite resolverla asertivamente: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Al pasar a romper la piñata con los ojos vendados')}
+                    ${matchLeft('Al notar que un avioncito de madera se inclina de lado al lanzarlo')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Medir de nuevo las alas con la regla y centrarlas en el broche')}
+                    ${matchRight('Formar una fila detrás de la línea de seguridad y esperar turno')}
+                  </div>
+                </div>
+                <div class="proj-sub-card" style="margin-top:0.35rem;">
+                  <div class="proj-question">${SPK}<div class="tts-text">🟣 30. Explica por qué es importante respetar los turnos al probar nuestros juguetes reciclados: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
                   <span class="proj-line-full"></span>
                 </div>
-                <div class="proj-sub-card" style="justify-content: center;">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴🟣 30. Completa por qué compartir el tríptico con las familias protege a la comunidad: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-chips-row">
-                    ${chip('prevenir enfermedades')}
-                    ${chip('guardar los libros')}
+              `
+            },
+            {
+              id: 'pou',
+              mapTo: 'pou',
+              pill: '🎨 Pou',
+              page: 'Página 2',
+              block: '🎨 Espacio Libre al Terminar [Sin Puntaje]',
+              html: `
+                <div class="proj-pou-wrap">
+                  <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                  <div style="flex:1;">
+                    <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Espacio Libre al Terminar [Sin Puntaje]</div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Mientras tus compañeros concluyen en silencio, colorea a Pou y dibuja en el espacio de la derecha una piñata de estrella y juguetes de madera.</div></div>
                   </div>
-                  <div class="tts-line" style="line-height: 2;">${SPK}<div class="tts-text">"Compartir lo aprendido en casa nos ayuda a <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span> en toda la comunidad escolar."</div></div>
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'pou',
-            pill: '🎨 Pou',
-            page: 'Página 2',
-            block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
-            html: `
-              <div class="proj-pou-wrap">
-                <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
-                <div style="flex:1;">
-                  <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
-                  <div class="tts-line">${SPK}<div class="tts-text">Has terminado tu evaluación del proyecto. Mientras tus compañeros concluyen en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y su bebida caliente).</div></div>
-                </div>
-              </div>
-            `
-          }
-        ]
+              `
+            }
+          ]
+        }
       },
-      reg: {
-        title: 'Examen Regular · Proyecto 3',
-        pages: ['img/p3_reg_p1.png', 'img/p3_reg_p2.png'],
-        slides: [
-          {
-            id: 'b1_1_3',
-            pill: 'B1 · 1 a 3',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-narrative">
-                ${SPK}
-                <div class="tts-text">"En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Laura presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza. El doctor explicó que estos comprobantes son indispensables para llevar el control de las defensas del cuerpo y cuidar la salud de toda la comunidad."</div>
-              </div>
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento del documento oficial con la función que cumple: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-match-grid">
-                <div class="proj-match-col">
-                  ${matchLeft('Sello oficial de la institución')}
-                  ${matchLeft('Siglas SSA, IMSS o Issste')}
-                  ${matchLeft('Nombre del titular y datos escolares')}
+
+      // =================== PROYECTO 3 (AUDITADO: NAOMI & ADRIEL · 11 + 11 + 5 + 3 = 30) ===================
+      p3: {
+        name: 'Proyecto 3',
+        dua: {
+          title: 'Examen DUA · Proyecto 3 (30 aciertos)',
+          pages: ['img/p3_dua_p1.png', 'img/p3_dua_p2.png'],
+          slides: [
+            {
+              id: 'b1_1_3',
+              mapTo: 'b1_1_3',
+              pill: 'B1 · 1 a 3',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-narrative">
+                  <img src="img/vacuna.jpg" alt="Cartilla" class="aula-tts-ignore">
+                  ${SPK}
+                  <div class="tts-text">"En la jornada de salud escolar, el médico revisó las cartillas de vacunación de tercer grado. Naomi presentó su cartilla oficial con sello y firma de la clínica para registrar su vacuna contra la influenza y proteger su salud."</div>
                 </div>
-                <div class="proj-match-col">
-                  ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
-                  ${matchRight('Garantiza la autenticidad y validez oficial del documento')}
-                  ${matchRight('Indica la institución pública de salud que expide la cartilla')}
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b1_4',
-            pill: 'B1 · 4',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió con errores ortográficos: <em>"laura martínez soto"</em>. Escríbelo de manera correcta: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
-                <span class="proj-line-full"></span>
-              </div>
-            `
-          },
-          {
-            id: 'b1_5_6',
-            pill: 'B1 · 5 y 6',
-            page: 'Página 1',
-            block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la receta o cartilla debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
-              <div class="proj-options">
-                ${optRow('Para certificar la autorización médica profesional')}
-                ${optRow('Para registrar la calificación mensual de educación física')}
-                ${optRow('Para comprobar que el alumno recibió atención médica real')}
-                ${optRow('Para enlistar los libros prestados en la biblioteca del aula')}
-              </div>
-            `
-          },
-          {
-            id: 'b2_7_9',
-            pill: 'B2 · 7 a 9',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-match-grid">
-                <div class="proj-match-col">
-                  ${matchLeft('Esqueleto y columna vertebral')}
-                  ${matchLeft('Músculos')}
-                  ${matchLeft('Articulaciones')}
-                </div>
-                <div class="proj-match-col">
-                  ${matchRight('Permiten flexionar y doblar extremidades como rodillas y codos')}
-                  ${matchRight('Sostienen el cuerpo y protegen órganos vitales como pulmones')}
-                  ${matchRight('Se contraen y estiran junto con los huesos para dar movimiento')}
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b2_10',
-            pill: 'B2 · 10',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵🟣 10. ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div class="proj-options">
-                ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
-                ${optRow('Llevar la mochila colgada de un solo hombro con las correas largas')}
-              </div>
-            `
-          },
-          {
-            id: 'b2_11',
-            pill: 'B2 · 11',
-            page: 'Página 1',
-            block: '🔵🟣 Bloque 2: Sistema Locomotor, Huesos y Postura',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🟣 11. Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-              <div style="margin-top: 1.2rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
-                <span class="proj-line-full"></span>
-                <span class="proj-line-full" style="margin-top: 1.1rem;"></span>
-              </div>
-            `
-          },
-          {
-            id: 'b3_12_14',
-            pill: 'B3 · 12 a 14',
-            page: 'Página 1',
-            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo que corresponde a cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-traffic-grid">
-                ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos frecuentemente con jabón.')}
-                ${trafficCard('<strong>🟢 13.</strong>', 'Manipular cohetes o pirotecnia de pólvora en la calle durante las fiestas.')}
-                ${trafficCard('<strong>🟢 14.</strong>', 'Caminar por el pasillo mojado en día de lluvia sujetándose del barandal.')}
-              </div>
-            `
-          },
-          {
-            id: 'b3_15_16',
-            pill: 'B3 · 15 y 16',
-            page: 'Página 1',
-            block: '🟢🟣 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
-            html: `
-              <div class="proj-narrative">
-                ${SPK}
-                <div class="tts-text">"Caso: En una tarde fría y con viento, Carlos quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir."</div>
-              </div>
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 15. ¿Qué consecuencia física inmediata puede sufrir Carlos si sale desabrigado al viento frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
-                </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🟢🟣 16. Escribe una decisión responsable que Carlos puede tomar para cuidar su cuerpo: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b4_17_19',
-            pill: 'B4 · 17 a 19',
-            page: 'Página 2',
-            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            html: `
-              <div class="proj-narrative">
-                ${SPK}
-                <div class="tts-text">"Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas escolares abriendo ventanas, aplicar la técnica del estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como la naranja y la guayaba."</div>
-              </div>
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 17. ¿Cuál es el problema central de salud que plantea el texto expositivo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
-                </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴🔵 18 y 19. Escribe dos soluciones concretas de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
-                  <div>• Solución 1: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
-                  <div>• Solución 2: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
-                </div>
-              </div>
-            `
-          },
-          {
-            id: 'b4_20_21',
-            pill: 'B4 · 20 y 21',
-            page: 'Página 2',
-            block: '🔴🔵 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
-            html: `
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el nexo <em>"debido a que"</em> establece: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('Una relación entre una causa y su consecuencia')}
-                    ${optRow('Una comparación entre dos elementos (como "en cambio")')}
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento de la cartilla de salud con la función que cumple: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Sello oficial de la clínica')}
+                    ${matchLeft('Siglas SSA, IMSS o Issste')}
+                    ${matchLeft('Nombre del titular y datos')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
+                    ${matchRight('Garantiza que el documento es auténtico y válido')}
+                    ${matchRight('Indica la institución pública de salud que da el servicio')}
                   </div>
                 </div>
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('En la carátula o cara exterior frontal del folleto')}
-                    ${optRow('En el panel interior central donde van las soluciones')}
+              `
+            },
+            {
+              id: 'b1_4',
+              mapTo: 'b1_4',
+              pill: 'B1 · 4',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"naomi lópez soto"</em>. Escríbelo sobre la línea corrigiendo la primera letra de cada palabra: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
+                  <span class="proj-line-full"></span>
+                </div>
+              `
+            },
+            {
+              id: 'b1_5_6',
+              mapTo: 'b1_5_6',
+              pill: 'B1 · 5 y 6',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la cartilla o receta debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                <div class="proj-options">
+                  ${optRow('Para certificar que el médico autorizó la vacuna o receta')}
+                  ${optRow('Para anotar la calificación mensual de educación física')}
+                  ${optRow('Para comprobar que el alumno recibió atención médica real')}
+                  ${optRow('Para registrar la lista de libros prestados en la biblioteca')}
+                </div>
+              `
+            },
+            {
+              id: 'b2_7_9',
+              mapTo: 'b2_7_9',
+              pill: 'B2 · 7 a 9',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal en el cuerpo: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Esqueleto y columna vertebral')}
+                    ${matchLeft('Músculos')}
+                    ${matchLeft('Articulaciones (codos y rodillas)')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Permiten doblar y flexionar nuestras extremidades')}
+                    ${matchRight('Sostienen el cuerpo y protegen órganos como pulmones')}
+                    ${matchRight('Se estiran y contraen con los huesos para dar movimiento')}
                   </div>
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'b5_22_24',
-            pill: 'B5 · 22 a 24',
-            page: 'Página 2',
-            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-math-grid">
-                <div>
-                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Escribe el dato distractor que no se necesita para calcular el total:</div></div>
-                  <span class="proj-line-full"></span>
+              `
+            },
+            {
+              id: 'b2_10',
+              mapTo: 'b2_10',
+              pill: 'B2 · 10',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 10. ¿Qué hábito de postura cuida tu columna vertebral al cargar la mochila escolar?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-options">
+                  ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
+                  ${optRow('Colgar la mochila pesada en un solo hombro con las correas largas')}
                 </div>
-                <div>
-                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Cuadrícula posicional:</div></div>
-                  <table class="proj-cdu">
-                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
-                  </table>
+              `
+            },
+            {
+              id: 'b2_11',
+              mapTo: 'b2_11',
+              pill: 'B2 · 11',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 11. Completa por qué NO debemos automedicarnos: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-chips-row">
+                  ${chip('médico')}
+                  ${chip('receta')}
+                  ${chip('juguetes')}
                 </div>
-                <div class="proj-result-box">
-                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Total reunido:</div></div>
-                  <div class="proj-result-slot"></div>
-                  <div>vacunas en total</div>
+                <div class="proj-fill-box">
+                  ${SPK}
+                  <div class="tts-text">"Ante fiebre debemos ir con el <span class="proj-line-box aula-tts-ignore"></span> porque tomar pastillas sin <span class="proj-line-box aula-tts-ignore"></span> daña la salud."</div>
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'b5_25_27',
-            pill: 'B5 · 25 a 27',
-            page: 'Página 2',
-            block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
-            html: `
-              <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles en el botiquín?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
-              <div class="proj-math-grid">
-                <div>
-                  <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Escribe el dato distractor que no se necesita para saber cuántos quedaron:</div></div>
-                  <span class="proj-line-full"></span>
+              `
+            },
+            {
+              id: 'b3_12_14',
+              mapTo: 'b3_12_14',
+              pill: 'B3 · 12 a 14',
+              page: 'Página 1',
+              block: '🟢 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-traffic-grid">
+                  ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos con agua y jabón.')}
+                  ${trafficCard('<strong>🟢 13.</strong>', 'Encender cohetes o pirotecnia de pólvora en la calle.')}
+                  ${trafficCard('<strong>🟢 14.</strong>', 'Caminar con cuidado por el pasillo mojado sujetándose del barandal.')}
                 </div>
-                <div>
-                  <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Cuadrícula posicional:</div></div>
-                  <table class="proj-cdu">
-                    <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr><td></td><td></td><td></td><td></td></tr>
-                    <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
-                  </table>
+              `
+            },
+            {
+              id: 'b3_15_16',
+              mapTo: 'b3_15_16',
+              pill: 'B3 · 15 y 16',
+              page: 'Página 1',
+              block: '🟢 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+              html: `
+                <div class="proj-narrative">
+                  <img src="img/prenda_chamarra.png" alt="Suéter" class="aula-tts-ignore">
+                  ${SPK}
+                  <div class="tts-text">"Caso: En una tarde fría y con viento, Adriel quiere salir al patio en playera sin suéter porque siente calor después de jugar basquetbol. El maestro le recuerda abrigarse."</div>
                 </div>
-                <div class="proj-result-box">
-                  <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. En reserva:</div></div>
-                  <div class="proj-result-slot"></div>
-                  <div>cubrebocas disponibles</div>
+                <div class="proj-chips-row">
+                  ${chip('enfermarse de gripe')}
+                  ${chip('ponerse su suéter')}
+                  ${chip('tomar agua helada')}
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'b6_28_30',
-            pill: 'B6 · 28 a 30',
-            page: 'Página 2',
-            block: '🔴🟣 Bloque 6: Difusión Comunitaria y Hábitos Saludables',
-            html: `
-              <div class="proj-two-col">
-                <div class="proj-sub-card">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴 28. En la Presentación en la escuela, ¿qué pauta oral es indispensable para exponer ante las familias?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <div class="proj-options">
-                    ${optRow('Hablar con volumen audible, dicción clara y postura erguida')}
-                    ${optRow('Leer el folleto en voz muy baja solo para su propio equipo')}
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 15. ¿Qué consecuencia física puede sufrir Adriel si sale sin abrigo al frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Puede enfriarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
                   </div>
-                  <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe un hábito de hidratación o alimentación que fortalece al cuerpo ante el frío: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 16. ¿Qué decisión responsable debe tomar Adriel para cuidar su cuerpo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Debe calmarse y <span class="proj-line-box aula-tts-ignore" style="min-width: 170px;"></span></div></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_17_19',
+              mapTo: 'b4_17_19',
+              pill: 'B4 · 17 a 19',
+              page: 'Página 2',
+              block: '🔴 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+              html: `
+                <div class="proj-narrative">
+                  <img src="img/estornudo_codo.png" alt="Prevención" class="aula-tts-ignore">
+                  ${SPK}
+                  <div class="tts-text">"Durante el invierno aumentan las enfermedades respiratorias como la gripe debido a que los virus viajan en gotitas de saliva al toser en espacios cerrados. Para solucionarlo, debemos ventilar el salón abriendo ventanas, cubrir el estornudo con el antebrazo y comer frutas ricas en vitamina C como naranja y guayaba."</div>
+                </div>
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 17. Según el texto, ¿qué problema de salud aumenta en invierno? Completa: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Las enfermedades respiratorias como la <span class="proj-line-box aula-tts-ignore" style="min-width: 140px;"></span>.</div></div>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                    <div>• Solución 1: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
+                    <div>• Solución 2: <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_20_21',
+              mapTo: 'b4_20_21',
+              pill: 'B4 · 20 y 21',
+              page: 'Página 2',
+              block: '🔴 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el conector <em>"debido a que"</em> sirve para: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Explicar la causa por la que ocurren los contagios')}
+                      ${optRow('Comparar dos elementos distintos (como "en cambio")')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde va la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('En la carátula o cara exterior frontal del folleto')}
+                      ${optRow('En el panel interior central donde van las soluciones')}
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_22_24',
+              mapTo: 'b5_22_24',
+              pill: 'B5 · 22 a 24',
+              page: 'Página 2',
+              block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): Al centro de salud llegaron 245 vacunas contra la influenza guardadas en 10 cajas térmicas. Por la tarde recibieron 38 dosis adicionales para las escuelas. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Marca con (✓) el dato distractor que NO se usa:</div></div>
+                    <div class="proj-options">
+                      ${optRow('10 cajas térmicas')}
+                      ${optRow('245 vacunas')}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Acomoda 245 y 38 y resuelve:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td>+</td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Total reunido:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>vacunas en total</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_25_27',
+              mapTo: 'b5_25_27',
+              pill: 'B5 · 25 a 27',
+              page: 'Página 2',
+              block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica entregó a la escuela 360 cubrebocas infantiles para usar durante 12 días de frío. Si ya se repartieron 45 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Marca con (✓) el dato distractor que NO se usa:</div></div>
+                    <div class="proj-options">
+                      ${optRow('360 cubrebocas')}
+                      ${optRow('12 días de frío')}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Acomoda 360 y 45 y resuelve:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td>−</td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. En reserva:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>cubrebocas disponibles</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b6_28_30',
+              mapTo: 'b6_28_30',
+              pill: 'B6 · 28 a 30',
+              page: 'Página 2',
+              block: '🟣 Bloque 6: Higiene Escolar y Hábitos Saludables en Comunidad',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟣 28. ¿Qué hábito diario de higiene en el salón ayuda a evitar el contagio de gripe?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Cubrir el estornudo con el ángulo interno del codo y lavarse las manos')}
+                      ${optRow('Compartir la misma botella de agua y cerrar ventanas todo el día')}
+                    </div>
+                    <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe el nombre de una fruta rica en vitamina C o bebida saludable para el invierno: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content: center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟣 30. Completa por qué compartir el tríptico con las familias protege a la comunidad: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-chips-row">
+                      ${chip('prevenir enfermedades')}
+                      ${chip('guardar los libros')}
+                    </div>
+                    <div class="tts-line" style="line-height: 2;">${SPK}<div class="tts-text">"Compartir lo aprendido en casa nos ayuda a <span class="proj-line-box aula-tts-ignore" style="min-width: 210px;"></span> en toda la comunidad escolar."</div></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'pou',
+              mapTo: 'pou',
+              pill: '🎨 Pou',
+              page: 'Página 2',
+              block: '🎨 Espacio Libre al Terminar [Sin Puntaje]',
+              html: `
+                <div class="proj-pou-wrap">
+                  <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                  <div style="flex:1;">
+                    <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Espacio Libre al Terminar [Sin Puntaje]</div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Mientras tus compañeros concluyen en silencio, colorea a Pou y dibuja en el espacio de la derecha su entorno de invierno (gorro, bufanda y bebida caliente).</div></div>
+                  </div>
+                </div>
+              `
+            }
+          ]
+        },
+        reg: {
+          title: 'Examen Regular · Proyecto 3 (30 aciertos)',
+          pages: ['img/p3_reg_p1.png', 'img/p3_reg_p2.png'],
+          slides: [
+            {
+              id: 'b1_1_3',
+              mapTo: 'b1_1_3',
+              pill: 'B1 · 1 a 3',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-narrative">
+                  ${SPK}
+                  <div class="tts-text">"En la jornada de salud escolar, el personal médico revisó las cartillas de vacunación de tercer grado. Naomi presentó su documento oficial con sello y firma de la clínica para registrar la vacuna contra la influenza y cuidar su salud."</div>
+                </div>
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 1 a 3. Une con una línea recta cada elemento del documento oficial con su función: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Sello oficial de la institución')}
+                    ${matchLeft('Siglas SSA, IMSS o Issste')}
+                    ${matchLeft('Nombre del titular y datos escolares')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Identifica al alumno y las vacunas que ha recibido')}
+                    ${matchRight('Garantiza la autenticidad y validez oficial del documento')}
+                    ${matchRight('Indica la institución pública de salud que expide la cartilla')}
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b1_4',
+              mapTo: 'b1_4',
+              pill: 'B1 · 4',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 4. En el carnet escolar, el nombre de la alumna se escribió sin mayúsculas: <em>"naomi lópez soto"</em>. Escríbelo correctamente: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div style="margin-top: 1.5rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
                   <span class="proj-line-full"></span>
                 </div>
-                <div class="proj-sub-card" style="justify-content: center;">
-                  <div class="proj-question">${SPK}<div class="tts-text">🔴🟣 30. Explica en una oración por qué compartir el tríptico preventivo con nuestras familias ayuda a proteger a toda la comunidad escolar: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
-                  <span class="proj-line-full"></span>
+              `
+            },
+            {
+              id: 'b1_5_6',
+              mapTo: 'b1_5_6',
+              pill: 'B1 · 5 y 6',
+              page: 'Página 1',
+              block: '🔴 Bloque 1: Documentos Formales, Cartilla y Salud Escolar',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔴 5 y 6. Marca con (✓) las dos razones por las que la receta o cartilla debe llevar la firma del médico: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                <div class="proj-options">
+                  ${optRow('Para certificar la autorización médica profesional')}
+                  ${optRow('Para registrar la calificación mensual de educación física')}
+                  ${optRow('Para comprobar que el alumno recibió atención médica real')}
+                  ${optRow('Para enlistar los libros prestados en la biblioteca del aula')}
                 </div>
-              </div>
-            `
-          },
-          {
-            id: 'pou',
-            pill: '🎨 Pou',
-            page: 'Página 2',
-            block: '🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]',
-            html: `
-              <div class="proj-pou-wrap">
-                <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
-                <div style="flex:1;">
-                  <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Actividad Libre Anti-Ansiedad [Sin Puntaje]</div>
-                  <div class="tts-line">${SPK}<div class="tts-text">Has concluido tu evaluación del proyecto. Mientras tus compañeros terminan en silencio en sus lugares, colorea a Pou y dibuja en el recuadro de la derecha su entorno de invierno (con su gorro, bufanda y una bebida caliente).</div></div>
+              `
+            },
+            {
+              id: 'b2_7_9',
+              mapTo: 'b2_7_9',
+              pill: 'B2 · 7 a 9',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 7 a 9. Une con una línea recta cada parte del sistema locomotor con su función principal: <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-match-grid">
+                  <div class="proj-match-col">
+                    ${matchLeft('Esqueleto y columna vertebral')}
+                    ${matchLeft('Músculos')}
+                    ${matchLeft('Articulaciones')}
+                  </div>
+                  <div class="proj-match-col">
+                    ${matchRight('Permiten flexionar y doblar extremidades como rodillas y codos')}
+                    ${matchRight('Sostienen el cuerpo y protegen órganos vitales como pulmones')}
+                    ${matchRight('Se contraen y estiran junto con los huesos para dar movimiento')}
+                  </div>
                 </div>
-              </div>
-            `
-          }
-        ]
+              `
+            },
+            {
+              id: 'b2_10',
+              mapTo: 'b2_10',
+              pill: 'B2 · 10',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 10. ¿Qué hábito ergonómico previene lesiones en la columna vertebral al cargar la mochila?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div class="proj-options">
+                  ${optRow('Cargar la mochila ajustada con ambos tirantes sobre la espalda recta')}
+                  ${optRow('Llevar la mochila colgada de un solo hombro con las correas largas')}
+                </div>
+              `
+            },
+            {
+              id: 'b2_11',
+              mapTo: 'b2_11',
+              pill: 'B2 · 11',
+              page: 'Página 1',
+              block: '🔵 Bloque 2: Sistema Locomotor, Huesos y Postura',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 11. Explica por qué ante dolor muscular fuerte o fiebre se debe acudir al médico y no automedicarse: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                <div style="margin-top: 1.2rem; padding: 1.2rem; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 0.85rem;">
+                  <span class="proj-line-full"></span>
+                  <span class="proj-line-full" style="margin-top: 1.1rem;"></span>
+                </div>
+              `
+            },
+            {
+              id: 'b3_12_14',
+              mapTo: 'b3_12_14',
+              pill: 'B3 · 12 a 14',
+              page: 'Página 1',
+              block: '🟢 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🟢 12 a 14. Escribe el color del semáforo de riesgo en cada situación (Verde = Seguro · Amarillo = Precaución · Rojo = Peligro): <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-traffic-grid">
+                  ${trafficCard('<strong>🟢 12.</strong>', 'Tomar agua simple y lavarse las manos con agua y jabón.')}
+                  ${trafficCard('<strong>🟢 13.</strong>', 'Manipular cohetes o pirotecnia de pólvora en la calle.')}
+                  ${trafficCard('<strong>🟢 14.</strong>', 'Caminar por el pasillo mojado sujetándose del barandal.')}
+                </div>
+              `
+            },
+            {
+              id: 'b3_15_16',
+              mapTo: 'b3_15_16',
+              pill: 'B3 · 15 y 16',
+              page: 'Página 1',
+              block: '🟢 Bloque 3: Semáforo Ético de Decisiones ante Riesgos',
+              html: `
+                <div class="proj-narrative">
+                  ${SPK}
+                  <div class="tts-text">"Caso: En una tarde fría y con viento, Adriel quiere salir al patio en playera de manga corta porque siente calor después de jugar basquetbol. El maestro le recuerda ponerse su suéter antes de salir."</div>
+                </div>
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 15. ¿Qué consecuencia física inmediata puede sufrir Adriel si sale desabrigado al viento frío?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟢 16. Escribe una decisión responsable que Adriel puede tomar para cuidar su cuerpo: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_17_19',
+              mapTo: 'b4_17_19',
+              pill: 'B4 · 17 a 19',
+              page: 'Página 2',
+              block: '🔴 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+              html: `
+                <div class="proj-narrative">
+                  ${SPK}
+                  <div class="tts-text">"Durante el invierno aumentan las infecciones respiratorias como la gripe debido a que los virus se transmiten con facilidad por las gotas de saliva al toser en espacios cerrados. Para solucionar este problema de salud comunitaria, es necesario ventilar las aulas abriendo ventanas, aplicar el estornudo de etiqueta en el antebrazo y consumir frutas ricas en vitamina C como naranja y guayaba."</div>
+                </div>
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 17. ¿Cuál es el problema central de salud que plantea el texto expositivo?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 18 y 19. Escribe dos soluciones de la lectura para evitar contagios en el aula: <span class="proj-aciertos aula-tts-ignore">(2 aciertos)</span></div></div>
+                    <div>1. <span class="proj-line-box aula-tts-ignore" style="min-width: 240px;"></span></div>
+                    <div>2. <span class="proj-line-box aula-tts-ignore" style="min-width: 240px;"></span></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b4_20_21',
+              mapTo: 'b4_20_21',
+              pill: 'B4 · 20 y 21',
+              page: 'Página 2',
+              block: '🔴 Bloque 4: Textos Expositivos: Problema y Solución en Invierno',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 20. En el texto, el nexo <em>"debido a que"</em> establece: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Una relación entre una causa y su consecuencia')}
+                      ${optRow('Una comparación entre dos elementos (como "en cambio")')}
+                    </div>
+                  </div>
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🔴 21. En el tríptico preventivo, ¿dónde debe colocarse la portada con el título principal?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('En la carátula o cara exterior frontal del folleto')}
+                      ${optRow('En el panel interior central donde van las soluciones')}
+                    </div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_22_24',
+              mapTo: 'b5_22_24',
+              pill: 'B5 · 22 a 24',
+              page: 'Página 2',
+              block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 1 (22 a 24): En el centro de salud se recibieron 368 vacunas contra la influenza distribuidas en 12 cajas térmicas. Por la tarde llegaron 75 dosis adicionales para las escuelas primarias. <strong>¿Cuántas vacunas se reunieron en total?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 22. Dato distractor que no se necesita:</div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 23. Cuadrícula posicional:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 24. Resultado final:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>vacunas en total</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b5_25_27',
+              mapTo: 'b5_25_27',
+              pill: 'B5 · 25 a 27',
+              page: 'Página 2',
+              block: '🔵 Bloque 5: Pensamiento Matemático Contextualizado',
+              html: `
+                <div class="proj-question">${SPK}<div class="tts-text">🔵 Situación 2 (25 a 27): La clínica comunitaria entregó a la escuela 420 cubrebocas infantiles para usar durante los 15 días de bajas temperaturas. Si ya se repartieron 85 cubrebocas entre los grupos, <strong>¿cuántos cubrebocas quedan disponibles en el botiquín?</strong> <span class="proj-aciertos aula-tts-ignore">(3 aciertos)</span></div></div>
+                <div class="proj-math-grid">
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; margin-bottom: 0.6rem;">${SPK}<div class="tts-text">🔵 25. Dato distractor que no se necesita:</div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div>
+                    <div class="tts-line" style="font-weight: 800; justify-content: center;">${SPK}<div class="tts-text">🔵 26. Cuadrícula posicional:</div></div>
+                    <table class="proj-cdu">
+                      <tr class="hdr"><td></td><td class="c-col">C</td><td class="d-col">D</td><td class="u-col">U</td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr><td></td><td></td><td></td><td></td></tr>
+                      <tr style="border-top: 4px solid #0f172a;"><td></td><td></td><td></td><td></td></tr>
+                    </table>
+                  </div>
+                  <div class="proj-result-box">
+                    <div class="tts-line" style="justify-content:center;">${SPK}<div class="tts-text">🔵 27. Resultado final:</div></div>
+                    <div class="proj-result-slot"></div>
+                    <div>cubrebocas disponibles</div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'b6_28_30',
+              mapTo: 'b6_28_30',
+              pill: 'B6 · 28 a 30',
+              page: 'Página 2',
+              block: '🟣 Bloque 6: Higiene Escolar y Hábitos Saludables en Comunidad',
+              html: `
+                <div class="proj-two-col">
+                  <div class="proj-sub-card">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟣 28. ¿Qué hábito diario de higiene en el salón ayuda a evitar el contagio de gripe?: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <div class="proj-options">
+                      ${optRow('Cubrir el estornudo con el ángulo interno del codo y lavarse las manos')}
+                      ${optRow('Compartir la misma botella de agua y cerrar ventanas todo el día')}
+                    </div>
+                    <div class="proj-question" style="margin-top: 0.65rem;">${SPK}<div class="tts-text">🟣 29. Escribe un hábito de hidratación o alimentación que fortalece tus defensas en invierno: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                  </div>
+                  <div class="proj-sub-card" style="justify-content: center;">
+                    <div class="proj-question">${SPK}<div class="tts-text">🟣 30. Explica en una oración por qué compartir el tríptico preventivo con las familias ayuda a cuidar la salud de toda la comunidad escolar: <span class="proj-aciertos aula-tts-ignore">(1 acierto)</span></div></div>
+                    <span class="proj-line-full"></span>
+                    <span class="proj-line-full"></span>
+                    <span class="proj-line-full"></span>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: 'pou',
+              mapTo: 'pou',
+              pill: '🎨 Pou',
+              page: 'Página 2',
+              block: '🎨 Espacio Libre al Terminar [Sin Puntaje]',
+              html: `
+                <div class="proj-pou-wrap">
+                  <img src="img/pou_colorear.png" alt="Pou para colorear" class="aula-tts-ignore">
+                  <div style="flex:1;">
+                    <div class="proj-question" style="margin-bottom: 0.65rem;">🎨 Espacio Libre al Terminar [Sin Puntaje]</div>
+                    <div class="tts-line">${SPK}<div class="tts-text">Mientras tus compañeros concluyen en silencio, colorea a Pou y dibuja en el espacio de la derecha su entorno de invierno (gorro, bufanda y bebida caliente).</div></div>
+                  </div>
+                </div>
+              `
+            }
+          ]
+        }
       }
     };
+
+    function getActiveExamData() {
+      return PROJECTS_DATA[currentProject][currentExam];
+    }
 
     // =================== INICIALIZAR MOTOR DE VOZ IA CON SUBRAYADO ===================
     if (window.AulaTTS) {
@@ -1646,17 +2714,35 @@
       window.location.href = '../../../index.html';
     }
 
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
     // =================== PROYECTOR UI ===================
+    function selectProject(projKey) {
+      if (!PROJECTS_DATA[projKey] || projKey === currentProject) return;
+      stopSpeak();
+      saveActiveLayerIfNeeded();
+      currentProject = projKey;
+      currentSlideIdx = 0;
+      const sel = document.getElementById('projectSelect');
+      if (sel) sel.value = projKey;
+      document.title = `Proyector de Exámenes · ${PROJECTS_DATA[projKey].name} · 3° "A"`;
+      renderAll();
+    }
+
     function selectExam(examKey) {
       if (examKey === currentExam) return;
       stopSpeak();
-      // Conservar exactamente el mismo reactivo al alternar entre DUA y Regular
-      const prevSlides = EXAM_DATA[currentExam].slides;
-      const prevId = prevSlides[currentSlideIdx] ? prevSlides[currentSlideIdx].id : null;
+      saveActiveLayerIfNeeded();
+      const prevSlides = getActiveExamData().slides;
+      const prevSlide = prevSlides[currentSlideIdx];
       currentExam = examKey;
-      const newSlides = EXAM_DATA[currentExam].slides;
-      if (prevId) {
-        const matchIdx = newSlides.findIndex(s => s.id === prevId);
+      const newSlides = getActiveExamData().slides;
+      if (prevSlide) {
+        const targetId = prevSlide.mapTo || prevSlide.id;
+        const matchIdx = newSlides.findIndex(s => s.id === targetId || s.mapTo === prevSlide.id);
         if (matchIdx >= 0) currentSlideIdx = matchIdx;
       }
       if (currentSlideIdx >= newSlides.length) currentSlideIdx = newSlides.length - 1;
@@ -1669,6 +2755,7 @@
 
     function selectMode(mode) {
       stopSpeak();
+      saveActiveLayerIfNeeded();
       currentMode = mode;
       document.getElementById('btnModeFocus').classList.toggle('active', mode === 'focus');
       document.getElementById('btnModeSheet').classList.toggle('active', mode === 'sheet');
@@ -1677,16 +2764,22 @@
       document.getElementById('sheetView').classList.toggle('hidden', mode !== 'sheet');
       document.getElementById('btnFontMinus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
       document.getElementById('btnFontPlus').style.display = mode === 'focus' ? 'inline-flex' : 'none';
-      if (mode === 'sheet') renderSheetView();
+      if (mode === 'sheet') {
+        renderSheetView();
+      } else {
+        mountCanvasesIntoSurface();
+        loadLayerForCurrentView();
+      }
     }
 
     function changeFontScale(delta) {
       fontScale = Math.max(0.8, Math.min(1.45, +(fontScale + delta).toFixed(2)));
       document.documentElement.style.setProperty('--font-scale', fontScale);
+      requestAnimationFrame(() => resizeCanvasToSurface());
     }
 
     function renderAll() {
-      const data = EXAM_DATA[currentExam];
+      const data = getActiveExamData();
       const strip = document.getElementById('slideNavStrip');
       strip.innerHTML = '';
       data.slides.forEach((s, idx) => {
@@ -1696,6 +2789,7 @@
         b.textContent = s.pill;
         b.onclick = () => {
           stopSpeak();
+          saveActiveLayerIfNeeded();
           currentSlideIdx = idx;
           renderSlide();
         };
@@ -1707,7 +2801,7 @@
 
     function renderSlide() {
       stopSpeak();
-      const data = EXAM_DATA[currentExam];
+      const data = getActiveExamData();
       const slide = data.slides[currentSlideIdx];
       document.getElementById('focusBlockTitle').textContent = slide.block;
       document.getElementById('focusPageBadge').textContent = `${slide.page} · ${currentSlideIdx + 1} / ${data.slides.length}`;
@@ -1734,18 +2828,25 @@
         p.classList.toggle('active', isAct);
         if (isAct) p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       });
+
+      if (currentMode === 'focus') {
+        mountCanvasesIntoSurface();
+        loadLayerForCurrentView();
+      }
     }
 
     function stepSlide(delta) {
-      const data = EXAM_DATA[currentExam];
+      const data = getActiveExamData();
       const next = currentSlideIdx + delta;
       if (next < 0 || next >= data.slides.length) return;
       stopSpeak();
+      saveActiveLayerIfNeeded();
       currentSlideIdx = next;
       renderSlide();
     }
 
     function selectSheetPage(pg) {
+      saveActiveLayerIfNeeded();
       currentSheetPage = pg;
       document.getElementById('btnPage1').classList.toggle('active', pg === '1');
       document.getElementById('btnPage2').classList.toggle('active', pg === '2');
@@ -1753,27 +2854,61 @@
       renderSheetView();
     }
 
+    const SHEET_ZOOM_ORDER = ['fit', '100', '135', '170'];
+
     function selectSheetZoom(zm) {
       currentSheetZoom = zm;
       document.getElementById('btnZoomFit').classList.toggle('active', zm === 'fit');
       document.getElementById('btnZoom100').classList.toggle('active', zm === '100');
       document.getElementById('btnZoom135').classList.toggle('active', zm === '135');
-      renderSheetView();
+      document.getElementById('btnZoom170').classList.toggle('active', zm === '170');
+      applySheetWidths();
+    }
+
+    function stepSheetZoom(delta) {
+      const idx = SHEET_ZOOM_ORDER.indexOf(currentSheetZoom);
+      const nextIdx = clamp(idx + delta, 0, SHEET_ZOOM_ORDER.length - 1);
+      selectSheetZoom(SHEET_ZOOM_ORDER[nextIdx]);
+    }
+
+    function getSheetWidthCss() {
+      if (currentSheetPage === 'both') {
+        if (currentSheetZoom === 'fit') return 'min(45vw, 590px)';
+        if (currentSheetZoom === '100') return '760px';
+        if (currentSheetZoom === '135') return '980px';
+        return '1220px';
+      }
+      if (currentSheetZoom === 'fit') return 'min(88vw, 660px)';
+      if (currentSheetZoom === '100') return '840px';
+      if (currentSheetZoom === '135') return '1120px';
+      return '1400px';
+    }
+
+    function applySheetWidths() {
+      const widthCss = getSheetWidthCss();
+      document.querySelectorAll('#sheetStageInner .sheet-img-wrap').forEach(w => {
+        w.style.width = widthCss;
+      });
+      requestAnimationFrame(() => {
+        resizeCanvasToSurface();
+        updateSheetPannableState();
+      });
     }
 
     function renderSheetView() {
-      const data = EXAM_DATA[currentExam];
-      const canvas = document.getElementById('sheetCanvas');
-      canvas.innerHTML = '';
+      const data = getActiveExamData();
+      const stageInner = document.getElementById('sheetStageInner');
+      // Retirar momentáneamente los lienzos antes de limpiar hijos de imagen
+      const hiCanvas = document.getElementById('highlightCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      if (hiCanvas.parentElement === stageInner) stageInner.removeChild(hiCanvas);
+      if (drawCanvas.parentElement === stageInner) stageInner.removeChild(drawCanvas);
+
+      stageInner.innerHTML = '';
       const imgs = currentSheetPage === '1' ? [data.pages[0]] : currentSheetPage === '2' ? [data.pages[1]] : data.pages;
+      const widthCss = getSheetWidthCss();
 
-      let widthCss = 'min(92vw, 760px)';
-      if (currentSheetPage === 'both') {
-        widthCss = currentSheetZoom === 'fit' ? 'min(46vw, 600px)' : currentSheetZoom === '100' ? '760px' : '980px';
-      } else {
-        widthCss = currentSheetZoom === 'fit' ? 'min(90vw, 660px)' : currentSheetZoom === '100' ? '820px' : '1100px';
-      }
-
+      let pendingLoads = imgs.length;
       imgs.forEach((src, i) => {
         const wrap = document.createElement('div');
         wrap.className = 'sheet-img-wrap';
@@ -1781,9 +2916,453 @@
         const img = document.createElement('img');
         img.src = src;
         img.alt = `${data.title} - Página ${i + 1}`;
+        img.onload = () => {
+          pendingLoads--;
+          if (pendingLoads <= 0) {
+            resizeCanvasToSurface();
+            updateSheetPannableState();
+          }
+        };
         wrap.appendChild(img);
-        canvas.appendChild(wrap);
+        stageInner.appendChild(wrap);
       });
+
+      mountCanvasesIntoSurface();
+      loadLayerForCurrentView();
+      requestAnimationFrame(() => {
+        resizeCanvasToSurface();
+        updateSheetPannableState();
+      });
+    }
+
+    // =================== ANOTADOR TÁCTIL CON RESALTADOR MULTIPLY + CAPAS (SISTEMA LTG) ===================
+    let activeStroke = null;
+    let penCtx = null;
+    let hiCtx = null;
+
+    function getZoomFactorForWidth() {
+      if (currentMode === 'focus') return fontScale;
+      if (currentSheetZoom === '100') return 1.15;
+      if (currentSheetZoom === '135') return 1.45;
+      if (currentSheetZoom === '170') return 1.75;
+      return 1;
+    }
+
+    function computeCurrentLayerKey() {
+      if (currentMode === 'focus') {
+        const slide = getActiveExamData().slides[currentSlideIdx];
+        const sid = slide ? slide.id : String(currentSlideIdx);
+        return `${currentProject}:${currentExam}:focus:${sid}`;
+      }
+      return `${currentProject}:${currentExam}:sheet:${currentSheetPage}`;
+    }
+
+    function saveActiveLayerIfNeeded() {
+      if (!drawState.currentLayerKey) return;
+      if (drawState.keepStrokesInSession) {
+        if (drawState.strokes.length > 0) {
+          drawState.sessionLayers[drawState.currentLayerKey] = drawState.strokes.slice();
+        } else {
+          delete drawState.sessionLayers[drawState.currentLayerKey];
+        }
+      }
+    }
+
+    function loadLayerForCurrentView() {
+      const key = computeCurrentLayerKey();
+      drawState.currentLayerKey = key;
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem('exam-proj-layer:' + key);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+
+      if (Array.isArray(loaded)) {
+        drawState.strokes = loaded;
+      } else if (drawState.keepStrokesInSession && Array.isArray(drawState.sessionLayers[key])) {
+        drawState.strokes = drawState.sessionLayers[key].slice();
+      } else {
+        drawState.strokes = [];
+      }
+
+      requestAnimationFrame(() => {
+        resizeCanvasToSurface();
+        updateLayerControlsUI();
+      });
+    }
+
+    function mountCanvasesIntoSurface() {
+      const hiCanvas = document.getElementById('highlightCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const target = currentMode === 'focus'
+        ? document.getElementById('focusCardShell')
+        : document.getElementById('sheetStageInner');
+      if (!target || !hiCanvas || !drawCanvas) return;
+      if (hiCanvas.parentElement !== target) target.appendChild(hiCanvas);
+      if (drawCanvas.parentElement !== target) target.appendChild(drawCanvas);
+    }
+
+    function resizeCanvasToSurface() {
+      const hiCanvas = document.getElementById('highlightCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const surface = currentMode === 'focus'
+        ? document.getElementById('focusCardShell')
+        : document.getElementById('sheetStageInner');
+      if (!hiCanvas || !drawCanvas || !surface) return;
+      const w = Math.max(100, surface.offsetWidth || 800);
+      const h = Math.max(100, surface.offsetHeight || 600);
+      drawCanvas.width = w;
+      drawCanvas.height = h;
+      hiCanvas.width = w;
+      hiCanvas.height = h;
+      redrawAllStrokes();
+    }
+
+    function redrawAllStrokes() {
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
+      if (!penCtx || !hiCtx) return;
+
+      const w = drawCanvas.width;
+      const h = drawCanvas.height;
+      penCtx.clearRect(0, 0, w, h);
+      hiCtx.clearRect(0, 0, w, h);
+
+      const scale = getZoomFactorForWidth();
+      for (const stroke of drawState.strokes) {
+        if (!stroke.points || !stroke.points.length) continue;
+        const targetCtx = stroke.type === 'highlight' ? hiCtx : penCtx;
+        targetCtx.beginPath();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        if (stroke.type === 'highlight') {
+          targetCtx.strokeStyle = stroke.color || '#fde047';
+          targetCtx.lineWidth = Math.max(12, Math.round((stroke.baseWidth || 28) * scale));
+        } else {
+          targetCtx.strokeStyle = stroke.color || '#ef4444';
+          targetCtx.lineWidth = Math.max(2, Math.round((stroke.baseWidth || 5) * scale));
+        }
+        const x0 = stroke.points[0].nx * w;
+        const y0 = stroke.points[0].ny * h;
+        targetCtx.moveTo(x0, y0);
+        if (stroke.points.length === 1) {
+          targetCtx.lineTo(x0 + 0.1, y0 + 0.1);
+        } else {
+          for (let i = 1; i < stroke.points.length; i++) {
+            targetCtx.lineTo(stroke.points[i].nx * w, stroke.points[i].ny * h);
+          }
+        }
+        targetCtx.stroke();
+      }
+    }
+
+    function setupDrawingCanvas() {
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
+      penCtx = drawCanvas.getContext('2d');
+      hiCtx = hiCanvas.getContext('2d');
+
+      const getPos = (e) => {
+        const rect = drawCanvas.getBoundingClientRect();
+        return {
+          nx: (e.clientX - rect.left) / (rect.width || 1),
+          ny: (e.clientY - rect.top) / (rect.height || 1)
+        };
+      };
+
+      drawCanvas.addEventListener('pointerdown', (e) => {
+        if (drawState.tool === 'none') return;
+        if (e.button === 2) return;
+        drawCanvas.setPointerCapture(e.pointerId);
+        const isHi = drawState.tool === 'highlight';
+        activeStroke = {
+          type: drawState.tool,
+          color: isHi ? drawState.highlightColor : drawState.penColor,
+          baseWidth: isHi ? drawState.highlightSize : drawState.penSize,
+          points: [getPos(e)]
+        };
+        drawState.strokes.push(activeStroke);
+        redrawAllStrokes();
+      });
+
+      drawCanvas.addEventListener('pointermove', (e) => {
+        if (!activeStroke) return;
+        activeStroke.points.push(getPos(e));
+        redrawAllStrokes();
+      });
+
+      const stop = () => {
+        activeStroke = null;
+        if (drawState.currentLayerKey && drawState.keepStrokesInSession && drawState.strokes.length > 0) {
+          drawState.sessionLayers[drawState.currentLayerKey] = drawState.strokes.slice();
+        }
+        updateLayerControlsUI();
+      };
+      drawCanvas.addEventListener('pointerup', stop);
+      drawCanvas.addEventListener('pointercancel', stop);
+      window.addEventListener('resize', () => {
+        resizeCanvasToSurface();
+        updateSheetPannableState();
+      });
+    }
+
+    function setupFloatingPanelAndPan() {
+      // 1) Arrastrar cuadro flotante
+      const panel = document.getElementById('drawFloatingPanel');
+      const handle = document.getElementById('dfpHandle');
+      let dragPanel = null;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = panel.getBoundingClientRect();
+        dragPanel = {
+          id: e.pointerId,
+          ox: e.clientX - rect.left,
+          oy: e.clientY - rect.top
+        };
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragPanel || e.pointerId !== dragPanel.id) return;
+        const w = panel.offsetWidth;
+        const h = panel.offsetHeight;
+        const nx = clamp(e.clientX - dragPanel.ox, 6, window.innerWidth - w - 6);
+        const ny = clamp(e.clientY - dragPanel.oy, 52, window.innerHeight - h - 12);
+        panel.style.left = `${nx}px`;
+        panel.style.top = `${ny}px`;
+        panel.style.right = 'auto';
+      });
+
+      const endDrag = (e) => {
+        if (dragPanel && e.pointerId === dragPanel.id) dragPanel = null;
+      };
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+
+      // 2) Barra vertical de altura para grosor (arriba = más grueso, abajo = más fino)
+      const track = document.getElementById('thicknessTrack');
+      let draggingSize = false;
+
+      const updateSizeFromY = (clientY) => {
+        if (drawState.tool === 'none') return;
+        const preset = DRAW_PRESETS[drawState.tool];
+        const rect = track.getBoundingClientRect();
+        const ratio = clamp(1 - (clientY - rect.top) / (rect.height || 1), 0, 1);
+        const px = Math.round(preset.minSize + ratio * (preset.maxSize - preset.minSize));
+        if (drawState.tool === 'highlight') drawState.highlightSize = px;
+        else drawState.penSize = px;
+        updateThicknessVisuals();
+      };
+
+      track.addEventListener('pointerdown', (e) => {
+        draggingSize = true;
+        track.setPointerCapture(e.pointerId);
+        updateSizeFromY(e.clientY);
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (!draggingSize) return;
+        updateSizeFromY(e.clientY);
+      });
+      const stopSize = () => { draggingSize = false; };
+      track.addEventListener('pointerup', stopSize);
+      track.addEventListener('pointercancel', stopSize);
+
+      // 3) Arrastrar para desplazar Hoja Completa cuando hay zoom y está activo Mover
+      const sheetCanvas = document.getElementById('sheetCanvas');
+      let panState = null;
+      sheetCanvas.addEventListener('pointerdown', (e) => {
+        if (drawState.tool !== 'none') return;
+        const canScroll = (sheetCanvas.scrollWidth > sheetCanvas.clientWidth + 4) || (sheetCanvas.scrollHeight > sheetCanvas.clientHeight + 4);
+        if (!canScroll) return;
+        panState = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          sl: sheetCanvas.scrollLeft,
+          st: sheetCanvas.scrollTop
+        };
+        sheetCanvas.setPointerCapture(e.pointerId);
+        sheetCanvas.classList.add('panning');
+      });
+      sheetCanvas.addEventListener('pointermove', (e) => {
+        if (!panState || e.pointerId !== panState.id) return;
+        sheetCanvas.scrollLeft = panState.sl - (e.clientX - panState.x);
+        sheetCanvas.scrollTop = panState.st - (e.clientY - panState.y);
+      });
+      const endPan = (e) => {
+        if (!panState || e.pointerId !== panState.id) return;
+        panState = null;
+        sheetCanvas.classList.remove('panning');
+      };
+      sheetCanvas.addEventListener('pointerup', endPan);
+      sheetCanvas.addEventListener('pointercancel', endPan);
+    }
+
+    function updateSheetPannableState() {
+      const sheetCanvas = document.getElementById('sheetCanvas');
+      if (!sheetCanvas) return;
+      const canScroll = (sheetCanvas.scrollWidth > sheetCanvas.clientWidth + 4) || (sheetCanvas.scrollHeight > sheetCanvas.clientHeight + 4);
+      sheetCanvas.classList.toggle('pannable', drawState.tool === 'none' && canScroll);
+    }
+
+    function setDrawTool(tool) {
+      const sameTool = (tool !== 'none' && tool === drawState.tool);
+      drawState.tool = tool;
+      const canvas = document.getElementById('drawCanvas');
+      canvas.classList.toggle('drawing-active', tool !== 'none');
+      document.getElementById('btnToolPan').classList.toggle('active', tool === 'none');
+      document.getElementById('btnToolHighlight').classList.toggle('active', tool === 'highlight');
+      document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+
+      if (tool === 'none') {
+        drawState.floatingPanelOpen = false;
+      } else if (sameTool) {
+        drawState.floatingPanelOpen = !drawState.floatingPanelOpen;
+      } else {
+        drawState.floatingPanelOpen = true;
+      }
+      renderFloatingPanel();
+      updateSheetPannableState();
+    }
+
+    function closeFloatingPanel() {
+      drawState.floatingPanelOpen = false;
+      const panel = document.getElementById('drawFloatingPanel');
+      if (panel) panel.classList.remove('visible');
+    }
+
+    function renderFloatingPanel() {
+      const panel = document.getElementById('drawFloatingPanel');
+      if (drawState.tool === 'none' || !drawState.floatingPanelOpen) {
+        panel.classList.remove('visible');
+        return;
+      }
+      const preset = DRAW_PRESETS[drawState.tool];
+      const activeColor = drawState.tool === 'highlight' ? drawState.highlightColor : drawState.penColor;
+
+      document.getElementById('dfpTitle').textContent = preset.title;
+      document.getElementById('drawColorSwatches').innerHTML = preset.colors.map(c => `
+        <button type="button" class="color-swatch ${c.hex === activeColor ? 'active' : ''}"
+          style="background:${c.hex};" title="${c.name}"
+          onclick="selectDrawColor('${c.hex}')"></button>
+      `).join('');
+
+      updateThicknessVisuals();
+      updateLayerControlsUI();
+      panel.classList.add('visible');
+    }
+
+    function updateThicknessVisuals() {
+      if (drawState.tool === 'none') return;
+      const preset = DRAW_PRESETS[drawState.tool];
+      const val = drawState.tool === 'highlight' ? drawState.highlightSize : drawState.penSize;
+      const color = drawState.tool === 'highlight' ? drawState.highlightColor : drawState.penColor;
+      const ratio = clamp((val - preset.minSize) / (preset.maxSize - preset.minSize), 0, 1);
+      const pct = Math.round(ratio * 100);
+
+      document.getElementById('thicknessValLabel').textContent = `${val} px`;
+      document.getElementById('thicknessFill').style.height = `${pct}%`;
+      document.getElementById('thicknessThumb').style.bottom = `${pct}%`;
+
+      const dot = document.getElementById('thicknessPreviewDot');
+      const dotDiameter = Math.min(54, Math.max(4, val));
+      dot.style.width = `${dotDiameter}px`;
+      dot.style.height = `${dotDiameter}px`;
+      dot.style.background = color;
+      dot.style.opacity = drawState.tool === 'highlight' ? '0.45' : '1';
+    }
+
+    function selectDrawColor(hex) {
+      if (drawState.tool === 'highlight') drawState.highlightColor = hex;
+      else if (drawState.tool === 'pen') drawState.penColor = hex;
+      renderFloatingPanel();
+    }
+
+    function toggleKeepSession() {
+      drawState.keepStrokesInSession = !drawState.keepStrokesInSession;
+      if (!drawState.keepStrokesInSession) {
+        drawState.sessionLayers = {};
+      } else if (drawState.currentLayerKey && drawState.strokes.length > 0) {
+        drawState.sessionLayers[drawState.currentLayerKey] = drawState.strokes.slice();
+      }
+      updateLayerControlsUI();
+    }
+
+    function toggleLayerVisibility() {
+      drawState.layerVisible = !drawState.layerVisible;
+      document.getElementById('drawCanvas').style.visibility = drawState.layerVisible ? 'visible' : 'hidden';
+      document.getElementById('highlightCanvas').style.visibility = drawState.layerVisible ? 'visible' : 'hidden';
+      updateLayerControlsUI();
+    }
+
+    function toggleSaveCurrentLayer() {
+      if (!drawState.currentLayerKey) return;
+      const storageKey = 'exam-proj-layer:' + drawState.currentLayerKey;
+      const alreadySaved = !!localStorage.getItem(storageKey);
+
+      if (drawState.strokes.length === 0) {
+        localStorage.removeItem(storageKey);
+        updateLayerControlsUI();
+        return;
+      }
+
+      if (alreadySaved) {
+        localStorage.removeItem(storageKey);
+      } else {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(drawState.strokes));
+        } catch (e) {}
+      }
+      updateLayerControlsUI();
+    }
+
+    function updateLayerControlsUI() {
+      const btnKeep = document.getElementById('btnKeepSession');
+      const lblKeep = document.getElementById('lblKeepSession');
+      if (btnKeep && lblKeep) {
+        btnKeep.classList.toggle('on', drawState.keepStrokesInSession);
+        lblKeep.textContent = drawState.keepStrokesInSession ? 'ON' : 'OFF';
+      }
+
+      const btnVis = document.getElementById('btnToggleLayerVis');
+      const lblVis = document.getElementById('lblLayerVis');
+      if (btnVis && lblVis) {
+        btnVis.classList.toggle('on', drawState.layerVisible);
+        lblVis.textContent = drawState.layerVisible ? 'Visible' : 'Oculta';
+      }
+
+      const btnSave = document.getElementById('btnSavePageLayer');
+      const lblSave = document.getElementById('lblSaveLayer');
+      if (btnSave && lblSave && drawState.currentLayerKey) {
+        let isSaved = false;
+        try { isSaved = !!localStorage.getItem('exam-proj-layer:' + drawState.currentLayerKey); } catch (e) {}
+        btnSave.classList.toggle('saved', isSaved);
+        lblSave.textContent = isSaved ? '✅ Guardada (quitar)' : '💾 Guardar hoja';
+      }
+    }
+
+    function undoLastStroke() {
+      if (drawState.strokes.length > 0) {
+        drawState.strokes.pop();
+        if (drawState.currentLayerKey && drawState.keepStrokesInSession) {
+          if (drawState.strokes.length > 0) drawState.sessionLayers[drawState.currentLayerKey] = drawState.strokes.slice();
+          else delete drawState.sessionLayers[drawState.currentLayerKey];
+        }
+        redrawAllStrokes();
+        updateLayerControlsUI();
+      }
+    }
+
+    function clearCanvas() {
+      drawState.strokes = [];
+      activeStroke = null;
+      if (drawState.currentLayerKey) {
+        delete drawState.sessionLayers[drawState.currentLayerKey];
+        try { localStorage.removeItem('exam-proj-layer:' + drawState.currentLayerKey); } catch (e) {}
+      }
+      redrawAllStrokes();
+      updateLayerControlsUI();
     }
 
     // =================== TECLADO ===================
@@ -1801,8 +3380,22 @@
       }
     });
 
-    // INICIO: Verificar si ya se desbloqueó con NIP 1702 desde el portal
+    // INICIALIZACIÓN
+    setupDrawingCanvas();
+    setupFloatingPanelAndPan();
+
     try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const qProj = (urlParams.get('proyecto') || '').toLowerCase();
+      if (qProj === '3' || qProj === 'p3' || qProj === 'proyecto-3') {
+        currentProject = 'p3';
+      } else {
+        currentProject = 'p4';
+      }
+      const sel = document.getElementById('projectSelect');
+      if (sel) sel.value = currentProject;
+      document.title = `Proyector de Exámenes · ${PROJECTS_DATA[currentProject].name} · 3° "A"`;
+
       if (sessionStorage.getItem(UNLOCK_KEY) === '1') {
         unlockApp();
       }
