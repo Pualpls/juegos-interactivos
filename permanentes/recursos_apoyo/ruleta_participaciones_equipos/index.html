@@ -1101,7 +1101,10 @@
     document.addEventListener('contextmenu', e => e.preventDefault());
 
     // =================== MATRÍCULA REAL 3° "A" (14 ALUMNOS ACTIVOS) ===================
-    // Perfil interno silencioso para equilibrio automático de equipos (nunca se muestra en interfaz)
+    // Perfil interno silencioso en 4 niveles para equilibrio de músculo en equipos (nunca se muestra en interfaz)
+    // g:1 (Avanzado, músculo 4) | g:2 (Intermedio, músculo 3) | g:3 (Intermedio c/ dificultades, músculo 2) | g:4 (Apoyo prioritario, músculo 1)
+    const TIER_MUSCLE = { 1: 4, 2: 3, 3: 2, 4: 1 };
+
     const INITIAL_ROSTER = [
       { id: 'estrella',   name: 'Estrella',    g: 1, present: true },
       { id: 'alexander',  name: 'Alexander',   g: 1, present: true },
@@ -1110,13 +1113,13 @@
       { id: 'yamileth',   name: 'Yamileth',    g: 2, present: true },
       { id: 'naomi',      name: 'Naomi',       g: 2, present: true },
       { id: 'keyla',      name: 'Keyla',       g: 2, present: true },
-      { id: 'jesus',      name: 'Jesús',       g: 2, present: true },
+      { id: 'jesus',      name: 'Jesús',       g: 3, present: true },
       { id: 'adriel',     name: 'Adriel',      g: 3, present: true },
-      { id: 'dalary',     name: 'Dalary',      g: 3, present: true },
-      { id: 'josemanuel', name: 'José Manuel', g: 3, present: true },
       { id: 'aurora',     name: 'Aurora',      g: 3, present: true },
-      { id: 'daniel',     name: 'Daniel',      g: 3, present: true },
-      { id: 'gael',       name: 'Gael',        g: 3, present: true }
+      { id: 'dalary',     name: 'Dalary',      g: 4, present: true },
+      { id: 'josemanuel', name: 'José Manuel', g: 4, present: true },
+      { id: 'daniel',     name: 'Daniel',      g: 4, present: true },
+      { id: 'gael',       name: 'Gael',        g: 4, present: true }
     ];
 
     const TEAM_PALETTE = [
@@ -1597,32 +1600,107 @@
     let isAutoDealingCards = false;
     let dealTimers = [];
 
-    // Genera asignación balanceada por niveles internos (g: 1 avanzado, 2 intermedio, 3 apoyo)
-    // y baraja el orden de revelación para que parezca 100% aleatorio ante el grupo
+    // Genera asignación balanceada en 4 niveles con cálculo de "músculo" total y desempate cuando los equipos son desiguales:
+    // - Equipos con menos integrantes reciben el desempate con mayor músculo (N1/N2),
+    //   mientras los equipos con 1 integrante extra absorben el apoyo adicional (N3/N4),
+    //   evitando equipos con "demasiado músculo" o sobrecargados de apoyo.
     function buildBalancedTeamPlan(students, count) {
       const n = Math.max(2, Math.min(7, count));
-      const t1 = shuffle(students.filter(s => s.g === 1));
-      const t2 = shuffle(students.filter(s => s.g === 2));
-      const t3 = shuffle(students.filter(s => s.g === 3));
-      const ordered = [...t1, ...t2, ...t3];
+      if (students.length === 0) return [];
 
-      const buckets = Array.from({ length: n }, () => []);
-      // Draft en serpiente para balancear tanto nivel como tamaño de equipo
-      let idx = 0;
-      let round = 0;
-      while (idx < ordered.length) {
-        const order = Array.from({ length: n }, (_, k) => k);
-        if (round % 2 === 1) order.reverse();
-        for (const teamIdx of order) {
-          if (idx >= ordered.length) break;
-          buckets[teamIdx].push(ordered[idx++]);
+      const baseSize = Math.floor(students.length / n);
+      const extraCount = students.length % n;
+
+      function generateCandidate() {
+        // Decidir al azar qué colores llevan tamaño base+1 y cuáles llevan tamaño base
+        const sizeSlots = shuffle([
+          ...Array(extraCount).fill(baseSize + 1),
+          ...Array(n - extraCount).fill(baseSize)
+        ]);
+
+        const buckets = Array.from({ length: n }, (_, i) => ({
+          idx: i,
+          cap: sizeSlots[i],
+          members: [],
+          muscle: 0,
+          tierCounts: { 1: 0, 2: 0, 3: 0, 4: 0 }
+        }));
+
+        // Repartir del nivel de mayor músculo (1) al menor (4)
+        for (const tier of [1, 2, 3, 4]) {
+          const group = shuffle(students.filter(s => (s.g || 2) === tier));
+          const mVal = TIER_MUSCLE[tier] || 2;
+          for (const st of group) {
+            const eligible = buckets.filter(b => b.members.length < b.cap);
+            // Ordenar candidatos priorizando:
+            // 1) Menos alumnos de este mismo nivel (reparto parejo por nivel)
+            // 2) En niveles fuertes (1 y 2): menor músculo acumulado, y en empate preferir equipo de menor tamaño (cap)
+            //    En niveles de apoyo (3 y 4): mayor capacidad libre restante y menor concentración de apoyo (g3+g4)
+            const ranked = shuffle(eligible).sort((a, b) => {
+              if (a.tierCounts[tier] !== b.tierCounts[tier]) {
+                return a.tierCounts[tier] - b.tierCounts[tier];
+              }
+              if (tier <= 2) {
+                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
+                if (a.cap !== b.cap) return a.cap - b.cap;
+                return a.members.length - b.members.length;
+              } else {
+                const freeA = a.cap - a.members.length;
+                const freeB = b.cap - b.members.length;
+                const supA = a.tierCounts[3] + a.tierCounts[4] * 1.4;
+                const supB = b.tierCounts[3] + b.tierCounts[4] * 1.4;
+                if (tier === 4) {
+                  // Evitar juntar apoyo prioritario en equipos con menos músculo; preferir equipo con mayor músculo disponible y espacio
+                  if (a.muscle !== b.muscle) return b.muscle - a.muscle;
+                  if (freeA !== freeB) return freeB - freeA;
+                  return supA - supB;
+                }
+                // Nivel 3 (intermedio con dificultades): equilibrar músculo total y huecos disponibles
+                if (freeA !== freeB) return freeB - freeA;
+                if (a.muscle !== b.muscle) return a.muscle - b.muscle;
+                return supA - supB;
+              }
+            });
+
+            const chosen = ranked[0];
+            chosen.members.push(st);
+            chosen.muscle += mVal;
+            chosen.tierCounts[tier]++;
+          }
         }
-        round++;
+
+        // Evaluar calidad del equilibrio: menor diferencia de músculo total + cero concentración excesiva de apoyo o avanzados
+        const muscles = buckets.map(b => b.muscle);
+        const muscleSpread = Math.max(...muscles) - Math.min(...muscles);
+        const avgMuscles = buckets.map(b => b.muscle / Math.max(1, b.members.length));
+        const avgSpread = Math.max(...avgMuscles) - Math.min(...avgMuscles);
+        let tierPenalty = 0;
+        for (const tier of [1, 2, 3, 4]) {
+          const cts = buckets.map(b => b.tierCounts[tier]);
+          const diff = Math.max(...cts) - Math.min(...cts);
+          if (diff > 1) tierPenalty += diff * 10;
+        }
+        // Penalizar si un equipo queda sin ningún N1/N2 cuando hay suficientes
+        let leaderPenalty = 0;
+        if (students.filter(s => s.g <= 2).length >= n) {
+          for (const b of buckets) {
+            if (b.tierCounts[1] + b.tierCounts[2] === 0) leaderPenalty += 15;
+          }
+        }
+        const score = tierPenalty + leaderPenalty + muscleSpread * 2.5 + avgSpread * 1.5;
+        return { buckets, score };
       }
 
-      // Barajar internamente cada equipo para que no salgan ordenados por nivel
-      const teamQueues = buckets.map(b => shuffle(b));
-      // Armar cola de revelación intercalando equipos en orden aleatorio por ronda
+      // Evaluar 80 combinaciones rápidas y elegir aleatoriamente entre las mejores para variedad real
+      const candidates = [];
+      for (let i = 0; i < 80; i++) candidates.push(generateCandidate());
+      candidates.sort((a, b) => a.score - b.score);
+      const bestScore = candidates[0].score;
+      const topPool = candidates.filter(c => c.score <= bestScore + 0.35).slice(0, 8);
+      const winner = topPool[Math.floor(Math.random() * topPool.length)];
+
+      // Barajar internamente cada equipo y armar cola de revelación aleatoria por ronda
+      const teamQueues = winner.buckets.map(b => shuffle(b.members));
       const queue = [];
       let stillHas = true;
       while (stillHas) {
