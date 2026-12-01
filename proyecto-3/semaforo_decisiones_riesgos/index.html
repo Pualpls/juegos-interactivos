@@ -170,9 +170,13 @@
             box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
         }
 
-        .situation-icon {
-            font-size: 42px;
+        .situation-image {
+            width: clamp(62px, 11vw, 120px);
+            aspect-ratio: 1;
+            object-fit: contain;
+            border-radius: 8px;
             flex-shrink: 0;
+            pointer-events: none;
         }
 
         #situation-text {
@@ -526,7 +530,7 @@
             </div>
 
             <div class="situation-chip" id="active-situation-chip">
-                <span class="situation-icon" id="situation-icon">🛡️</span>
+                <img class="situation-image" id="situation-image" alt="">
                 <span id="situation-text">Texto de la situación...</span>
             </div>
 
@@ -626,7 +630,7 @@
             // --- VERDES (Decisión Segura / Hábito Preventivo) ---
             {
                 area: 'Alimentación',
-                icon: '🍊',
+                img: './recursos/fruta.webp',
                 text: 'Comer naranjas, mandarinas y guayabas de temporada y tomar agua natural todos los días.',
                 correctLight: 'green',
                 badge: 'Buena Alimentación',
@@ -634,7 +638,7 @@
             },
             {
                 area: 'Higiene al Toser',
-                icon: '🤧',
+                img: './recursos/estornudo_codo.webp',
                 text: 'Cubrirse la nariz y la boca con la parte interna del codo al toser o estornudar.',
                 correctLight: 'green',
                 badge: 'Estornudo de Etiqueta',
@@ -642,7 +646,7 @@
             },
             {
                 area: 'Salud en el Salón',
-                icon: '🪟',
+                img: './recursos/ventanas.webp',
                 text: 'Mantener abiertas las ventanas del salón para que circule el aire.',
                 correctLight: 'green',
                 badge: 'Ventilación',
@@ -650,7 +654,7 @@
             },
             {
                 area: 'Higiene Personal',
-                icon: '🧼',
+                img: './recursos/lavado_manos.webp',
                 text: 'Lavarse las manos con agua y jabón antes de comer y al regresar del recreo.',
                 correctLight: 'green',
                 badge: 'Lavado de Manos',
@@ -658,7 +662,7 @@
             },
             {
                 area: 'Vacunación',
-                icon: '💉',
+                img: './recursos/vacuna.webp',
                 text: 'Ir con la familia al centro de salud para aplicarse la vacuna contra la influenza.',
                 correctLight: 'green',
                 badge: 'Vacunación',
@@ -666,7 +670,7 @@
             },
             {
                 area: 'Atención a Tiempo',
-                icon: '🩺',
+                img: './recursos/malestar.webp',
                 text: 'Avisar al maestro y a la familia si se siente fiebre, dolor de garganta o malestar.',
                 correctLight: 'green',
                 badge: 'Avisar a Tiempo',
@@ -674,7 +678,7 @@
             },
             {
                 area: 'Cuidado en Grupo',
-                icon: '😷',
+                img: './recursos/cubrebocas.webp',
                 text: 'Usar cubrebocas cubriendo nariz y boca cuando se tiene tos o gripa.',
                 correctLight: 'green',
                 badge: 'Uso de Cubrebocas',
@@ -684,7 +688,7 @@
             // --- AMARILLAS (Precaución / Atención al Entorno) ---
             {
                 area: 'Actividad Física',
-                icon: '🏃',
+                img: './recursos/patio_frio.webp',
                 text: 'Salir al patio sin suéter después de sudar en Educación Física.',
                 correctLight: 'yellow',
                 badge: 'Cambio de Temperatura',
@@ -692,7 +696,7 @@
             },
             {
                 area: 'Higiene en el Recreo',
-                icon: '🥤',
+                img: './recursos/botella_compartida.webp',
                 text: 'Compartir la misma botella de agua tomando directo de la boquilla entre varios compañeros.',
                 correctLight: 'yellow',
                 badge: 'No Compartir Botellas',
@@ -700,7 +704,7 @@
             },
             {
                 area: 'Hábitos Diarios',
-                icon: '👀',
+                img: './recursos/manos_sucias.webp',
                 text: 'Tallarse los ojos y la nariz con las manos sucias después de jugar en el patio.',
                 correctLight: 'yellow',
                 badge: 'Manos Sucias',
@@ -708,7 +712,7 @@
             },
             {
                 area: 'Cuidado en Casa',
-                icon: '🦶',
+                img: './recursos/pies_descalzos.webp',
                 text: 'Caminar descalzo sobre el piso frío en la mañana.',
                 correctLight: 'yellow',
                 badge: 'Pies Descalzos',
@@ -716,7 +720,7 @@
             },
             {
                 area: 'Cuidado de la Garganta',
-                icon: '🧊',
+                img: './recursos/hielo_paleta.webp',
                 text: 'Tomar agua con mucho hielo o comer paletas cuando ya duele la garganta.',
                 correctLight: 'yellow',
                 badge: 'Garganta Irritada',
@@ -724,7 +728,7 @@
             },
             {
                 area: 'Higiene Personal',
-                icon: '🧥',
+                img: './recursos/manga_sueter.webp',
                 text: 'Limpiarse la nariz con la manga del suéter en lugar de usar un pañuelo.',
                 correctLight: 'yellow',
                 badge: 'Usar Pañuelo',
@@ -734,7 +738,7 @@
             // --- ROJAS (Peligro Inmediato / Alto Riesgo) ---
             {
                 area: 'Medicamentos',
-                icon: '💊',
+                img: './recursos/medicamento.webp',
                 text: 'Tomar pastillas o jarabes del botiquín de casa sin receta ni permiso de un adulto.',
                 correctLight: 'red',
                 badge: 'No Automedicarse',
@@ -742,7 +746,7 @@
             },
             {
                 area: 'Prevención de Caídas',
-                icon: '👟',
+                img: './recursos/cancha_mojada.webp',
                 text: 'Correr rápido sobre el piso mojado de la cancha.',
                 correctLight: 'red',
                 badge: 'Riesgo de Caídas',
@@ -750,7 +754,7 @@
             },
             {
                 area: 'Prevención de Quemaduras',
-                icon: '🧨',
+                img: './recursos/pirotecnia.webp',
                 text: 'Comprar y encender cohetes o pólvora en la calle durante diciembre.',
                 correctLight: 'red',
                 badge: 'Peligro con Pirotecnia',
@@ -758,7 +762,7 @@
             },
             {
                 area: 'Cuidado en Casa',
-                icon: '🪵',
+                img: './recursos/brasero.webp',
                 text: 'Meter anafres o braseros encendidos dentro de un cuarto cerrado para calentarse en la noche.',
                 correctLight: 'red',
                 badge: 'Peligro de Intoxicación',
@@ -766,7 +770,7 @@
             },
             {
                 area: 'Seguridad en la Cocina',
-                icon: '🔥',
+                img: './recursos/superficie_caliente.webp',
                 text: 'Acercar las manos o la cara a la estufa, comales calientes u ollas con agua hirviendo.',
                 correctLight: 'red',
                 badge: 'Riesgo de Quemaduras',
@@ -774,7 +778,7 @@
             },
             {
                 area: 'Seguridad Personal',
-                icon: '🍬',
+                img: './recursos/oferta_desconocido.webp',
                 text: 'Aceptar pastillas, bebidas abiertas o dulces de personas desconocidas afuera de la escuela.',
                 correctLight: 'red',
                 badge: 'Cuidado con Desconocidos',
@@ -782,7 +786,7 @@
             },
             {
                 area: 'Prevención de Incendios',
-                icon: '🕯️',
+                img: './recursos/vela_cortina.webp',
                 text: 'Dejar velas o veladoras encendidas en la noche cerca de cortinas, sábanas o muebles.',
                 correctLight: 'red',
                 badge: 'Riesgo de Incendio',
@@ -818,7 +822,7 @@
             const current = gameState.queue[0];
             document.getElementById('student-tag').textContent = current.area;
             document.getElementById('progress-tag').textContent = `Faltan: ${gameState.queue.length} | Aciertos: ${gameState.correctCount} / ${SCENARIOS.length}`;
-            document.getElementById('situation-icon').textContent = current.icon;
+            document.getElementById('situation-image').src = current.img;
             document.getElementById('situation-text').textContent = current.text;
 
             const chip = document.getElementById('active-situation-chip');

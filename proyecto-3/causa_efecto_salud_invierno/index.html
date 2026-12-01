@@ -222,6 +222,16 @@
       min-height: 64px;
     }
 
+    .cause-image {
+      width: 51px;
+      height: 51px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
     .card-item:hover {
       border-color: #38bdf8;
       transform: translateY(-2px);
@@ -538,36 +548,42 @@
     const PAIRS_DATA = [
       {
         id: 1,
+        img: "./recursos/patio_frio.webp",
         causa: "Salir al patio sin suéter cuando hace frío.",
         efecto: "El cuerpo pierde calor rápido y bajan las defensas.",
         conector: "por lo tanto"
       },
       {
         id: 2,
+        img: "./recursos/lavado_manos.webp",
         causa: "Lavarse las manos con agua y jabón durante 20 segundos.",
         efecto: "Se eliminan microbios y virus antes de que entren a la boca, nariz u ojos.",
         conector: "porque"
       },
       {
         id: 3,
+        img: "./recursos/vacuna.webp",
         causa: "Aplicarse la vacuna contra la influenza antes de que empiece el frío.",
         efecto: "Las defensas del cuerpo se preparan para protegerte de la enfermedad.",
         conector: "debido a que"
       },
       {
         id: 4,
+        img: "./recursos/fruta.webp",
         causa: "Comer mandarinas, naranjas y guayabas con vitamina C.",
         efecto: "Se fortalecen las defensas del cuerpo durante el invierno.",
         conector: "en consecuencia"
       },
       {
         id: 5,
+        img: "./recursos/brasero.webp",
         causa: "Encender leña o anafres en cuartos cerrados sin ventilación.",
         efecto: "Se acumula humo y un gas que puede intoxicar a las personas.",
         conector: "por esta razón"
       },
       {
         id: 6,
+        img: "./recursos/estornudo_codo.webp",
         causa: "Cubrirse con la parte interna del codo al estornudar o toser.",
         efecto: "Se evita que las gotitas de saliva con microbios lleguen a los compañeros.",
         conector: "de manera que"
@@ -737,7 +753,7 @@
         const div = document.createElement('div');
         div.className = 'card-item';
         div.id = 'causa-' + item.id;
-        div.innerHTML = `<span class="badge-num">${idx + 1}</span><span>${item.causa}</span>`;
+        div.innerHTML = `<span class="badge-num">${idx + 1}</span><img class="cause-image" src="${item.img}" alt=""><span>${item.causa}</span>`;
         div.onclick = () => selectCausa(item.id);
         causasList.appendChild(div);
       });

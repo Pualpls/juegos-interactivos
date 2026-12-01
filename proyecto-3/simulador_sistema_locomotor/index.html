@@ -474,6 +474,21 @@
             font-weight: 800;
         }
 
+        .case-prompt {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: start;
+            gap: 12px;
+        }
+
+        .case-illustration {
+            width: clamp(68px, 10vw, 126px);
+            aspect-ratio: 1;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 8px;
+        }
+
         .case-situation {
             font-size: 16.5px;
             line-height: 1.5;
@@ -815,12 +830,15 @@
                         <span class="case-student" id="case-student-name">Situación Escolar</span>
                     </div>
 
-                    <div id="case-prompt-block">
-                        <div class="case-situation" id="case-text">
-                            Cargando situación...
-                        </div>
-                        <div class="case-question-box" id="case-question">
-                            ¿Qué decisión responsable debe tomar?
+                    <div class="case-prompt" id="case-prompt-block">
+                        <img class="case-illustration" id="case-illustration" alt="">
+                        <div>
+                            <div class="case-situation" id="case-text">
+                                Cargando situación...
+                            </div>
+                            <div class="case-question-box" id="case-question">
+                                ¿Qué decisión responsable debe tomar?
+                            </div>
                         </div>
                     </div>
 
@@ -1951,6 +1969,7 @@
         const CASES = [
             {
                 student: 'Jarol y Alexander en el Salón de 3° "A"',
+                img: './recursos/caso_postura.webp',
                 situation: 'Al trabajar en su cuaderno amarillo, Jarol se encorva mucho sobre la mesa y acerca demasiado la cabeza a las hojas.',
                 question: '¿Qué postura debe mantener Jarol para cuidar su espalda y su cuello?',
                 options: [
@@ -1961,6 +1980,7 @@
             },
             {
                 student: 'Naomi y Brianna en la Cancha Escolar',
+                img: './recursos/caso_cancha.webp',
                 situation: 'Por la mañana el piso del patio está mojado y resbaloso. Daniel quiere correr muy rápido jugando a las traes.',
                 question: '¿Qué decisión segura debe tomar Daniel para evitar una caída?',
                 options: [
@@ -1971,6 +1991,7 @@
             },
             {
                 student: 'Jesús y Adriel con sus Mochilas',
+                img: './recursos/caso_mochila.webp',
                 situation: 'Adriel lleva muchos libros en su mochila y la carga colgada de un solo hombro, caminando inclinado rumbo a la escuela.',
                 question: '¿Cómo debe cargar Adriel su mochila para cuidar sus hombros y su espalda?',
                 options: [
@@ -1981,6 +2002,7 @@
             },
             {
                 student: 'Gael en el Recreo',
+                img: './recursos/caso_tobillo.webp',
                 situation: 'Gael se tropezó al bajar un escalón y siente mucho dolor en el tobillo, que empieza a hincharse.',
                 question: '¿Qué debe hacer Gael de inmediato al lastimarse el tobillo?',
                 options: [
@@ -1995,6 +2017,7 @@
             const c = CASES[state.currentCaseIndex];
             document.getElementById('case-student-name').textContent = c.student;
             document.getElementById('case-text').textContent = c.situation;
+            document.getElementById('case-illustration').src = c.img;
             const qEl = document.getElementById('case-question');
             if (qEl) qEl.textContent = c.question;
             document.getElementById('case-progress-badge').textContent = `Situación ${state.currentCaseIndex + 1} de ${CASES.length}`;
