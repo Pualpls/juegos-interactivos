@@ -1581,15 +1581,15 @@
         </div>
       </div>
 
-      <!-- 3. VOZ DEL CANTOR -->
+      <!-- 3. VOZ TEATRAL DE LOTERÍA -->
       <div class="side-card">
         <div class="side-card-title">
-          <span>🗣️ Voz IA</span>
-          <span id="cantorStyleBadge" style="color:#a7f3d0;">Solo Nombre</span>
+          <span>🎙️ Voz Teatral de Lotería</span>
+          <span id="cantorStyleBadge" style="color:#a7f3d0;">Activa</span>
         </div>
 
         <div class="toggle-row">
-          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">🔊 Voz IA (Cantar cartas)</span>
+          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">🔊 Voz femenina alegre (Cantar cartas)</span>
           <button type="button" class="switch-btn on" id="btnVoiceToggle" onclick="toggleVoiceEnabled()">ENCENDIDA</button>
         </div>
 
@@ -1938,10 +1938,30 @@
       else emit();
     }
 
-    /* 4. MOTOR DE VOZ IA DEL CANTOR (GOOGLE AI TTS es-MX + FALLBACK LOCAL) */
+    /* 4. MOTOR DE VOZ TEATRAL LOCAL (56 CLIPS FEMENINOS + FALLBACK GOOGLE TTS) */
+    const AUDIO_INTRO_CLIP = 'audio/00_se_va_y_se_corre.wav';
+    const AUDIO_WIN_CLIP = 'audio/99_loteria_confirmada.wav';
+    const voiceAudioCache = new Map();
+
+    function getCardAudioPath(card) {
+      return card.archivo.replace('cartas/', 'audio/').replace('.jpg', '.wav');
+    }
+
+    function preloadAudioClip(src) {
+      if (!src || voiceAudioCache.has(src)) return;
+      try {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.src = src;
+        voiceAudioCache.set(src, a);
+      } catch (e) {}
+    }
+
     let voiceEnabled = true;
     let introPhraseEnabled = true;
     let currentTtsAudio = null;
+    let voicePlayToken = 0;
+    let voiceQueueTimerId = null;
     let spanishVoice = null;
 
     if ('speechSynthesis' in window) {
@@ -1956,16 +1976,64 @@
     }
 
     function stopAllSpeech() {
+      voicePlayToken += 1;
+      if (voiceQueueTimerId) {
+        clearTimeout(voiceQueueTimerId);
+        voiceQueueTimerId = null;
+      }
       if (currentTtsAudio) {
         try {
+          currentTtsAudio.onended = null;
+          currentTtsAudio.onerror = null;
           currentTtsAudio.pause();
-          currentTtsAudio.src = '';
+          currentTtsAudio.currentTime = 0;
         } catch (e) {}
         currentTtsAudio = null;
       }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+    }
+
+    function playVoiceClips(clipPaths, fallbackText, volume = 1.0) {
+      stopAllSpeech();
+      if (!voiceEnabled) return;
+      const myToken = voicePlayToken;
+      const queue = (clipPaths || []).filter(Boolean);
+      if (queue.length === 0) {
+        if (fallbackText) speakAI(fallbackText, volume, 0.94);
+        return;
+      }
+
+      const playStep = (idx) => {
+        if (myToken !== voicePlayToken || !voiceEnabled) return;
+        if (idx >= queue.length) return;
+        const src = queue[idx];
+        const audio = new Audio(src);
+        audio.volume = Math.max(0.05, Math.min(1.0, volume));
+        currentTtsAudio = audio;
+
+        let settled = false;
+        const handleFail = () => {
+          if (settled || myToken !== voicePlayToken) return;
+          settled = true;
+          if (currentTtsAudio === audio) currentTtsAudio = null;
+          if (fallbackText) speakAI(fallbackText, volume, 0.94);
+        };
+
+        audio.onended = () => {
+          if (settled || myToken !== voicePlayToken) return;
+          settled = true;
+          if (currentTtsAudio === audio) currentTtsAudio = null;
+          if (idx + 1 < queue.length) {
+            voiceQueueTimerId = setTimeout(() => playStep(idx + 1), 120);
+          }
+        };
+        audio.onerror = handleFail;
+        audio.play().catch(handleFail);
+      };
+
+      playStep(0);
     }
 
     function speakAI(text, volume = 1.0, rate = 0.94, onEndCallback = null) {
@@ -2092,6 +2160,8 @@
       cardElapsedMs = 0;
       stopAllSpeech();
       updateTimerProgressBar(0);
+      preloadAudioClip(AUDIO_INTRO_CLIP);
+      if (deck[0]) preloadAudioClip(getCardAudioPath(deck[0]));
       renderAll();
     }
 
@@ -2138,12 +2208,18 @@
       const card = deck[currentIndex];
       const isFirst = currentIndex === 0;
       playSfx('card');
-      speakAI(buildSpokenPhrase(card, isFirst), 1.0, 0.94);
+      const clips = [];
+      if (isFirst && introPhraseEnabled) clips.push(AUDIO_INTRO_CLIP);
+      clips.push(getCardAudioPath(card));
+      playVoiceClips(clips, buildSpokenPhrase(card, isFirst), 1.0);
+      if (deck[currentIndex + 1]) preloadAudioClip(getCardAudioPath(deck[currentIndex + 1]));
     }
 
     function repeatCurrentCardVoice() {
       if (currentIndex < 0 || !deck[currentIndex]) return;
-      announceCurrentCard();
+      const card = deck[currentIndex];
+      playSfx('card');
+      playVoiceClips([getCardAudioPath(card)], `¡${card.nombre}!`, 1.0);
     }
 
     function handleCardTap() {
@@ -2267,7 +2343,7 @@
       const summaryPill = document.getElementById('topStatusSummaryPill');
       if (summaryPill) {
         const modeTxt = gameMode === 'auto' ? (isAutoPaused ? '⏸️ Pausado' : `⏱️ Cada ${intervalSec.toFixed(1)}s`) : '👆 Manual';
-        const voiceTxt = voiceEnabled ? '🗣️ Voz IA' : '🔇 Sin voz';
+        const voiceTxt = voiceEnabled ? '🎙️ Voz Teatral' : '🔇 Sin voz';
         summaryPill.textContent = `${modeTxt} · ${voiceTxt}`;
       }
 
@@ -2624,7 +2700,7 @@
         if (winDetail && winCheck.isWin) winDetail.textContent = winCheck.msg;
         if (winCheck.isWin && !lastWinState) {
           playSfx('win');
-          speakAI('¡Lotería confirmada! Felicidades al ganador.', 1.0, 0.95);
+          playVoiceClips([AUDIO_WIN_CLIP], '¡Lotería confirmada! ¡Muchas felicidades!', 1.0);
         }
         lastWinState = winCheck.isWin;
       }
