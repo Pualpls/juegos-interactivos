@@ -2433,7 +2433,7 @@
     <div id="modal-victory" class="modal-overlay">
       <div class="modal-card">
         <div class="victory-hero">
-          <img src="recursos/loki_idle_south.gif" alt="Loki Campeón" class="modal-loki-circle">
+          <img src="recursos/loki_idle_south.gif" alt="Loki" class="modal-loki-circle">
           <h2 style="font-family:var(--font-display); font-size:1.75rem; color:#f59e0b; margin-top:0.35rem;">
             ¡MISIÓN CUMPLIDA!
           </h2>
@@ -2590,7 +2590,7 @@
             <label for="roster-new-name" id="roster-name-label" style="display:block; font-size:0.84rem; font-weight:700; color:#1e293b; margin-bottom:0.3rem;">
               👤 Nombre del estudiante (se guarda en la lista):
             </label>
-            <input type="text" id="roster-new-name" class="roster-text-input" placeholder="Ej: Sofía" maxlength="36" autocomplete="off"
+            <input type="text" id="roster-new-name" class="roster-text-input" placeholder="Ej: Naomi" maxlength="36" autocomplete="off"
                    onkeydown="event.stopPropagation(); if(event.key==='Enter'){ event.preventDefault(); addRosterEntryFromForm(); }" />
           </div>
 
@@ -2606,7 +2606,7 @@
                 ➕ Agregar
               </button>
             </div>
-            <input type="text" id="roster-team-members" class="roster-text-input" placeholder="Ej: Sofía, Mateo, Diego" maxlength="96" autocomplete="off"
+            <input type="text" id="roster-team-members" class="roster-text-input" placeholder="Ej: Naomi, Jarol, Gael" maxlength="96" autocomplete="off"
                    oninput="renderTeamMemberPills()"
                    onkeydown="event.stopPropagation(); if(event.key==='Enter'){ event.preventDefault(); addRosterEntryFromForm(); }" />
             <div id="roster-team-members-pills" class="roster-member-pills"></div>
@@ -6895,7 +6895,7 @@
 
       if (mode === 'student') {
         if (labelEl) labelEl.textContent = '👤 Nombre del estudiante (se guarda en la lista):';
-        if (nameInput) nameInput.placeholder = 'Ej: Sofía';
+        if (nameInput) nameInput.placeholder = 'Ej: Naomi';
         if (membersBox) membersBox.style.display = 'none';
         if (addBtn) addBtn.textContent = '➕ Guardar en lista y seleccionar';
       } else if (mode === 'team') {

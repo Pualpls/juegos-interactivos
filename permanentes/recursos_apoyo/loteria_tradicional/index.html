@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lotería Tradicional Mexicana · Recurso de Apoyo Docente</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <style id="dynamicPageRule">
+    @page {
+      size: letter landscape;
+      margin: 6mm 7mm;
+    }
+  </style>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --crimson-600: #dc2626;
+      --crimson-700: #b91c1c;
+      --crimson-900: #7f1d1d;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+      font-family: 'Lexend', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    input, select, button {
+      font-family: inherit;
+    }
+
+    input[type="text"], input[type="number"] {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #7f1d1d 0%, #2a0a0a 42%, #0f172a 100%);
+      color: #f8fafc;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      max-width: 1760px;
+      margin: 0 auto;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ESCENARIO CENTRAL GIGANTE ARRIBA (MÁXIMA VISIBILIDAD EN EL AULA) */
+    .fullscreen-arena {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1rem 0.45rem 1rem;
+    }
+
+    .loteria-card {
+      flex: 1;
+      min-height: 0;
+      width: min(97vw, 1480px);
+      background: linear-gradient(180deg, #fffdf7 0%, #fffbeb 100%);
+      color: #0f172a;
+      border-radius: 32px;
+      border: 6px solid #fde68a;
+      border-bottom: 12px solid #f59e0b;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.6rem;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+      overflow: hidden;
+    }
+
+    .loteria-card:active {
+      transform: scale(0.994);
+    }
+
+    .card-top-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #7f1d1d;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .card-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .status-summary-pill {
+      background: #fef3c7;
+      border: 2px solid #fcd34d;
+      color: #78350f;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 0.22rem 0.75rem;
+      border-radius: 999px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .card-num-corner {
+      font-size: clamp(1.5rem, 3.6vh, 2.5rem);
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      border: 3px solid #fde68a;
+      padding: 0.14rem 0.9rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+      min-width: 78px;
+      text-align: center;
+    }
+
+    /* CUERPO DE LA CARTA: IMAGEN TRADICIONAL + TÍTULO Y VERSO */
+    .card-stage-body {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.4rem, 3.8vw, 3.5rem);
+      padding: 0.45rem 0.4rem;
+      overflow: hidden;
+    }
+
+    .card-art-frame {
+      height: 100%;
+      max-height: min(55vh, 470px);
+      aspect-ratio: 700 / 1110;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 5px solid #ffffff;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.32), 0 0 0 3px #d97706;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: cardPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0.35; transform: scale(0.92) rotate(-1.5deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .card-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+    }
+
+    .card-hidden-back {
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        #991b1b,
+        #991b1b 16px,
+        #b91c1c 16px,
+        #b91c1c 32px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.2rem;
+      color: #fef3c7;
+      gap: 0.6rem;
+    }
+
+    .card-text-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.7rem;
+      max-width: 640px;
+      min-width: 0;
+    }
+
+    .card-deck-tag {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #fca5a5;
+      font-size: clamp(0.8rem, 1.6vh, 0.98rem);
+      font-weight: 900;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card-name-giant {
+      font-size: clamp(2.5rem, 6.8vh, 4.8rem);
+      font-weight: 900;
+      color: #7f1d1d;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 rgba(253, 230, 138, 0.8);
+    }
+
+    .card-verse-box {
+      background: #ffffff;
+      border: 3px solid #fbbf24;
+      border-left: 9px solid #dc2626;
+      border-radius: 18px;
+      padding: 0.8rem 1.25rem;
+      font-size: clamp(1.1rem, 2.7vh, 1.65rem);
+      font-weight: 800;
+      color: #451a03;
+      line-height: 1.32;
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.12);
+    }
+
+    .reveal-mystery-btn {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      border: 2.5px solid #6ee7b7;
+      border-radius: 14px;
+      padding: 0.65rem 1.35rem;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+    }
+
+    /* PANTALLA INICIAL CON ABANICO DE CARTAS TRADICIONALES */
+    .start-stage-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      width: 100%;
+      height: 100%;
+      padding: 0.5rem 1rem;
+    }
+
+    .start-fan {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: min(44vh, 330px);
+      width: min(34vw, 340px);
+      flex-shrink: 0;
+    }
+
+    .fan-card {
+      position: absolute;
+      height: 92%;
+      aspect-ratio: 700 / 1110;
+      border-radius: 14px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.32);
+      object-fit: cover;
+    }
+
+    .fan-card.f1 { transform: translateX(-76px) rotate(-13deg); z-index: 1; }
+    .fan-card.f2 { transform: translateY(-6px) rotate(0deg); z-index: 3; }
+    .fan-card.f3 { transform: translateX(76px) rotate(13deg); z-index: 2; }
+
+    .start-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.55rem;
+      max-width: 580px;
+    }
+
+    .start-kicker {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .start-title {
+      font-size: clamp(2rem, 5.2vh, 3.6rem);
+      font-weight: 900;
+      color: #7f1d1d;
+      line-height: 1.06;
+    }
+
+    .start-sub {
+      font-size: clamp(0.98rem, 2.2vh, 1.3rem);
+      color: #475569;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* BARRA DE PROGRESO DE TIEMPO EN LA BASE DE LA CARTA */
+    .card-timer-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      flex-shrink: 0;
+    }
+
+    .card-timer-track {
+      width: 100%;
+      height: 11px;
+      background: #fde68a;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-timer-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 55%, #10b981 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .card-tap-hint {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* =========================================================================
+       PANEL INFERIOR ERGONÓMICO (AL ALCANCE DE LOS ALUMNOS EN LA PANTALLA)
+       ========================================================================= */
+    .bottom-dock {
+      flex-shrink: 0;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.97);
+      border-top: 2px solid rgba(251, 191, 36, 0.35);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    /* FILA 1 DEL DOCK: ÚLTIMAS 5 CARTAS CON MINIATURAS REALES */
+    .recent-strip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 1rem;
+      background: rgba(30, 41, 59, 0.92);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.1);
+      min-height: 78px;
+    }
+
+    .recent-label-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+      flex-shrink: 0;
+    }
+
+    .recent-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fde68a;
+    }
+
+    .recent-sub {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .recent-five-track {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      overflow-x: auto;
+      padding: 0.1rem 0.2rem;
+    }
+
+    .recent-five-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recent-empty {
+      font-size: 0.94rem;
+      color: #94a3b8;
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .mini-past-card {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 0.28rem 0.75rem 0.28rem 0.36rem;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .mini-past-card.is-latest {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    }
+
+    .mini-thumb-img {
+      width: 34px;
+      height: 54px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .mini-past-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .mini-turn-row {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .mini-turn-badge {
+      background: #7f1d1d;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0.1rem 0.42rem;
+      border-radius: 7px;
+    }
+
+    .mini-past-card.is-latest .mini-turn-badge {
+      background: #dc2626;
+    }
+
+    .mini-card-num {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #92400e;
+    }
+
+    .mini-card-name {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .btn-all-history {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+      padding: 0.6rem 1.05rem;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+      transition: all 0.15s ease;
+    }
+
+    .btn-all-history:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    /* FILA 2 DEL DOCK: BOTONES GRANDES EN UNA SOLA FILA LIMPIA */
+    .bottom-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.52rem 1rem;
+      flex-wrap: wrap;
+    }
+
+    .bottom-left-group,
+    .bottom-center-group,
+    .bottom-right-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.58rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: #334155;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: #475569;
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.primary-next {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border-color: #fca5a5;
+      padding: 0.62rem 1.35rem;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.45);
+    }
+
+    .ctrl-btn.btn-pause-quick {
+      background: #f59e0b;
+      color: #1e1b4b;
+      border-color: #fef08a;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.94rem;
+    }
+
+    .ctrl-btn.btn-pause-quick.is-paused {
+      background: #10b981;
+      color: #064e3b;
+      border-color: #6ee7b7;
+      animation: pulseBtn 1.4s infinite;
+    }
+
+    .ctrl-btn.btn-settings-toggle {
+      background: #1e293b;
+      border-color: #fca5a5;
+      color: #fecaca;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.92rem;
+    }
+
+    .ctrl-btn.btn-settings-toggle.open {
+      background: #dc2626;
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(220, 38, 38, 0.6);
+    }
+
+    .btn-verify-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #1e1b4b;
+      border: 2.5px solid #fef08a;
+      padding: 0.62rem 1.2rem;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 18px rgba(245, 158, 11, 0.45);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-verify-hero:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* MENÚ DESPLEGABLE DE AJUSTES HACIA ARRIBA */
+    .settings-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 75;
+      display: none;
+    }
+
+    .settings-drawer-backdrop.open {
+      display: block;
+    }
+
+    .settings-dropdown-drawer {
+      position: fixed;
+      bottom: 78px;
+      right: 1rem;
+      width: min(94vw, 460px);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      background: #1e293b;
+      border: 2.5px solid #f59e0b;
+      border-radius: 22px;
+      box-shadow: 0 -15px 55px rgba(0, 0, 0, 0.72);
+      padding: 0.95rem 1.05rem;
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      animation: popUpFromBottom 0.18s ease-out;
+    }
+
+    .settings-dropdown-drawer.open {
+      display: flex;
+    }
+
+    @keyframes popUpFromBottom {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.45rem;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .drawer-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .side-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .side-card-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .mode-switch-grid.cols-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .mode-opt-btn {
+      padding: 0.52rem 0.6rem;
+      border-radius: 11px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-opt-btn.active {
+      background: #dc2626;
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .rhythm-adjuster-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 0.38rem 0.55rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .rhythm-step-btn {
+      width: 40px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: #334155;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rhythm-readout {
+      text-align: center;
+    }
+
+    .rhythm-val {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    .rhythm-lbl {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      font-weight: 700;
+      display: block;
+    }
+
+    .preset-pills-row {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .preset-pill {
+      flex: 1;
+      padding: 0.32rem 0.4rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .preset-pill.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #fde68a;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem 0.5rem;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 10px;
+    }
+
+    .switch-btn {
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      border: none;
+      cursor: pointer;
+    }
+
+    .switch-btn.on {
+      background: #10b981;
+      color: #064e3b;
+    }
+
+    .switch-btn.off {
+      background: #475569;
+      color: #cbd5e1;
+    }
+
+    .drawer-tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    /* MODALES (HISTORIAL, VERIFICADOR 4x4 + CÁMARA, IMPRESIÓN CARTA 4x4) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 93vh;
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.2rem;
+      background: #fffbeb;
+      border-bottom: 2px solid #fde68a;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #7f1d1d;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-close-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 0.95rem 1.15rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .verifier-tabs, .pattern-pills-bar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .verifier-tabs {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.55rem;
+      justify-content: space-between;
+    }
+
+    .v-tab-btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 11px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .v-tab-btn.active {
+      background: #dc2626;
+      border-color: #7f1d1d;
+      color: #ffffff;
+    }
+
+    .pattern-pill {
+      padding: 0.36rem 0.7rem;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pattern-pill.active {
+      background: #059669;
+      border-color: #065f46;
+      color: #ffffff;
+    }
+
+    .verifier-workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .board-4x4-panel {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .folio-quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .folio-select {
+      flex: 1;
+      padding: 0.46rem 0.65rem;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .grid-4x4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.42rem;
+    }
+
+    .cell-4x4 {
+      aspect-ratio: 0.72 / 1;
+      border-radius: 10px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 0.18rem;
+    }
+
+    .cell-4x4.selected-cell {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+    }
+
+    .cell-4x4.match-yes {
+      background: #ecfdf5;
+      border-color: #10b981;
+    }
+
+    .cell-4x4.match-no {
+      background: #fef2f2;
+      border-color: #f87171;
+    }
+
+    .cell-4x4.win-highlight {
+      box-shadow: 0 0 0 3px #f59e0b;
+      border-color: #059669;
+    }
+
+    .cell-4x4-img {
+      width: 100%;
+      height: 76%;
+      object-fit: contain;
+      border-radius: 5px;
+      background: #ffffff;
+    }
+
+    .cell-4x4-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .cell-4x4-meta {
+      width: 100%;
+      font-size: 0.64rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.1;
+      padding: 0.1rem 0.15rem;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell-4x4.match-yes .cell-4x4-meta {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .cell-4x4.match-no .cell-4x4-meta {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .picker-panel {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .picker-controls-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .picker-search-input {
+      flex: 1;
+      padding: 0.48rem 0.7rem;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .cards-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 0.36rem;
+      max-height: 370px;
+      overflow-y: auto;
+      padding: 0.15rem;
+    }
+
+    .pick-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.18rem;
+      padding: 0.25rem;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pick-card-btn.was-drawn {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .pick-card-btn:hover {
+      border-color: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .pick-card-btn img {
+      width: 44px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+
+    .pick-card-btn span {
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    .camera-safe-box {
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.85rem;
+      border-radius: 18px;
+    }
+
+    .camera-safe-box.active {
+      display: flex;
+    }
+
+    .camera-viewport-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-video, .camera-snapshot-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-overlay-grid {
+      position: absolute;
+      inset: 10%;
+      border: 2.5px dashed #fbbf24;
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      pointer-events: none;
+    }
+
+    .camera-overlay-cell {
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+    }
+
+    .camera-status-msg {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde68a;
+      text-align: center;
+    }
+
+    .history-full-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .hist-card-item {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 0.42rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.22rem;
+      text-align: center;
+    }
+
+    .hist-card-item.latest {
+      background: #fffbeb;
+      border-color: #f59e0b;
+    }
+
+    .hist-card-item img {
+      width: 72px;
+      height: 114px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .win-banner {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      padding: 0.85rem;
+      border-radius: 16px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .win-banner.show {
+      display: flex;
+    }
+
+    /* OPCIONES DEL MODAL DE IMPRESIÓN 4x4 TAMAÑO CARTA */
+    .print-config-box {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .print-options-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .print-layout-btn {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .print-layout-btn.active {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+
+    .print-range-input {
+      width: 68px;
+      padding: 0.36rem 0.5rem;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      font-weight: 900;
+      font-size: 0.88rem;
+      text-align: center;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    #printableArea {
+      display: none;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .app-shell, .modal-overlay, .settings-dropdown-drawer, .settings-drawer-backdrop {
+        display: none !important;
+      }
+
+      #printableArea {
+        display: block !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      /* 2 TABLAS 4x4 POR HOJA TAMAÑO CARTA HORIZONTAL (12.7 x 20 CM C/U) */
+      .print-page-2up {
+        page-break-after: always;
+        break-after: page;
+        width: 100%;
+        height: 201mm;
+        display: grid;
+        grid-template-columns: 1fr 4.5mm 1fr;
+        align-items: stretch;
+        background: #ffffff !important;
+      }
+
+      .print-page-2up:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-cut-vertical {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+      }
+
+      .print-cut-vertical::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        border-left: 1.2px dashed #475569;
+      }
+
+      .print-cut-scissor {
+        background: #ffffff;
+        z-index: 1;
+        font-size: 8.5pt;
+        color: #334155;
+        padding: 1mm 0;
+      }
+
+      /* 1 TABLA GRANDE 4x4 POR HOJA TAMAÑO CARTA VERTICAL */
+      .print-page-1up {
+        page-break-after: always;
+        break-after: page;
+        width: 100%;
+        height: 261mm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff !important;
+      }
+
+      .print-page-1up:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .print-tabla-card {
+        width: 100%;
+        height: 100%;
+        border: 2.2px solid #000000;
+        border-radius: 6px;
+        padding: 2.6mm 3mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: hidden;
+      }
+
+      .print-tabla-card.single-up {
+        width: 184mm;
+        height: 259mm;
+        padding: 4mm 4.5mm;
+        border-width: 2.5px;
+      }
+
+      .print-tabla-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 1.4mm;
+        margin-bottom: 1.8mm;
+        font-weight: 900;
+        font-size: 10.5pt;
+        letter-spacing: 0.03em;
+        flex-shrink: 0;
+      }
+
+      .print-tabla-card.single-up .print-tabla-header {
+        font-size: 14pt;
+        padding-bottom: 2.2mm;
+        margin-bottom: 2.6mm;
+      }
+
+      .print-tabla-grid {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 1.4mm;
+      }
+
+      .print-tabla-card.single-up .print-tabla-grid {
+        gap: 2.2mm;
+      }
+
+      .print-tabla-cell {
+        border: 1px solid #1e293b;
+        border-radius: 2.5px;
+        overflow: hidden;
+        background: #ffffff !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        min-width: 0;
+      }
+
+      .print-tabla-cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .print-tabla-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.4mm;
+        margin-top: 1.6mm;
+        border-top: 1px solid #94a3b8;
+        font-size: 7.5pt;
+        font-weight: 800;
+        color: #000000;
+        flex-shrink: 0;
+      }
+
+      .print-tabla-card.single-up .print-tabla-footer {
+        font-size: 9.5pt;
+        padding-top: 2mm;
+        margin-top: 2.4mm;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .verifier-workspace { grid-template-columns: 1fr; }
+      .card-stage-body { flex-direction: column; gap: 0.7rem; }
+      .card-art-frame { max-height: 36vh; }
+      .card-text-panel { align-items: center; text-align: center; }
+      .start-stage-wrap { flex-direction: column; text-align: center; }
+      .start-copy { align-items: center; }
+      .start-fan { height: 26vh; }
+      .bottom-controls-bar { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. ESCENARIO CENTRAL GIGANTE ARRIBA -->
+    <main class="fullscreen-arena">
+      <div class="loteria-card" id="mainLoteriaCard" onclick="handleCardTap()" title="Toca la carta para sacar la siguiente">
+        <div class="card-top-meta">
+          <div class="card-meta-left">
+            <span id="cardTurnLabel">🃏 LOTERÍA TRADICIONAL · BARAJA LISTA (0 / 54)</span>
+            <span class="status-summary-pill" id="topStatusSummaryPill">👆 Manual · 🗣️ Verso y Nombre</span>
+          </div>
+          <span class="card-num-corner" id="cardNumCorner">54</span>
+        </div>
+
+        <div class="card-stage-body" id="cardStageBody"></div>
+
+        <div class="card-timer-wrap">
+          <div class="card-timer-track">
+            <div class="card-timer-fill" id="cardTimerFill"></div>
+          </div>
+          <div class="card-tap-hint" id="cardBottomHint">Toca la carta o presiona Espacio para sacar la siguiente</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 2. DOCK INFERIOR ERGONÓMICO (ÚLTIMAS 5 CARTAS + BOTONES + MENÚS) -->
+    <footer class="bottom-dock">
+      <section class="recent-strip-bar" aria-label="Últimas cartas cantadas">
+        <div class="recent-label-box">
+          <span class="recent-title">⏮️ Últimas 5 Cartas</span>
+          <span class="recent-sub" id="recentTotalSub">0 cantadas</span>
+        </div>
+
+        <div class="recent-five-track" id="recentFiveTrack">
+          <span class="recent-empty">Aún no han salido cartas. Toca el escenario de arriba para comenzar.</span>
+        </div>
+
+        <button type="button" class="btn-all-history" onclick="openHistoryModal()">
+          📜 Ver todas (<span id="btnHistoryCount">0</span>) ▴
+        </button>
+      </section>
+
+      <div class="bottom-controls-bar">
+        <div class="bottom-left-group">
+          <a class="ctrl-btn" href="../../../index.html" title="Volver al Portal Principal">⬅ Portal</a>
+          <button type="button" class="ctrl-btn" onclick="window.location.replace('../loteria_tablas/index.html')" style="border-color:#818cf8; color:#e0e7ff;" title="Cambiar a Lotería de Tablas de Multiplicar">🎲 Tablas</button>
+          <button type="button" class="ctrl-btn" onclick="window.location.replace('../loteria_calculo_mental_sisat/index.html')" style="border-color:#34d399; color:#a7f3d0;" title="Cambiar a Lotería de Cálculo Mental SiSAT">🧠 SiSAT</button>
+          <button type="button" class="ctrl-btn" id="btnPrevCard" onclick="prevCard()" disabled>⬅ Anterior</button>
+          <button type="button" class="ctrl-btn" onclick="repeatCurrentCardVoice()" title="Repetir voz de la carta actual">🗣️ Repetir</button>
+        </div>
+
+        <div class="bottom-center-group">
+          <button type="button" class="ctrl-btn" onclick="adjustIntervalSec(-0.5)" title="Más rápido (-0.5s)">⚡ -0.5s</button>
+          <button type="button" class="ctrl-btn btn-pause-quick" id="btnPauseAuto" onclick="togglePauseAuto()" style="display: none;">⏸️ PAUSAR</button>
+          <button type="button" class="ctrl-btn primary-next" id="btnNextCard" onclick="nextCard(true)">Siguiente Carta ➔</button>
+          <button type="button" class="ctrl-btn" onclick="adjustIntervalSec(0.5)" title="Más lento (+0.5s)">🐢 +0.5s</button>
+        </div>
+
+        <div class="bottom-right-group">
+          <button type="button" class="btn-verify-hero" onclick="openVerifierModal()">🏆 VERIFICAR ¡LOTERÍA!</button>
+          <button type="button" class="ctrl-btn btn-settings-toggle" id="btnSettingsToggle" onclick="toggleSettingsDrawer()">⚙️ Menú y Ajustes ▴</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MENÚ DESPLEGABLE DE CONFIGURACIÓN -->
+    <div class="settings-drawer-backdrop" id="settingsBackdrop" onclick="closeSettingsDrawer()"></div>
+    <aside class="settings-dropdown-drawer" id="settingsDropdownDrawer" aria-label="Menú de configuración">
+      <div class="drawer-header">
+        <div class="drawer-title">⚙️ Opciones de Lotería Tradicional</div>
+        <button type="button" class="drawer-close" onclick="closeSettingsDrawer()">✕</button>
+      </div>
+
+      <!-- 1. MODO DE AVANCE -->
+      <div class="side-card">
+        <div class="side-card-title">
+          <span>Modo de Avance</span>
+          <span id="autoStateSmall" style="color:#fbbf24;">Manual</span>
+        </div>
+        <div class="mode-switch-grid">
+          <button type="button" class="mode-opt-btn active" id="btnModeManual" onclick="setGameMode('manual')">👆 Manual (Tap)</button>
+          <button type="button" class="mode-opt-btn" id="btnModeAuto" onclick="setGameMode('auto')">⏱️ Por Tiempo</button>
+        </div>
+      </div>
+
+      <!-- 2. RITMO DE BARAJA -->
+      <div class="side-card">
+        <div class="side-card-title">
+          <span>⏱️ Tiempo entre cartas (Modo Automático)</span>
+        </div>
+        <div class="rhythm-adjuster-row">
+          <button type="button" class="rhythm-step-btn" onclick="adjustIntervalSec(-0.5)">➖</button>
+          <div class="rhythm-readout">
+            <span class="rhythm-val" id="intervalSecDisplay">6.0 s</span>
+            <span class="rhythm-lbl">entre cada carta</span>
+          </div>
+          <button type="button" class="rhythm-step-btn" onclick="adjustIntervalSec(0.5)">➕</button>
+        </div>
+        <div class="preset-pills-row" id="intervalPresetRow">
+          <button type="button" class="preset-pill" onclick="setIntervalSec(3.5)">3.5s</button>
+          <button type="button" class="preset-pill" onclick="setIntervalSec(4.5)">4.5s</button>
+          <button type="button" class="preset-pill active" onclick="setIntervalSec(6)">6s</button>
+          <button type="button" class="preset-pill" onclick="setIntervalSec(8)">8s</button>
+          <button type="button" class="preset-pill" onclick="setIntervalSec(10)">10s</button>
+        </div>
+      </div>
+
+      <!-- 3. VOZ DEL CANTOR / GRITÓN -->
+      <div class="side-card">
+        <div class="side-card-title">
+          <span>🗣️ Voz IA del Cantor</span>
+          <span id="cantorStyleBadge" style="color:#a7f3d0;">Verso + Nombre</span>
+        </div>
+
+        <div class="toggle-row">
+          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">🔊 Voz IA (Cantar cartas)</span>
+          <button type="button" class="switch-btn on" id="btnVoiceToggle" onclick="toggleVoiceEnabled()">ENCENDIDA</button>
+        </div>
+
+        <div class="mode-switch-grid cols-3">
+          <button type="button" class="mode-opt-btn active" id="btnStyleVersoNombre" onclick="setCantorStyle('verso_nombre')">Verso + Nombre</button>
+          <button type="button" class="mode-opt-btn" id="btnStyleSoloNombre" onclick="setCantorStyle('solo_nombre')">Solo Nombre</button>
+          <button type="button" class="mode-opt-btn" id="btnStyleNombreVerso" onclick="setCantorStyle('nombre_verso')">Nombre + Verso</button>
+        </div>
+
+        <div class="toggle-row">
+          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">📜 Mostrar verso en pantalla</span>
+          <button type="button" class="switch-btn on" id="btnShowVerseToggle" onclick="toggleShowVerse()">VISIBLE</button>
+        </div>
+
+        <div class="toggle-row">
+          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">🎭 Reto: Ocultar carta hasta revelar</span>
+          <button type="button" class="switch-btn off" id="btnMysteryToggle" onclick="toggleMysteryMode()">DESACTIVADO</button>
+        </div>
+      </div>
+
+      <!-- 4. IMPRESIÓN Y PARTIDA -->
+      <div class="side-card">
+        <div class="side-card-title"><span>🛠️ Tablas 4×4 e Impresión Tamaño Carta</span></div>
+        <div class="drawer-tools-grid">
+          <button type="button" class="mode-opt-btn" onclick="closeSettingsDrawer(); openPrintCardsModal();" style="border-color:#fbbf24; color:#fde68a;">
+            🖨️ Imprimir Tablas 4×4
+          </button>
+          <button type="button" class="mode-opt-btn" onclick="confirmResetGame()" style="border-color:rgba(244,63,94,0.45); color:#fda4af;">
+            🔄 Barajar y Reiniciar
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL 1: HISTORIAL COMPLETO DE LAS 54 CARTAS -->
+  <div class="modal-overlay" id="historyModal" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📜 Historial de Cartas Cantadas (<span id="modalHistoryTotal">0</span> / 54)</div>
+        <button type="button" class="modal-close-btn" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#ecfdf5; border:2px solid #6ee7b7; padding:0.7rem 0.95rem; border-radius:14px;">
+          <div style="font-size:0.86rem; font-weight:900; color:#065f46; margin-bottom:0.4rem;">
+            🟢 Cartas que YA salieron (ordenadas por número 1–54):
+          </div>
+          <div id="sortedDrawnChips" style="display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.88rem; font-weight:900; color:#334155; margin-bottom:0.45rem;">
+            Orden en que salieron (de la más reciente a la primera):
+          </div>
+          <div class="history-full-grid" id="historyFullGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: VERIFICADOR DE TABLA 4x4 + CÁMARA ANTI-CRASH -->
+  <div class="modal-overlay" id="verifierModal" onclick="if(event.target===this) closeVerifierModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>🏆 Verificador de Tabla 4×4</span>
+          <span style="font-size:0.78rem; background:#fef3c7; color:#92400e; padding:0.2rem 0.65rem; border-radius:999px;">⏸️ Juego en Pausa</span>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeVerifierModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="verifier-tabs">
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="v-tab-btn active" id="vTabManual" onclick="switchVerifierTab('manual')">
+              🃏 Folio (#01-#40) y Selector
+            </button>
+            <button type="button" class="v-tab-btn" id="vTabCamera" onclick="switchVerifierTab('camera')">
+              📷 Cámara (Visor 4×4 Seguro)
+            </button>
+          </div>
+          <div class="pattern-pills-bar" aria-label="Forma de ganar">
+            <span style="font-size:0.76rem; font-weight:900; color:#475569;">Gana con:</span>
+            <button type="button" class="pattern-pill active" id="patFull" onclick="setWinPattern('full')">🏆 Tabla Llena</button>
+            <button type="button" class="pattern-pill" id="patLine" onclick="setWinPattern('line')">➖ Línea (4)</button>
+            <button type="button" class="pattern-pill" id="patCorners" onclick="setWinPattern('corners')">🔲 4 Esquinas</button>
+            <button type="button" class="pattern-pill" id="patCenter" onclick="setWinPattern('center')">💠 4 Centro</button>
+            <button type="button" class="pattern-pill" id="patCross" onclick="setWinPattern('cross')">❌ En X</button>
+          </div>
+        </div>
+
+        <div class="win-banner" id="loteriaWinBanner">
+          <div style="font-size: 2rem;">🎉🏆🎉</div>
+          <div style="font-size: 1.45rem; font-weight: 900; letter-spacing: 0.03em;">¡LOTERÍA CONFIRMADA!</div>
+          <div id="winBannerDetail" style="font-size: 0.9rem; font-weight: 700;">¡Todas las cartas ganadoras ya fueron cantadas!</div>
+        </div>
+
+        <div class="verifier-workspace">
+          <div class="board-4x4-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.9rem; font-weight:900; color:#1e293b;">Tabla del Alumno (4×4 · 16 cartas)</span>
+              <span id="verifierScorePill" style="font-size:0.9rem; font-weight:900; background:#e2e8f0; color:#0f172a; padding:0.2rem 0.72rem; border-radius:999px;">0 / 16 aciertos</span>
+            </div>
+
+            <div class="folio-quick-bar">
+              <select class="folio-select" id="folioQuickSelect" onchange="loadPresetCardFolio(this.value)">
+                <option value="">⚡ Cargar por Folio de Tabla (#01 a #40)...</option>
+              </select>
+              <button type="button" class="v-tab-btn" onclick="clearVerifierGrid()" style="padding:0.42rem 0.72rem;">🧹 Limpiar</button>
+            </div>
+
+            <div class="grid-4x4" id="verifierGrid4x4"></div>
+
+            <div style="font-size:0.76rem; color:#64748b; font-weight:700; text-align:center;">
+              Verde = Ya salió (muestra turno) · Rojo = Todavía no sale · Toca cualquier casilla para cambiarla
+            </div>
+          </div>
+
+          <div>
+            <div class="picker-panel" id="verifierManualPanel">
+              <div style="font-size:0.84rem; font-weight:900; color:#334155;">
+                Toca una casilla de la tabla y elige la carta (útil para tablas físicas comerciales):
+              </div>
+              <div class="picker-controls-row">
+                <input type="text" class="picker-search-input" id="pickerSearchInput" placeholder="Buscar por nombre o número (ej. 26, negrito, luna)..." oninput="renderCardPicker()" />
+                <button type="button" class="v-tab-btn" id="btnPickerDrawnOnly" onclick="togglePickerDrawnOnly()" style="padding:0.45rem 0.65rem; font-size:0.78rem; white-space:nowrap;">Solo cantadas</button>
+              </div>
+              <div class="cards-picker-grid" id="cardsPickerGrid"></div>
+            </div>
+
+            <div class="camera-safe-box" id="verifierCameraPanel">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="font-size:0.86rem; font-weight:900; color:#93c5fd;">📷 Visor de Cámara 4×4 Anti-Crash</span>
+                <div style="display:flex; gap:0.35rem;">
+                  <button type="button" class="ctrl-btn" id="btnStartCam" onclick="startSafeCamera()" style="background:#059669; padding:0.42rem 0.8rem; font-size:0.82rem;">▶ Iniciar Cámara</button>
+                  <button type="button" class="ctrl-btn" id="btnFreezeCam" onclick="toggleFreezeCamera()" style="display:none; background:#d97706; padding:0.42rem 0.8rem; font-size:0.82rem;">📸 Congelar</button>
+                  <button type="button" class="ctrl-btn" id="btnStopCam" onclick="stopSafeCamera()" style="display:none; background:#475569; padding:0.42rem 0.8rem; font-size:0.82rem;">⏹ Apagar</button>
+                </div>
+              </div>
+
+              <div class="camera-viewport-wrap">
+                <video id="cameraVideoEl" class="camera-video" playsinline muted style="display:none;"></video>
+                <canvas id="cameraFreezeCanvas" class="camera-snapshot-canvas" style="display:none;"></canvas>
+                <div id="cameraPlaceholderMsg" style="padding:1.2rem; text-align:center; color:#94a3b8; font-size:0.84rem; font-weight:700;">
+                  La cámara permanece apagada para ahorrar memoria en el aula.<br><br>
+                  Toca <b>"▶ Iniciar Cámara"</b> para enfocar la tabla 4×4 del alumno y congelar la foto.
+                </div>
+                <div class="camera-overlay-grid" id="cameraOverlayGrid" style="display:none;">
+                  <div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div>
+                  <div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div>
+                  <div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div>
+                  <div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div><div class="camera-overlay-cell"></div>
+                </div>
+              </div>
+
+              <div class="camera-status-msg" id="cameraStatusText">
+                Modo seguro: Enfoca la tabla impresa 4×4 o congela la imagen para cotejar las 16 cartas con calma.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; border-top:2px solid #e2e8f0; padding-top:0.65rem;">
+          <button type="button" class="ctrl-btn primary-next" onclick="closeVerifierAndResume()">
+            ▶️ Cerrar y Continuar Partida
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GENERADOR E IMPRESOR DE TABLAS 4x4 EN TAMAÑO CARTA (#01 AL #40) -->
+  <div class="modal-overlay" id="printCardsModal" onclick="if(event.target===this) closePrintCardsModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🖨️ Tablas 4×4 Tradicionales con Folio (#01 al #40 · Tamaño Carta)</div>
+        <button type="button" class="modal-close-btn" onclick="closePrintCardsModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem; color:#334155; font-weight:600; line-height:1.42;">
+          Cada tabla del <b>#01 al #40</b> tiene una cuadrícula fija de <b>4×4 (16 cartas tradicionales distintas)</b>. Todas coinciden exactamente con el verificador de folios y están calibradas para imprimirse en papel <b>Tamaño Carta (21.6 × 27.9 cm)</b> sin recortar los nombres ni los números.
+        </p>
+
+        <div class="print-config-box">
+          <div class="print-options-row">
+            <button type="button" class="print-layout-btn active" id="btnLayout2Up" onclick="setPrintLayout('2up')">
+              <span>📄 2 tablas por hoja Carta (Horizontal · Recomendado)</span>
+              <small style="font-weight:600; color:#64748b;">Tamaño clásico real (12.7 × 20 cm c/u) con línea de corte al centro · Ahorra la mitad de hojas</small>
+            </button>
+            <button type="button" class="print-layout-btn" id="btnLayout1Up" onclick="setPrintLayout('1up')">
+              <span>📑 1 tabla grande por hoja Carta (Vertical)</span>
+              <small style="font-weight:600; color:#64748b;">Tamaño gigante (18.4 × 25.9 cm) · Ideal para enmicar o apoyo visual DUA</small>
+            </button>
+          </div>
+
+          <div class="print-options-row" style="justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; font-weight:900; color:#78350f;">Folios a imprimir:</span>
+              <button type="button" class="v-tab-btn" id="btnRange20" onclick="setPrintRange(1, 20)" style="padding:0.35rem 0.65rem; font-size:0.78rem;">#01 al #20</button>
+              <button type="button" class="v-tab-btn active" id="btnRange40" onclick="setPrintRange(1, 40)" style="padding:0.35rem 0.65rem; font-size:0.78rem;">Todas (#01-#40)</button>
+              <span style="font-size:0.8rem; font-weight:800; color:#475569;">Del</span>
+              <input type="number" class="print-range-input" id="printRangeFrom" min="1" max="40" value="1" onchange="syncCustomPrintRange()" />
+              <span style="font-size:0.8rem; font-weight:800; color:#475569;">al</span>
+              <input type="number" class="print-range-input" id="printRangeTo" min="1" max="40" value="40" onchange="syncCustomPrintRange()" />
+            </div>
+
+            <button type="button" class="btn-verify-hero" id="btnExecutePrint" onclick="executePrintTables()">
+              🖨️ Imprimir (<span id="printSummaryLabel">20 hojas Carta · 40 tablas</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="previewFoliosContainer" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:0.65rem; max-height:46vh; overflow-y:auto; padding:0.2rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printableArea"></div>
+
+  <script>
+    /* 1. BLOQUEO DE MENÚS CONTEXTUALES Y GESTOS PARÁSITOS */
+    window.addEventListener('contextmenu', (e) => { e.preventDefault(); return false; }, { capture: true, passive: false });
+    document.addEventListener('contextmenu', (e) => { e.preventDefault(); return false; }, { capture: true, passive: false });
+    document.oncontextmenu = () => false;
+
+    /* 2. CATÁLOGO OFICIAL EMBEBIDO DE LAS 54 CARTAS TRADICIONALES (100% OFFLINE) */
+    const TRADITIONAL_CARDS = [
+      { id: 1,  numero: '01', nombre: 'El gallo',       archivo: 'cartas/01_el_gallo.jpg',       verso: 'El que le cantó a San Pedro no le volverá a cantar.' },
+      { id: 2,  numero: '02', nombre: 'El diablito',    archivo: 'cartas/02_el_diablito.jpg',    verso: 'Pórtate bien cuatito, si no te lleva el coloradito.' },
+      { id: 3,  numero: '03', nombre: 'La dama',        archivo: 'cartas/03_la_dama.jpg',        verso: 'Puliendo el paso, por toda la calle real.' },
+      { id: 4,  numero: '04', nombre: 'El catrín',      archivo: 'cartas/04_el_catrin.jpg',      verso: 'Don Ferruco en la alameda, su bastón quería tirar.' },
+      { id: 5,  numero: '05', nombre: 'El paraguas',    archivo: 'cartas/05_el_paraguas.jpg',    verso: 'Para el sol y para el agua.' },
+      { id: 6,  numero: '06', nombre: 'La sirena',      archivo: 'cartas/06_la_sirena.jpg',      verso: 'Con los cantos de sirena, no te vayas a marear.' },
+      { id: 7,  numero: '07', nombre: 'La escalera',    archivo: 'cartas/07_la_escalera.jpg',    verso: 'Súbeme paso a pasito, no quieras pegar brinquitos.' },
+      { id: 8,  numero: '08', nombre: 'La botella',     archivo: 'cartas/08_la_botella.jpg',     verso: 'La herramienta del borracho.' },
+      { id: 9,  numero: '09', nombre: 'El barril',      archivo: 'cartas/09_el_barril.jpg',      verso: 'Tanto bebió el albañil, que quedó como barril.' },
+      { id: 10, numero: '10', nombre: 'El árbol',       archivo: 'cartas/10_el_arbol.jpg',       verso: 'El que a buen árbol se arrima, buena sombra le cobija.' },
+      { id: 11, numero: '11', nombre: 'El melón',       archivo: 'cartas/11_el_melon.jpg',       verso: 'Me lo das o me lo quitas.' },
+      { id: 12, numero: '12', nombre: 'El valiente',    archivo: 'cartas/12_el_valiente.jpg',    verso: 'Por qué le corres cobarde, trayendo tan buen puñal.' },
+      { id: 13, numero: '13', nombre: 'El gorrito',     archivo: 'cartas/13_el_gorrito.jpg',     verso: 'Ponle su gorrito al nene, no se nos vaya a resfriar.' },
+      { id: 14, numero: '14', nombre: 'La muerte',      archivo: 'cartas/14_la_muerte.jpg',      verso: 'La muerte tilica y flaca.' },
+      { id: 15, numero: '15', nombre: 'La pera',        archivo: 'cartas/15_la_pera.jpg',        verso: 'El que espera, desespera.' },
+      { id: 16, numero: '16', nombre: 'La bandera',     archivo: 'cartas/16_la_bandera.jpg',     verso: 'Verde, blanco y colorado, la bandera del soldado.' },
+      { id: 17, numero: '17', nombre: 'El bandolón',    archivo: 'cartas/17_el_bandolon.jpg',    verso: 'Tocando su bandolón, está el mariachi Simón.' },
+      { id: 18, numero: '18', nombre: 'El violoncello', archivo: 'cartas/18_el_violoncello.jpg', verso: 'Creciendo se fue hasta el cielo, y como no fue violín, tuvo que ser violoncello.' },
+      { id: 19, numero: '19', nombre: 'La garza',       archivo: 'cartas/19_la_garza.jpg',       verso: 'Al otro lado del río tengo mi banco de arena, donde se sienta la garza morena.' },
+      { id: 20, numero: '20', nombre: 'El pájaro',      archivo: 'cartas/20_el_pajaro.jpg',      verso: 'Tú me traes a puros brincos, como pájaro en la rama.' },
+      { id: 21, numero: '21', nombre: 'La mano',        archivo: 'cartas/21_la_mano.jpg',        verso: 'La mano de un escribano.' },
+      { id: 22, numero: '22', nombre: 'La bota',        archivo: 'cartas/22_la_bota.jpg',        verso: 'Una bota igual que la otra.' },
+      { id: 23, numero: '23', nombre: 'La luna',        archivo: 'cartas/23_la_luna.jpg',        verso: 'El farol de los enamorados.' },
+      { id: 24, numero: '24', nombre: 'El cotorro',     archivo: 'cartas/24_el_cotorro.jpg',     verso: 'Cotorro, cotorro saca la pata, y empiézame a platicar.' },
+      { id: 25, numero: '25', nombre: 'El borracho',    archivo: 'cartas/25_el_borracho.jpg',    verso: '¡Ah, qué borracho tan necio, ya no lo puedo aguantar!' },
+      { id: 26, numero: '26', nombre: 'El negrito',     archivo: 'cartas/26_el_negrito.jpg',     verso: 'El que se comió el azúcar.' },
+      { id: 27, numero: '27', nombre: 'El corazón',     archivo: 'cartas/27_el_corazon.jpg',     verso: 'No me extrañes corazón, que regreso en el camión.' },
+      { id: 28, numero: '28', nombre: 'La sandía',      archivo: 'cartas/28_la_sandia.jpg',      verso: 'La barriga que Juan tenía, era empacho de sandía.' },
+      { id: 29, numero: '29', nombre: 'El tambor',      archivo: 'cartas/29_el_tambor.jpg',      verso: 'No te arrugues, cuero viejo, que te quiero pa tambor.' },
+      { id: 30, numero: '30', nombre: 'El camarón',     archivo: 'cartas/30_el_camaron.jpg',     verso: 'Camarón que se duerme se lo lleva la corriente.' },
+      { id: 31, numero: '31', nombre: 'Las jaras',      archivo: 'cartas/31_las_jaras.jpg',      verso: 'Las jaras o no las jaras.' },
+      { id: 32, numero: '32', nombre: 'El músico',      archivo: 'cartas/32_el_musico.jpg',      verso: 'El músico trompa de hule, ya no me quiere tocar.' },
+      { id: 33, numero: '33', nombre: 'La araña',       archivo: 'cartas/33_la_arana.jpg',       verso: 'Atarántamela a palos, no me la dejes llegar.' },
+      { id: 34, numero: '34', nombre: 'El soldado',     archivo: 'cartas/34_el_soldado.jpg',     verso: 'Uno, dos y tres, el soldado pal cuartel.' },
+      { id: 35, numero: '35', nombre: 'La estrella',    archivo: 'cartas/35_la_estrella.jpg',    verso: 'La guía de los marineros.' },
+      { id: 36, numero: '36', nombre: 'El cazo',        archivo: 'cartas/36_el_cazo.jpg',        verso: 'El caso que te hago es poco.' },
+      { id: 37, numero: '37', nombre: 'El mundo',       archivo: 'cartas/37_el_mundo.jpg',       verso: 'Este mundo es una bola, y nosotros un balón.' },
+      { id: 38, numero: '38', nombre: 'El apache',      archivo: 'cartas/38_el_apache.jpg',      verso: '¡Ah, Chihuahua! Cuánto apache con pantalón y huarache.' },
+      { id: 39, numero: '39', nombre: 'El nopal',       archivo: 'cartas/39_el_nopal.jpg',       verso: 'Al nopal lo van a ver, nomás cuando tiene tunas.' },
+      { id: 40, numero: '40', nombre: 'El alacrán',     archivo: 'cartas/40_el_alacran.jpg',     verso: 'El que con la cola pica, le dan una paliza.' },
+      { id: 41, numero: '41', nombre: 'La rosa',        archivo: 'cartas/41_la_rosa.jpg',        verso: 'Rosita, Rosaura, ven que te quiero ahora.' },
+      { id: 42, numero: '42', nombre: 'La calavera',    archivo: 'cartas/42_la_calavera.jpg',    verso: 'Al pasar por el panteón, me encontré un calaverón.' },
+      { id: 43, numero: '43', nombre: 'La campana',     archivo: 'cartas/43_la_campana.jpg',     verso: 'Repica fuerte la campana, anunciando la mañana.' },
+      { id: 44, numero: '44', nombre: 'El cantarito',   archivo: 'cartas/44_el_cantarito.jpg',   verso: 'Tanto va el cántaro al agua, que se quiebra y te moja las enaguas.' },
+      { id: 45, numero: '45', nombre: 'El venado',      archivo: 'cartas/45_el_venado.jpg',      verso: 'Saltando va buscando, pero no ve nada el venado.' },
+      { id: 46, numero: '46', nombre: 'El sol',         archivo: 'cartas/46_el_sol.jpg',         verso: 'La cobija de los pobres.' },
+      { id: 47, numero: '47', nombre: 'La corona',      archivo: 'cartas/47_la_corona.jpg',      verso: 'El sombrero de los reyes.' },
+      { id: 48, numero: '48', nombre: 'La chalupa',     archivo: 'cartas/48_la_chalupa.jpg',     verso: 'Rema que rema Lupita, sentada en su chalupita.' },
+      { id: 49, numero: '49', nombre: 'El pino',        archivo: 'cartas/49_el_pino.jpg',        verso: 'Fresco y oloroso, en todo tiempo hermoso.' },
+      { id: 50, numero: '50', nombre: 'El pescado',     archivo: 'cartas/50_el_pescado.jpg',     verso: 'El que por la boca muere, aunque mudo fuere.' },
+      { id: 51, numero: '51', nombre: 'La palma',       archivo: 'cartas/51_la_palma.jpg',       verso: 'Palmero, sube a la palma y bájame un coco real.' },
+      { id: 52, numero: '52', nombre: 'La maceta',      archivo: 'cartas/52_la_maceta.jpg',      verso: 'El que nace pa maceta, no sale del corredor.' },
+      { id: 53, numero: '53', nombre: 'El arpa',        archivo: 'cartas/53_el_arpa.jpg',        verso: 'Arpa vieja de mi suegra, ya no sirves pa tocar.' },
+      { id: 54, numero: '54', nombre: 'La rana',        archivo: 'cartas/54_la_rana.jpg',        verso: 'Al ver a la verde rana, qué brinco pegó tu hermana.' }
+    ];
+
+    const CARDS_BY_ID = Object.fromEntries(TRADITIONAL_CARDS.map(c => [c.id, c]));
+
+    /* 3. WEB AUDIO API SINGLETON (SONIDOS PROCEDURALES) */
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+      return sharedAudioCtx;
+    }
+
+    function playSfx(type = 'tap') {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const emit = () => {
+        try {
+          const now = ctx.currentTime;
+          if (type === 'card') {
+            [[523.25, 0, 0.07, 0.14], [659.25, 0.055, 0.09, 0.14], [783.99, 0.115, 0.12, 0.12]].forEach(([f, off, dur, vol]) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + off);
+              g.gain.setValueAtTime(0.001, now + off);
+              g.gain.linearRampToValueAtTime(vol, now + off + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.001, now + off + dur);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(now + off);
+              osc.stop(now + off + dur + 0.01);
+            });
+          } else if (type === 'reveal') {
+            [[587.33, 0, 0.08, 0.12], [880, 0.07, 0.14, 0.14]].forEach(([f, off, dur, vol]) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + off);
+              g.gain.setValueAtTime(vol, now + off);
+              g.gain.exponentialRampToValueAtTime(0.001, now + off + dur);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(now + off);
+              osc.stop(now + off + dur + 0.01);
+            });
+          } else if (type === 'win') {
+            [[523.25, 0, 0.13], [659.25, 0.11, 0.13], [783.99, 0.22, 0.13], [1046.5, 0.34, 0.38]].forEach(([f, off, dur]) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, now + off);
+              g.gain.setValueAtTime(0.2, now + off);
+              g.gain.exponentialRampToValueAtTime(0.001, now + off + dur);
+              osc.connect(g);
+              g.connect(ctx.destination);
+              osc.start(now + off);
+              osc.stop(now + off + dur + 0.02);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(790, now + 0.045);
+            g.gain.setValueAtTime(0.06, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.055);
+          }
+        } catch (e) {}
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(emit).catch(() => {});
+      else emit();
+    }
+
+    /* 4. MOTOR DE VOZ IA DEL CANTOR (GOOGLE AI TTS es-MX + FALLBACK LOCAL) */
+    let voiceEnabled = true;
+    let cantorStyle = 'verso_nombre'; // 'verso_nombre' | 'solo_nombre' | 'nombre_verso'
+    let showVerseOnCard = true;
+    let mysteryMode = false;
+    let currentCardRevealed = true;
+    let currentTtsAudio = null;
+    let spanishVoice = null;
+
+    if ('speechSynthesis' in window) {
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        spanishVoice = voices.find(v => v.lang === 'es-MX') ||
+                       voices.find(v => v.lang && v.lang.startsWith('es-')) ||
+                       voices.find(v => v.lang && v.lang.startsWith('es')) || null;
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function stopAllSpeech() {
+      if (currentTtsAudio) {
+        try {
+          currentTtsAudio.pause();
+          currentTtsAudio.src = '';
+        } catch (e) {}
+        currentTtsAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakAI(text, volume = 1.0, rate = 0.94, onEndCallback = null) {
+      stopAllSpeech();
+      if (!voiceEnabled || !text) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+
+      const clampedVol = Math.max(0.05, Math.min(1.0, volume));
+      let finished = false;
+      const done = () => {
+        if (!finished) {
+          finished = true;
+          if (onEndCallback) onEndCallback();
+        }
+      };
+
+      const cleanText = String(text).trim();
+      try {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=es-MX&client=tw-ob&q=${encodeURIComponent(cleanText)}`;
+        const audio = new Audio();
+        audio.referrerPolicy = 'no-referrer';
+        audio.volume = clampedVol;
+        audio.src = url;
+        audio.playbackRate = Math.min(1.15, Math.max(0.75, rate));
+        currentTtsAudio = audio;
+
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack || currentTtsAudio !== audio) return;
+          fellBack = true;
+          currentTtsAudio = null;
+          speakDeviceFallback(cleanText, clampedVol, rate, done);
+        };
+
+        const timeoutId = setTimeout(() => {
+          if (audio.readyState === 0) fallback();
+        }, 2200);
+
+        audio.onplay = () => clearTimeout(timeoutId);
+        audio.onended = () => {
+          clearTimeout(timeoutId);
+          if (currentTtsAudio === audio) currentTtsAudio = null;
+          done();
+        };
+        audio.onerror = () => {
+          clearTimeout(timeoutId);
+          fallback();
+        };
+        audio.play().catch(() => {
+          clearTimeout(timeoutId);
+          fallback();
+        });
+      } catch (err) {
+        speakDeviceFallback(cleanText, clampedVol, rate, done);
+      }
+    }
+
+    function speakDeviceFallback(cleanText, clampedVol, rate, done) {
+      if (!('speechSynthesis' in window)) {
+        done();
+        return;
+      }
+      try {
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = spanishVoice ? spanishVoice.lang : 'es-MX';
+        if (spanishVoice) utter.voice = spanishVoice;
+        utter.volume = clampedVol;
+        utter.rate = rate;
+        utter.onend = done;
+        utter.onerror = done;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        done();
+      }
+    }
+
+    /* 5. ESTADO DEL JUEGO Y BARAJADO FISHER-YATES */
+    let deck = [];
+    let currentIndex = -1;
+    let history = [];
+
+    let gameMode = 'manual'; // 'manual' | 'auto'
+    let isAutoPaused = false;
+    let intervalSec = 6.0;
+
+    let cardElapsedMs = 0;
+    let lastTickTs = 0;
+    let tickerIntervalId = null;
+
+    function toggleSettingsDrawer() {
+      playSfx('tap');
+      const drawer = document.getElementById('settingsDropdownDrawer');
+      const backdrop = document.getElementById('settingsBackdrop');
+      const btn = document.getElementById('btnSettingsToggle');
+      const isOpen = drawer.classList.toggle('open');
+      backdrop.classList.toggle('open', isOpen);
+      btn.classList.toggle('open', isOpen);
+      btn.textContent = isOpen ? '⚙️ Cerrar Menú ▾' : '⚙️ Menú y Ajustes ▴';
+    }
+
+    function closeSettingsDrawer() {
+      const drawer = document.getElementById('settingsDropdownDrawer');
+      const backdrop = document.getElementById('settingsBackdrop');
+      const btn = document.getElementById('btnSettingsToggle');
+      if (drawer) drawer.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (btn) {
+        btn.classList.remove('open');
+        btn.textContent = '⚙️ Menú y Ajustes ▴';
+      }
+    }
+
+    function buildDeck() {
+      const shuffled = [...TRADITIONAL_CARDS];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      deck = shuffled;
+      currentIndex = -1;
+      history = [];
+      currentCardRevealed = !mysteryMode;
+      cardElapsedMs = 0;
+      stopAllSpeech();
+      updateTimerProgressBar(0);
+      renderAll();
+    }
+
+    function startRealtimeTicker() {
+      if (tickerIntervalId) clearInterval(tickerIntervalId);
+      lastTickTs = performance.now();
+      tickerIntervalId = setInterval(() => {
+        const now = performance.now();
+        const dt = now - lastTickTs;
+        lastTickTs = now;
+
+        if (currentIndex < 0 || currentIndex >= deck.length) return;
+        if (gameMode !== 'auto' || isAutoPaused) return;
+
+        cardElapsedMs += dt;
+        const totalMs = intervalSec * 1000;
+
+        if (mysteryMode && !currentCardRevealed && cardElapsedMs >= totalMs * 0.62) {
+          revealMysteryCard(true);
+        }
+
+        const pct = Math.min(100, (cardElapsedMs / totalMs) * 100);
+        updateTimerProgressBar(pct);
+
+        if (cardElapsedMs >= totalMs) {
+          if (currentIndex < deck.length - 1) {
+            nextCard(false);
+          } else {
+            isAutoPaused = true;
+            renderControlsState();
+          }
+        }
+      }, 60);
+    }
+
+    function updateTimerProgressBar(pct) {
+      const fill = document.getElementById('cardTimerFill');
+      if (fill) fill.style.width = `${pct}%`;
+    }
+
+    function buildSpokenPhrase(card, isFirstTurn, onlyVerse = false) {
+      if (onlyVerse) return card.verso;
+      const prefix = isFirstTurn ? '¡Corre y se va corriendo! ' : '';
+      if (cantorStyle === 'solo_nombre') {
+        return `${prefix}¡${card.nombre}!`;
+      }
+      if (cantorStyle === 'nombre_verso') {
+        return `${prefix}¡${card.nombre}! ${card.verso}`;
+      }
+      return `${prefix}${card.verso} ¡${card.nombre}!`;
+    }
+
+    function announceCurrentCard() {
+      if (currentIndex < 0 || !deck[currentIndex]) return;
+      const card = deck[currentIndex];
+      const isFirst = currentIndex === 0;
+      playSfx('card');
+      const onlyVerse = mysteryMode && !currentCardRevealed;
+      speakAI(buildSpokenPhrase(card, isFirst, onlyVerse), 1.0, 0.94);
+    }
+
+    function repeatCurrentCardVoice() {
+      if (currentIndex < 0 || !deck[currentIndex]) return;
+      announceCurrentCard();
+    }
+
+    function revealMysteryCard(fromTimer = false) {
+      if (currentIndex < 0 || !deck[currentIndex] || currentCardRevealed) return;
+      currentCardRevealed = true;
+      playSfx('reveal');
+      renderMainCard();
+      renderRecentFiveStrip();
+      const card = deck[currentIndex];
+      speakAI(`¡${card.nombre}!`, 1.0, 0.95);
+      if (!fromTimer) {
+        lastTickTs = performance.now();
+      }
+    }
+
+    function handleCardTap() {
+      if (currentIndex >= 0 && mysteryMode && !currentCardRevealed) {
+        revealMysteryCard(false);
+        return;
+      }
+      nextCard(true);
+    }
+
+    function nextCard(fromUserTap = false) {
+      if (currentIndex >= deck.length - 1) return;
+      if (fromUserTap && gameMode === 'auto' && isAutoPaused) {
+        isAutoPaused = false;
+      }
+      const nextIdx = currentIndex + 1;
+      currentIndex = nextIdx;
+      const drawn = deck[nextIdx];
+      if (!history.some(c => c.id === drawn.id)) {
+        history = [drawn, ...history];
+      }
+      currentCardRevealed = !mysteryMode;
+      cardElapsedMs = 0;
+      lastTickTs = performance.now();
+      updateTimerProgressBar(0);
+      renderAll();
+      announceCurrentCard();
+    }
+
+    function prevCard() {
+      if (currentIndex <= 0) return;
+      currentIndex -= 1;
+      currentCardRevealed = true;
+      cardElapsedMs = 0;
+      lastTickTs = performance.now();
+      updateTimerProgressBar(0);
+      renderAll();
+      announceCurrentCard();
+    }
+
+    /* 6. CONTROLES DE MODO, VELOCIDAD Y CANTOR */
+    function setGameMode(mode) {
+      playSfx('tap');
+      gameMode = mode;
+      isAutoPaused = false;
+      cardElapsedMs = 0;
+      lastTickTs = performance.now();
+      updateTimerProgressBar(0);
+      renderControlsState();
+      if (mode === 'auto' && currentIndex < 0) {
+        nextCard(false);
+      }
+    }
+
+    function togglePauseAuto() {
+      playSfx('tap');
+      isAutoPaused = !isAutoPaused;
+      lastTickTs = performance.now();
+      if (isAutoPaused) stopAllSpeech();
+      renderControlsState();
+    }
+
+    function adjustIntervalSec(delta) {
+      playSfx('tap');
+      setIntervalSec(Math.round((intervalSec + delta) * 10) / 10);
+    }
+
+    function setIntervalSec(val) {
+      intervalSec = Math.max(2.0, Math.min(20.0, val));
+      lastTickTs = performance.now();
+      renderControlsState();
+    }
+
+    function toggleVoiceEnabled() {
+      voiceEnabled = !voiceEnabled;
+      if (!voiceEnabled) stopAllSpeech();
+      else playSfx('tap');
+      renderControlsState();
+    }
+
+    function setCantorStyle(style) {
+      playSfx('tap');
+      cantorStyle = style;
+      renderControlsState();
+    }
+
+    function toggleShowVerse() {
+      playSfx('tap');
+      showVerseOnCard = !showVerseOnCard;
+      renderControlsState();
+      renderMainCard();
+    }
+
+    function toggleMysteryMode() {
+      playSfx('tap');
+      mysteryMode = !mysteryMode;
+      if (!mysteryMode) currentCardRevealed = true;
+      renderControlsState();
+      renderMainCard();
+      renderRecentFiveStrip();
+    }
+
+    function confirmResetGame() {
+      playSfx('tap');
+      closeSettingsDrawer();
+      buildDeck();
+    }
+
+    /* 7. RENDERIZADO GENERAL */
+    function renderAll() {
+      renderControlsState();
+      renderMainCard();
+      renderRecentFiveStrip();
+      renderVerifierGrid();
+    }
+
+    function renderControlsState() {
+      const btnVoice = document.getElementById('btnVoiceToggle');
+      if (btnVoice) {
+        btnVoice.textContent = voiceEnabled ? 'ENCENDIDA' : 'APAGADA';
+        btnVoice.className = `switch-btn ${voiceEnabled ? 'on' : 'off'}`;
+      }
+
+      const btnVerse = document.getElementById('btnShowVerseToggle');
+      if (btnVerse) {
+        btnVerse.textContent = showVerseOnCard ? 'VISIBLE' : 'OCULTO';
+        btnVerse.className = `switch-btn ${showVerseOnCard ? 'on' : 'off'}`;
+      }
+
+      const btnMystery = document.getElementById('btnMysteryToggle');
+      if (btnMystery) {
+        btnMystery.textContent = mysteryMode ? 'ACTIVO' : 'DESACTIVADO';
+        btnMystery.className = `switch-btn ${mysteryMode ? 'on' : 'off'}`;
+      }
+
+      const styleLabels = {
+        verso_nombre: 'Verso + Nombre',
+        solo_nombre: 'Solo Nombre',
+        nombre_verso: 'Nombre + Verso'
+      };
+      const badge = document.getElementById('cantorStyleBadge');
+      if (badge) badge.textContent = styleLabels[cantorStyle];
+
+      document.getElementById('btnStyleVersoNombre').classList.toggle('active', cantorStyle === 'verso_nombre');
+      document.getElementById('btnStyleSoloNombre').classList.toggle('active', cantorStyle === 'solo_nombre');
+      document.getElementById('btnStyleNombreVerso').classList.toggle('active', cantorStyle === 'nombre_verso');
+
+      document.getElementById('btnModeManual').classList.toggle('active', gameMode === 'manual');
+      document.getElementById('btnModeAuto').classList.toggle('active', gameMode === 'auto');
+      document.getElementById('autoStateSmall').textContent = gameMode === 'auto' ? (isAutoPaused ? 'En Pausa' : 'Automático') : 'Manual';
+      document.getElementById('intervalSecDisplay').textContent = `${intervalSec.toFixed(1)} s`;
+
+      document.querySelectorAll('#intervalPresetRow .preset-pill').forEach(btn => {
+        const v = parseFloat(btn.textContent);
+        btn.classList.toggle('active', Math.abs(v - intervalSec) < 0.05);
+      });
+
+      const summaryPill = document.getElementById('topStatusSummaryPill');
+      if (summaryPill) {
+        const modeTxt = gameMode === 'auto' ? (isAutoPaused ? '⏸️ Pausado' : `⏱️ Cada ${intervalSec.toFixed(1)}s`) : '👆 Manual';
+        const voiceTxt = voiceEnabled ? `🗣️ ${styleLabels[cantorStyle]}` : '🔇 Sin voz';
+        summaryPill.textContent = `${modeTxt} · ${voiceTxt}`;
+      }
+
+      const btnPause = document.getElementById('btnPauseAuto');
+      if (gameMode === 'auto') {
+        btnPause.style.display = 'inline-flex';
+        if (isAutoPaused) {
+          btnPause.textContent = '▶️ CONTINUAR';
+          btnPause.classList.add('is-paused');
+        } else {
+          btnPause.textContent = '⏸️ PAUSAR';
+          btnPause.classList.remove('is-paused');
+        }
+      } else {
+        btnPause.style.display = 'none';
+      }
+
+      document.getElementById('btnPrevCard').disabled = currentIndex <= 0;
+      document.getElementById('btnNextCard').disabled = currentIndex >= deck.length - 1;
+    }
+
+    function renderMainCard() {
+      const turnLbl = document.getElementById('cardTurnLabel');
+      const cornerEl = document.getElementById('cardNumCorner');
+      const body = document.getElementById('cardStageBody');
+      const hint = document.getElementById('cardBottomHint');
+
+      if (currentIndex < 0 || !deck[currentIndex]) {
+        turnLbl.textContent = `🃏 LOTERÍA TRADICIONAL · BARAJA LISTA (0 / ${deck.length})`;
+        cornerEl.textContent = '54';
+        hint.textContent = 'Toca cualquier parte de la carta o presiona Espacio para empezar';
+        body.innerHTML = `
+          <div class="start-stage-wrap">
+            <div class="start-fan" aria-hidden="true">
+              <img class="fan-card f1" src="cartas/23_la_luna.jpg" alt="" />
+              <img class="fan-card f2" src="cartas/01_el_gallo.jpg" alt="" />
+              <img class="fan-card f3" src="cartas/26_el_negrito.jpg" alt="" />
+            </div>
+            <div class="start-copy">
+              <span class="start-kicker">Baraja Tradicional Mexicana · 54 Cartas</span>
+              <div class="start-title">¡Corre y se va corriendo!</div>
+              <p class="start-sub">
+                Toca aquí para sacar la primera carta. Abajo tienes las últimas 5 cartas, el verificador de tablas 4×4 y la impresión en Tamaño Carta.
+              </p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const card = deck[currentIndex];
+      turnLbl.textContent = `🃏 TURNO #${currentIndex + 1} DE ${deck.length}`;
+
+      if (mysteryMode && !currentCardRevealed) {
+        cornerEl.textContent = '?';
+        hint.textContent = 'Toca la carta para revelar cuál es';
+        body.innerHTML = `
+          <div class="card-art-frame">
+            <div class="card-hidden-back">
+              <div style="font-size:3.4rem;">🃏</div>
+              <div style="font-size:1.35rem; font-weight:900; text-transform:uppercase;">¿Qué carta es?</div>
+              <div style="font-size:0.9rem; font-weight:700; opacity:0.92;">Escucha el verso y búscala en tu tabla 4×4</div>
+            </div>
+          </div>
+          <div class="card-text-panel">
+            <span class="card-deck-tag">🎭 Modo Adivina por el Verso</span>
+            <div class="card-verse-box">«${card.verso}»</div>
+            <button type="button" class="reveal-mystery-btn" onclick="event.stopPropagation(); revealMysteryCard(false);">
+              👁️ Revelar Carta
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      cornerEl.textContent = `#${card.numero}`;
+      hint.textContent = currentIndex >= deck.length - 1
+        ? 'Se cantaron las 54 cartas · Abre Menú y Ajustes para barajar una nueva partida'
+        : 'Toca la carta o presiona Espacio para sacar la siguiente';
+
+      body.innerHTML = `
+        <div class="card-art-frame">
+          <img class="card-art-img" src="${card.archivo}" alt="Carta ${card.numero}: ${card.nombre}" />
+        </div>
+        <div class="card-text-panel">
+          <span class="card-deck-tag">Carta No. ${card.numero} · Baraja Clásica</span>
+          <div class="card-name-giant">${card.nombre}</div>
+          ${showVerseOnCard ? `<div class="card-verse-box">«${card.verso}»</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderRecentFiveStrip() {
+      const track = document.getElementById('recentFiveTrack');
+      const sub = document.getElementById('recentTotalSub');
+      const btnCount = document.getElementById('btnHistoryCount');
+
+      if (sub) sub.textContent = `${history.length} cantada${history.length === 1 ? '' : 's'}`;
+      if (btnCount) btnCount.textContent = history.length;
+
+      if (history.length === 0) {
+        track.innerHTML = `<span class="recent-empty">Aún no han salido cartas. Toca el escenario de arriba para comenzar.</span>`;
+        return;
+      }
+
+      const lastFive = history.slice(0, 5);
+      track.innerHTML = lastFive.map((c, idx) => {
+        const turnNum = history.length - idx;
+        const isLatest = idx === 0;
+        const hideLatest = isLatest && mysteryMode && !currentCardRevealed;
+        if (hideLatest) {
+          return `
+            <div class="mini-past-card is-latest">
+              <div class="mini-thumb-img" style="display:flex;align-items:center;justify-content:center;background:#991b1b;color:#fde68a;font-weight:900;">?</div>
+              <div class="mini-past-meta">
+                <div class="mini-turn-row">
+                  <span class="mini-turn-badge">Turno #${turnNum}</span>
+                </div>
+                <span class="mini-card-name">Por revelar…</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="mini-past-card ${isLatest ? 'is-latest' : ''}">
+            <img class="mini-thumb-img" src="${c.archivo}" alt="${c.nombre}" />
+            <div class="mini-past-meta">
+              <div class="mini-turn-row">
+                <span class="mini-turn-badge">Turno #${turnNum}</span>
+                <span class="mini-card-num">No. ${c.numero}</span>
+              </div>
+              <span class="mini-card-name">${c.nombre}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* 8. MODAL DE HISTORIAL COMPLETO */
+    let wasPausedBeforeModal = false;
+
+    function pauseForModal() {
+      closeSettingsDrawer();
+      wasPausedBeforeModal = isAutoPaused;
+      isAutoPaused = true;
+      stopAllSpeech();
+      renderControlsState();
+    }
+
+    function openHistoryModal() {
+      playSfx('tap');
+      pauseForModal();
+      document.getElementById('modalHistoryTotal').textContent = history.length;
+
+      const sortedByNum = [...history].sort((a, b) => a.id - b.id);
+      const chipsContainer = document.getElementById('sortedDrawnChips');
+      if (sortedByNum.length === 0) {
+        chipsContainer.innerHTML = '<span style="font-size:0.84rem; color:#64748b;">Ninguna carta cantada todavía.</span>';
+      } else {
+        chipsContainer.innerHTML = sortedByNum.map(c => `
+          <span style="background:#059669; color:#ffffff; font-weight:900; font-size:0.82rem; padding:0.24rem 0.62rem; border-radius:9px;">
+            #${c.numero} ${c.nombre}
+          </span>
+        `).join('');
+      }
+
+      const fullGrid = document.getElementById('historyFullGrid');
+      if (history.length === 0) {
+        fullGrid.innerHTML = '<span style="font-size:0.86rem; color:#64748b;">Aquí aparecerán las cartas conforme vayan saliendo.</span>';
+      } else {
+        fullGrid.innerHTML = history.map((c, idx) => {
+          const turn = history.length - idx;
+          return `
+            <div class="hist-card-item ${idx === 0 ? 'latest' : ''}">
+              <span style="font-size:0.72rem; font-weight:900; color:#b91c1c;">Turno #${turn}</span>
+              <img src="${c.archivo}" alt="${c.nombre}" loading="lazy" />
+              <span style="font-size:0.78rem; font-weight:900; color:#0f172a; line-height:1.15;">#${c.numero} ${c.nombre}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      playSfx('tap');
+      document.getElementById('historyModal').classList.remove('open');
+      if (!wasPausedBeforeModal && gameMode === 'auto') {
+        isAutoPaused = false;
+        lastTickTs = performance.now();
+        renderControlsState();
+      }
+    }
+
+    /* 9. GENERADOR DETERMINISTA DE 40 TABLAS 4x4 (16 CARTAS ÚNICAS CADA UNA) */
+    const PRESET_TABLES_DB = (() => {
+      const tables = {};
+      const usageCount = Array(55).fill(0);
+
+      for (let folio = 1; folio <= 40; folio++) {
+        let seed = (folio * 2654435761 + 1013904223) >>> 0;
+        const nextRand = () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed;
+        };
+
+        // Ordenar candidatos favoreciendo las cartas menos usadas + desempate pseudoaleatorio
+        const candidates = TRADITIONAL_CARDS.map(c => ({
+          id: c.id,
+          use: usageCount[c.id],
+          tie: nextRand()
+        }));
+        candidates.sort((a, b) => (a.use - b.use) || (a.tie - b.tie));
+
+        // Tomar 16 cartas únicas y mezclar su ubicación en la cuadrícula 4x4
+        const chosen = candidates.slice(0, 16).map(x => x.id);
+        for (let i = chosen.length - 1; i > 0; i--) {
+          const j = nextRand() % (i + 1);
+          [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+        }
+        chosen.forEach(id => { usageCount[id]++; });
+
+        const code = `LOTERIA-${String(folio).padStart(2, '0')}`;
+        tables[code] = { folio, code, cardIds: chosen };
+      }
+      return tables;
+    })();
+
+    function populateFolioSelect() {
+      const sel = document.getElementById('folioQuickSelect');
+      if (!sel) return;
+      let html = '<option value="">⚡ Cargar por Folio de Tabla (#01 a #40)...</option>';
+      Object.values(PRESET_TABLES_DB).forEach(t => {
+        const previewNames = t.cardIds.slice(0, 4).map(id => CARDS_BY_ID[id].nombre).join(', ');
+        html += `<option value="${t.code}">Tabla #${String(t.folio).padStart(2, '0')} (${previewNames}…)</option>`;
+      });
+      sel.innerHTML = html;
+    }
+
+    function loadPresetCardFolio(code) {
+      if (!code || !PRESET_TABLES_DB[code]) return;
+      playSfx('tap');
+      verifierCells = [...PRESET_TABLES_DB[code].cardIds];
+      selectedCellIdx = 0;
+      lastWinState = false;
+      renderVerifierGrid();
+    }
+
+    /* 10. VERIFICADOR DE TABLA 4x4 CON PATRONES DE VICTORIA */
+    let verifierCells = Array(16).fill(null);
+    let selectedCellIdx = 0;
+    let winPattern = 'full'; // 'full' | 'line' | 'corners' | 'center' | 'cross'
+    let pickerDrawnOnly = false;
+    let lastWinState = false;
+
+    const WIN_LINES_4X4 = [
+      [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15],
+      [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15],
+      [0, 5, 10, 15], [3, 6, 9, 12]
+    ];
+
+    function setWinPattern(pat) {
+      playSfx('tap');
+      winPattern = pat;
+      lastWinState = false;
+      document.getElementById('patFull').classList.toggle('active', pat === 'full');
+      document.getElementById('patLine').classList.toggle('active', pat === 'line');
+      document.getElementById('patCorners').classList.toggle('active', pat === 'corners');
+      document.getElementById('patCenter').classList.toggle('active', pat === 'center');
+      document.getElementById('patCross').classList.toggle('active', pat === 'cross');
+      renderVerifierGrid();
+    }
+
+    function evaluateWinCondition(hitFlags) {
+      if (winPattern === 'full') {
+        const allOk = hitFlags.every(Boolean);
+        return { isWin: allOk, winCells: allOk ? [...Array(16).keys()] : [], msg: '¡Las 16 cartas de la tabla llena ya fueron cantadas!' };
+      }
+      if (winPattern === 'line') {
+        const line = WIN_LINES_4X4.find(idxs => idxs.every(i => hitFlags[i]));
+        return { isWin: !!line, winCells: line || [], msg: '¡Cuatro en línea confirmadas (fila, columna o diagonal)!' };
+      }
+      if (winPattern === 'corners') {
+        const idxs = [0, 3, 12, 15];
+        const ok = idxs.every(i => hitFlags[i]);
+        return { isWin: ok, winCells: ok ? idxs : [], msg: '¡Las cuatro esquinas de la tabla ya fueron cantadas!' };
+      }
+      if (winPattern === 'center') {
+        const idxs = [5, 6, 9, 10];
+        const ok = idxs.every(i => hitFlags[i]);
+        return { isWin: ok, winCells: ok ? idxs : [], msg: '¡El cuadro del centro (4 cartas) ya fue cantado!' };
+      }
+      if (winPattern === 'cross') {
+        const idxs = [0, 5, 10, 15, 3, 6, 9, 12];
+        const ok = idxs.every(i => hitFlags[i]);
+        return { isWin: ok, winCells: ok ? idxs : [], msg: '¡La X completa (8 cartas diagonales) ya fue cantada!' };
+      }
+      return { isWin: false, winCells: [], msg: '' };
+    }
+
+    function openVerifierModal() {
+      playSfx('tap');
+      pauseForModal();
+      renderVerifierGrid();
+      renderCardPicker();
+      document.getElementById('verifierModal').classList.add('open');
+    }
+
+    function closeVerifierModal() {
+      playSfx('tap');
+      stopSafeCamera();
+      document.getElementById('verifierModal').classList.remove('open');
+    }
+
+    function closeVerifierAndResume() {
+      closeVerifierModal();
+      if (gameMode === 'auto') {
+        isAutoPaused = false;
+        lastTickTs = performance.now();
+        renderControlsState();
+      }
+    }
+
+    function switchVerifierTab(tab) {
+      playSfx('tap');
+      document.getElementById('vTabManual').classList.toggle('active', tab === 'manual');
+      document.getElementById('vTabCamera').classList.toggle('active', tab === 'camera');
+      document.getElementById('verifierManualPanel').style.display = tab === 'manual' ? 'flex' : 'none';
+      document.getElementById('verifierCameraPanel').classList.toggle('active', tab === 'camera');
+      if (tab !== 'camera') stopSafeCamera();
+    }
+
+    function findDrawnCardById(cardId) {
+      if (!cardId) return null;
+      for (let i = history.length - 1; i >= 0; i--) {
+        if (history[i].id === cardId) {
+          return { card: history[i], turn: history.length - i };
+        }
+      }
+      return null;
+    }
+
+    function renderVerifierGrid() {
+      const grid = document.getElementById('verifierGrid4x4');
+      if (!grid) return;
+
+      const hits = verifierCells.map(id => findDrawnCardById(id));
+      const hitFlags = hits.map(Boolean);
+      const matches = hitFlags.filter(Boolean).length;
+      const winCheck = evaluateWinCondition(hitFlags);
+      const winSet = new Set(winCheck.winCells);
+
+      grid.innerHTML = verifierCells.map((id, idx) => {
+        const card = id ? CARDS_BY_ID[id] : null;
+        const hit = hits[idx];
+        const stateClass = !card ? '' : (hit ? 'match-yes' : 'match-no');
+        const selClass = idx === selectedCellIdx ? 'selected-cell' : '';
+        const winClass = winSet.has(idx) ? 'win-highlight' : '';
+
+        if (!card) {
+          return `
+            <div class="cell-4x4 ${selClass}" onclick="selectVerifierCell(${idx})">
+              <div class="cell-4x4-empty">
+                <span style="font-size:1.15rem;">+</span>
+                <span>#${idx + 1}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const metaText = hit ? `✅ T.${hit.turn}` : `❌ #${card.numero}`;
+        return `
+          <div class="cell-4x4 ${stateClass} ${selClass} ${winClass}" onclick="selectVerifierCell(${idx})" title="#${card.numero} ${card.nombre}">
+            <img class="cell-4x4-img" src="${card.archivo}" alt="${card.nombre}" />
+            <span class="cell-4x4-meta">${metaText}</span>
+          </div>
+        `;
+      }).join('');
+
+      const scorePill = document.getElementById('verifierScorePill');
+      if (scorePill) {
+        scorePill.textContent = `${matches} / 16 aciertos`;
+        scorePill.style.background = winCheck.isWin ? '#10b981' : '#e2e8f0';
+        scorePill.style.color = winCheck.isWin ? '#ffffff' : '#0f172a';
+      }
+
+      const winBanner = document.getElementById('loteriaWinBanner');
+      const winDetail = document.getElementById('winBannerDetail');
+      if (winBanner) {
+        winBanner.classList.toggle('show', winCheck.isWin);
+        if (winDetail && winCheck.isWin) winDetail.textContent = winCheck.msg;
+        if (winCheck.isWin && !lastWinState) {
+          playSfx('win');
+          speakAI('¡Lotería confirmada! Felicidades al ganador.', 1.0, 0.95);
+        }
+        lastWinState = winCheck.isWin;
+      }
+    }
+
+    function normalizeSearch(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function togglePickerDrawnOnly() {
+      playSfx('tap');
+      pickerDrawnOnly = !pickerDrawnOnly;
+      const btn = document.getElementById('btnPickerDrawnOnly');
+      if (btn) btn.classList.toggle('active', pickerDrawnOnly);
+      renderCardPicker();
+    }
+
+    function renderCardPicker() {
+      const box = document.getElementById('cardsPickerGrid');
+      if (!box) return;
+      const query = normalizeSearch(document.getElementById('pickerSearchInput')?.value || '');
+      const drawnIds = new Set(history.map(c => c.id));
+
+      const filtered = TRADITIONAL_CARDS.filter(c => {
+        if (pickerDrawnOnly && !drawnIds.has(c.id)) return false;
+        if (!query) return true;
+        return normalizeSearch(c.nombre).includes(query) || String(c.id) === query || c.numero.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<span style="grid-column:1/-1; font-size:0.82rem; color:#64748b; padding:0.5rem;">No hay cartas que coincidan con el filtro.</span>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => `
+        <button type="button" class="pick-card-btn ${drawnIds.has(c.id) ? 'was-drawn' : ''}" onclick="assignCardToSelectedCell(${c.id})">
+          <img src="${c.archivo}" alt="${c.nombre}" loading="lazy" />
+          <span>#${c.numero} ${c.nombre}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectVerifierCell(idx) {
+      playSfx('tap');
+      selectedCellIdx = idx;
+      renderVerifierGrid();
+    }
+
+    function assignCardToSelectedCell(cardId) {
+      playSfx('tap');
+      verifierCells[selectedCellIdx] = cardId;
+      selectedCellIdx = (selectedCellIdx + 1) % 16;
+      renderVerifierGrid();
+    }
+
+    function clearVerifierGrid() {
+      playSfx('tap');
+      verifierCells = Array(16).fill(null);
+      selectedCellIdx = 0;
+      lastWinState = false;
+      const sel = document.getElementById('folioQuickSelect');
+      if (sel) sel.value = '';
+      renderVerifierGrid();
+    }
+
+    /* 11. LECTOR CON CÁMARA BLINDADO ANTI-CRASH */
+    let activeMediaStream = null;
+    let cameraFrozen = false;
+    let barcodeScanInterval = null;
+
+    async function startSafeCamera() {
+      const statusEl = document.getElementById('cameraStatusText');
+      const videoEl = document.getElementById('cameraVideoEl');
+      const canvasEl = document.getElementById('cameraFreezeCanvas');
+      const placeholderEl = document.getElementById('cameraPlaceholderMsg');
+      const overlayEl = document.getElementById('cameraOverlayGrid');
+
+      stopSafeCamera();
+
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        statusEl.textContent = '⚠️ Este equipo no tiene cámara web habilitada. Usa el selector de Folio (#01-#40) o el selector visual.';
+        return;
+      }
+
+      statusEl.textContent = '⏳ Conectando cámara en modo seguro (640×480)...';
+
+      try {
+        const streamPromise = navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 640, max: 1280 },
+            height: { ideal: 480, max: 720 }
+          },
+          audio: false
+        });
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CAMERA')), 4500));
+        const stream = await Promise.race([streamPromise, timeoutPromise]);
+
+        activeMediaStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        placeholderEl.style.display = 'none';
+        canvasEl.style.display = 'none';
+        videoEl.style.display = 'block';
+        overlayEl.style.display = 'grid';
+        document.getElementById('btnStartCam').style.display = 'none';
+        document.getElementById('btnFreezeCam').style.display = 'inline-flex';
+        document.getElementById('btnFreezeCam').textContent = '📸 Congelar';
+        document.getElementById('btnStopCam').style.display = 'inline-flex';
+        cameraFrozen = false;
+
+        statusEl.textContent = '✅ Cámara activa. Alinea la tabla 4×4 en la guía y toca "📸 Congelar".';
+        startNativeBarcodeWatcher(videoEl);
+      } catch (err) {
+        stopSafeCamera();
+        statusEl.textContent = 'ℹ️ No se detectó cámara web conectada o se denegó el permiso. El verificador por Folio sigue listo.';
+      }
+    }
+
+    function startNativeBarcodeWatcher(videoEl) {
+      if (barcodeScanInterval) clearInterval(barcodeScanInterval);
+      if (!('BarcodeDetector' in window)) return;
+      try {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code', 'code_128'] });
+        barcodeScanInterval = setInterval(async () => {
+          if (!activeMediaStream || cameraFrozen || videoEl.readyState < 2) return;
+          try {
+            const codes = await detector.detect(videoEl);
+            if (codes && codes.length > 0) {
+              const raw = (codes[0].rawValue || '').trim().toUpperCase();
+              if (PRESET_TABLES_DB[raw]) {
+                loadPresetCardFolio(raw);
+                const sel = document.getElementById('folioQuickSelect');
+                if (sel) sel.value = raw;
+                document.getElementById('cameraStatusText').textContent = `🎯 ¡Folio detectado (${raw})! Las 16 cartas se cargaron automáticamente.`;
+                toggleFreezeCamera();
+              }
+            }
+          } catch (_) {}
+        }, 500);
+      } catch (_) {}
+    }
+
+    function toggleFreezeCamera() {
+      const videoEl = document.getElementById('cameraVideoEl');
+      const canvasEl = document.getElementById('cameraFreezeCanvas');
+      const btnFreeze = document.getElementById('btnFreezeCam');
+      const statusEl = document.getElementById('cameraStatusText');
+
+      if (!cameraFrozen && activeMediaStream) {
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+        const ctx = canvasEl.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+        if (barcodeScanInterval) {
+          clearInterval(barcodeScanInterval);
+          barcodeScanInterval = null;
+        }
+        activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        activeMediaStream = null;
+        videoEl.srcObject = null;
+        videoEl.style.display = 'none';
+        canvasEl.style.display = 'block';
+        cameraFrozen = true;
+        btnFreeze.textContent = '🔄 Otra Foto';
+        statusEl.textContent = '📸 Foto congelada (cámara liberada). Revisa las 16 cartas con calma.';
+      } else {
+        startSafeCamera();
+      }
+    }
+
+    function stopSafeCamera() {
+      if (barcodeScanInterval) {
+        clearInterval(barcodeScanInterval);
+        barcodeScanInterval = null;
+      }
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+        activeMediaStream = null;
+      }
+      const videoEl = document.getElementById('cameraVideoEl');
+      const canvasEl = document.getElementById('cameraFreezeCanvas');
+      const placeholderEl = document.getElementById('cameraPlaceholderMsg');
+      const overlayEl = document.getElementById('cameraOverlayGrid');
+      if (videoEl) {
+        videoEl.srcObject = null;
+        videoEl.style.display = 'none';
+      }
+      if (canvasEl) canvasEl.style.display = 'none';
+      if (placeholderEl) placeholderEl.style.display = 'block';
+      if (overlayEl) overlayEl.style.display = 'none';
+      const btnStart = document.getElementById('btnStartCam');
+      const btnFreeze = document.getElementById('btnFreezeCam');
+      const btnStop = document.getElementById('btnStopCam');
+      if (btnStart) btnStart.style.display = 'inline-flex';
+      if (btnFreeze) btnFreeze.style.display = 'none';
+      if (btnStop) btnStop.style.display = 'none';
+      cameraFrozen = false;
+    }
+
+    /* 12. MODAL DE IMPRESIÓN DE TABLAS 4x4 EN TAMAÑO CARTA (#01 AL #40) */
+    let printLayoutMode = '2up'; // '2up' (Letter Landscape, 2 tablas) | '1up' (Letter Portrait, 1 tabla grande)
+    let printFromFolio = 1;
+    let printToFolio = 40;
+
+    function openPrintCardsModal() {
+      playSfx('tap');
+      pauseForModal();
+      renderPrintCardsPreviewAndDOM();
+      document.getElementById('printCardsModal').classList.add('open');
+    }
+
+    function closePrintCardsModal() {
+      playSfx('tap');
+      document.getElementById('printCardsModal').classList.remove('open');
+    }
+
+    function setPrintLayout(mode) {
+      playSfx('tap');
+      printLayoutMode = mode;
+      document.getElementById('btnLayout2Up').classList.toggle('active', mode === '2up');
+      document.getElementById('btnLayout1Up').classList.toggle('active', mode === '1up');
+      const pageStyle = document.getElementById('dynamicPageRule');
+      if (pageStyle) {
+        pageStyle.textContent = mode === '2up'
+          ? '@page { size: letter landscape; margin: 6mm 7mm; }'
+          : '@page { size: letter portrait; margin: 8mm 10mm; }';
+      }
+      renderPrintCardsPreviewAndDOM();
+    }
+
+    function setPrintRange(from, to) {
+      playSfx('tap');
+      printFromFolio = Math.max(1, Math.min(40, from));
+      printToFolio = Math.max(printFromFolio, Math.min(40, to));
+      document.getElementById('printRangeFrom').value = printFromFolio;
+      document.getElementById('printRangeTo').value = printToFolio;
+      document.getElementById('btnRange20').classList.toggle('active', printFromFolio === 1 && printToFolio === 20);
+      document.getElementById('btnRange40').classList.toggle('active', printFromFolio === 1 && printToFolio === 40);
+      renderPrintCardsPreviewAndDOM();
+    }
+
+    function syncCustomPrintRange() {
+      const f = parseInt(document.getElementById('printRangeFrom').value, 10) || 1;
+      const t = parseInt(document.getElementById('printRangeTo').value, 10) || 40;
+      setPrintRange(Math.min(f, t), Math.max(f, t));
+    }
+
+    function buildSingleTablaPrintHtml(t, isSingleUp) {
+      return `
+        <div class="print-tabla-card ${isSingleUp ? 'single-up' : ''}">
+          <div class="print-tabla-header">
+            <span>LOTERÍA MEXICANA TRADICIONAL</span>
+            <span>TABLA #${String(t.folio).padStart(2, '0')}</span>
+          </div>
+          <div class="print-tabla-grid">
+            ${t.cardIds.map(id => {
+              const c = CARDS_BY_ID[id];
+              return `<div class="print-tabla-cell"><img src="${c.archivo}" alt="${c.nombre}" /></div>`;
+            }).join('')}
+          </div>
+          <div class="print-tabla-footer">
+            <span>Primaria Federal "José Clemente Orozco"</span>
+            <span>Folio: ${t.code}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrintCardsPreviewAndDOM() {
+      const previewBox = document.getElementById('previewFoliosContainer');
+      const printBox = document.getElementById('printableArea');
+      const allList = Object.values(PRESET_TABLES_DB);
+      const selectedList = allList.filter(t => t.folio >= printFromFolio && t.folio <= printToFolio);
+
+      const sheets = printLayoutMode === '2up' ? Math.ceil(selectedList.length / 2) : selectedList.length;
+      const summaryEl = document.getElementById('printSummaryLabel');
+      if (summaryEl) {
+        summaryEl.textContent = `${sheets} hoja${sheets === 1 ? '' : 's'} Carta · ${selectedList.length} tabla${selectedList.length === 1 ? '' : 's'}`;
+      }
+
+      previewBox.innerHTML = selectedList.map(t => `
+        <div style="border:2px solid #cbd5e1; border-radius:12px; padding:0.5rem; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:0.8rem; color:#7f1d1d; margin-bottom:0.35rem;">
+            <span>🃏 TABLA #${String(t.folio).padStart(2, '0')}</span>
+            <button type="button" onclick="closePrintCardsModal(); openVerifierModal(); loadPresetCardFolio('${t.code}'); document.getElementById('folioQuickSelect').value='${t.code}';" style="font-size:0.68rem; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:6px; padding:0.12rem 0.42rem; cursor:pointer; font-weight:800;">
+              Verificar ➔
+            </button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:2.5px;">
+            ${t.cardIds.map(id => {
+              const c = CARDS_BY_ID[id];
+              return `<img src="${c.archivo}" alt="${c.nombre}" loading="lazy" style="width:100%; aspect-ratio:700/1110; object-fit:cover; border-radius:3px; border:1px solid #cbd5e1; display:block;" />`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      let pagesHtml = '';
+      if (printLayoutMode === '2up') {
+        for (let i = 0; i < selectedList.length; i += 2) {
+          const leftT = selectedList[i];
+          const rightT = selectedList[i + 1] || null;
+          pagesHtml += `
+            <div class="print-page-2up">
+              ${buildSingleTablaPrintHtml(leftT, false)}
+              <div class="print-cut-vertical">
+                <span class="print-cut-scissor">✂</span>
+                <span class="print-cut-scissor">✂</span>
+              </div>
+              ${rightT ? buildSingleTablaPrintHtml(rightT, false) : '<div></div>'}
+            </div>
+          `;
+        }
+      } else {
+        for (const t of selectedList) {
+          pagesHtml += `
+            <div class="print-page-1up">
+              ${buildSingleTablaPrintHtml(t, true)}
+            </div>
+          `;
+        }
+      }
+      printBox.innerHTML = pagesHtml;
+    }
+
+    async function executePrintTables() {
+      playSfx('tap');
+      const btn = document.getElementById('btnExecutePrint');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Preparando imágenes para impresión Carta…';
+      }
+      const imgs = Array.from(document.querySelectorAll('#printableArea img'));
+      await Promise.all(imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise(res => {
+          img.onload = res;
+          img.onerror = res;
+          setTimeout(res, 4000);
+        });
+      }));
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
+      window.print();
+    }
+
+    /* 13. ATAJOS DE TECLADO Y PRESENTADOR */
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+      const anyModalOpen = document.querySelector('.modal-overlay.open');
+      if (anyModalOpen) {
+        if (e.key === 'Escape') {
+          closeHistoryModal();
+          closeVerifierModal();
+          closePrintCardsModal();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeSettingsDrawer();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        handleCardTap();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevCard();
+      } else if (e.key.toLowerCase() === 'p') {
+        if (gameMode === 'auto') togglePauseAuto();
+      } else if (e.key.toLowerCase() === 'r') {
+        repeatCurrentCardVoice();
+      } else if (e.key.toLowerCase() === 'v') {
+        openVerifierModal();
+      }
+    });
+
+    populateFolioSelect();
+    buildDeck();
+    startRealtimeTicker();
+  </script>
+</body>
+</html>

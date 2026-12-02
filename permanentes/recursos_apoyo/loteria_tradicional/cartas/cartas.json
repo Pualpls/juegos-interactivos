@@ -1,0 +1,380 @@
+[
+  {
+    "id": 1,
+    "numero": "01",
+    "nombre": "El gallo",
+    "archivo": "01_el_gallo.jpg",
+    "verso": "El que le cantó a San Pedro no le volverá a cantar."
+  },
+  {
+    "id": 2,
+    "numero": "02",
+    "nombre": "El diablito",
+    "archivo": "02_el_diablito.jpg",
+    "verso": "Pórtate bien cuatito, si no te lleva el coloradito."
+  },
+  {
+    "id": 3,
+    "numero": "03",
+    "nombre": "La dama",
+    "archivo": "03_la_dama.jpg",
+    "verso": "Puliendo el paso, por toda la calle real."
+  },
+  {
+    "id": 4,
+    "numero": "04",
+    "nombre": "El catrín",
+    "archivo": "04_el_catrin.jpg",
+    "verso": "Don Ferruco en la alameda, su bastón quería tirar."
+  },
+  {
+    "id": 5,
+    "numero": "05",
+    "nombre": "El paraguas",
+    "archivo": "05_el_paraguas.jpg",
+    "verso": "Para el sol y para el agua."
+  },
+  {
+    "id": 6,
+    "numero": "06",
+    "nombre": "La sirena",
+    "archivo": "06_la_sirena.jpg",
+    "verso": "Con los cantos de sirena, no te vayas a marear."
+  },
+  {
+    "id": 7,
+    "numero": "07",
+    "nombre": "La escalera",
+    "archivo": "07_la_escalera.jpg",
+    "verso": "Súbeme paso a pasito, no quieras pegar brinquitos."
+  },
+  {
+    "id": 8,
+    "numero": "08",
+    "nombre": "La botella",
+    "archivo": "08_la_botella.jpg",
+    "verso": "La herramienta del borracho."
+  },
+  {
+    "id": 9,
+    "numero": "09",
+    "nombre": "El barril",
+    "archivo": "09_el_barril.jpg",
+    "verso": "Tanto bebió el albañil, que quedó como barril."
+  },
+  {
+    "id": 10,
+    "numero": "10",
+    "nombre": "El árbol",
+    "archivo": "10_el_arbol.jpg",
+    "verso": "El que a buen árbol se arrima, buena sombra le cobija."
+  },
+  {
+    "id": 11,
+    "numero": "11",
+    "nombre": "El melón",
+    "archivo": "11_el_melon.jpg",
+    "verso": "Me lo das o me lo quitas."
+  },
+  {
+    "id": 12,
+    "numero": "12",
+    "nombre": "El valiente",
+    "archivo": "12_el_valiente.jpg",
+    "verso": "Por qué le corres cobarde, trayendo tan buen puñal."
+  },
+  {
+    "id": 13,
+    "numero": "13",
+    "nombre": "El gorrito",
+    "archivo": "13_el_gorrito.jpg",
+    "verso": "Ponle su gorrito al nene, no se nos vaya a resfriar."
+  },
+  {
+    "id": 14,
+    "numero": "14",
+    "nombre": "La muerte",
+    "archivo": "14_la_muerte.jpg",
+    "verso": "La muerte tilica y flaca."
+  },
+  {
+    "id": 15,
+    "numero": "15",
+    "nombre": "La pera",
+    "archivo": "15_la_pera.jpg",
+    "verso": "El que espera, desespera."
+  },
+  {
+    "id": 16,
+    "numero": "16",
+    "nombre": "La bandera",
+    "archivo": "16_la_bandera.jpg",
+    "verso": "Verde, blanco y colorado, la bandera del soldado."
+  },
+  {
+    "id": 17,
+    "numero": "17",
+    "nombre": "El bandolón",
+    "archivo": "17_el_bandolon.jpg",
+    "verso": "Tocando su bandolón, está el mariachi Simón."
+  },
+  {
+    "id": 18,
+    "numero": "18",
+    "nombre": "El violoncello",
+    "archivo": "18_el_violoncello.jpg",
+    "verso": "Creciendo se fue hasta el cielo, y como no fue violín, tuvo que ser violoncello."
+  },
+  {
+    "id": 19,
+    "numero": "19",
+    "nombre": "La garza",
+    "archivo": "19_la_garza.jpg",
+    "verso": "Al otro lado del río tengo mi banco de arena, donde se sienta la garza morena."
+  },
+  {
+    "id": 20,
+    "numero": "20",
+    "nombre": "El pájaro",
+    "archivo": "20_el_pajaro.jpg",
+    "verso": "Tú me traes a puros brincos, como pájaro en la rama."
+  },
+  {
+    "id": 21,
+    "numero": "21",
+    "nombre": "La mano",
+    "archivo": "21_la_mano.jpg",
+    "verso": "La mano de un escribano."
+  },
+  {
+    "id": 22,
+    "numero": "22",
+    "nombre": "La bota",
+    "archivo": "22_la_bota.jpg",
+    "verso": "Una bota igual que la otra."
+  },
+  {
+    "id": 23,
+    "numero": "23",
+    "nombre": "La luna",
+    "archivo": "23_la_luna.jpg",
+    "verso": "El farol de los enamorados."
+  },
+  {
+    "id": 24,
+    "numero": "24",
+    "nombre": "El cotorro",
+    "archivo": "24_el_cotorro.jpg",
+    "verso": "Cotorro, cotorro saca la pata, y empiézame a platicar."
+  },
+  {
+    "id": 25,
+    "numero": "25",
+    "nombre": "El borracho",
+    "archivo": "25_el_borracho.jpg",
+    "verso": "¡Ah, qué borracho tan necio, ya no lo puedo aguantar!"
+  },
+  {
+    "id": 26,
+    "numero": "26",
+    "nombre": "El negrito",
+    "archivo": "26_el_negrito.jpg",
+    "verso": "El que se comió el azúcar."
+  },
+  {
+    "id": 27,
+    "numero": "27",
+    "nombre": "El corazón",
+    "archivo": "27_el_corazon.jpg",
+    "verso": "No me extrañes corazón, que regreso en el camión."
+  },
+  {
+    "id": 28,
+    "numero": "28",
+    "nombre": "La sandía",
+    "archivo": "28_la_sandia.jpg",
+    "verso": "La barriga que Juan tenía, era empacho de sandía."
+  },
+  {
+    "id": 29,
+    "numero": "29",
+    "nombre": "El tambor",
+    "archivo": "29_el_tambor.jpg",
+    "verso": "No te arrugues, cuero viejo, que te quiero pa tambor."
+  },
+  {
+    "id": 30,
+    "numero": "30",
+    "nombre": "El camarón",
+    "archivo": "30_el_camaron.jpg",
+    "verso": "Camarón que se duerme se lo lleva la corriente."
+  },
+  {
+    "id": 31,
+    "numero": "31",
+    "nombre": "Las jaras",
+    "archivo": "31_las_jaras.jpg",
+    "verso": "Las jaras o no las jaras."
+  },
+  {
+    "id": 32,
+    "numero": "32",
+    "nombre": "El músico",
+    "archivo": "32_el_musico.jpg",
+    "verso": "El músico trompa de hule, ya no me quiere tocar."
+  },
+  {
+    "id": 33,
+    "numero": "33",
+    "nombre": "La araña",
+    "archivo": "33_la_arana.jpg",
+    "verso": "Atarántamela a palos, no me la dejes llegar."
+  },
+  {
+    "id": 34,
+    "numero": "34",
+    "nombre": "El soldado",
+    "archivo": "34_el_soldado.jpg",
+    "verso": "Uno, dos y tres, el soldado pal cuartel."
+  },
+  {
+    "id": 35,
+    "numero": "35",
+    "nombre": "La estrella",
+    "archivo": "35_la_estrella.jpg",
+    "verso": "La guía de los marineros."
+  },
+  {
+    "id": 36,
+    "numero": "36",
+    "nombre": "El cazo",
+    "archivo": "36_el_cazo.jpg",
+    "verso": "El caso que te hago es poco."
+  },
+  {
+    "id": 37,
+    "numero": "37",
+    "nombre": "El mundo",
+    "archivo": "37_el_mundo.jpg",
+    "verso": "Este mundo es una bola, y nosotros un balón."
+  },
+  {
+    "id": 38,
+    "numero": "38",
+    "nombre": "El apache",
+    "archivo": "38_el_apache.jpg",
+    "verso": "¡Ah, Chihuahua! Cuánto apache con pantalón y huarache."
+  },
+  {
+    "id": 39,
+    "numero": "39",
+    "nombre": "El nopal",
+    "archivo": "39_el_nopal.jpg",
+    "verso": "Al nopal lo van a ver, nomás cuando tiene tunas."
+  },
+  {
+    "id": 40,
+    "numero": "40",
+    "nombre": "El alacrán",
+    "archivo": "40_el_alacran.jpg",
+    "verso": "El que con la cola pica, le dan una paliza."
+  },
+  {
+    "id": 41,
+    "numero": "41",
+    "nombre": "La rosa",
+    "archivo": "41_la_rosa.jpg",
+    "verso": "Rosita, Rosaura, ven que te quiero ahora."
+  },
+  {
+    "id": 42,
+    "numero": "42",
+    "nombre": "La calavera",
+    "archivo": "42_la_calavera.jpg",
+    "verso": "Al pasar por el panteón, me encontré un calaverón."
+  },
+  {
+    "id": 43,
+    "numero": "43",
+    "nombre": "La campana",
+    "archivo": "43_la_campana.jpg",
+    "verso": "Repica fuerte la campana, anunciando la mañana."
+  },
+  {
+    "id": 44,
+    "numero": "44",
+    "nombre": "El cantarito",
+    "archivo": "44_el_cantarito.jpg",
+    "verso": "Tanto va el cántaro al agua, que se quiebra y te moja las enaguas."
+  },
+  {
+    "id": 45,
+    "numero": "45",
+    "nombre": "El venado",
+    "archivo": "45_el_venado.jpg",
+    "verso": "Saltando va buscando, pero no ve nada el venado."
+  },
+  {
+    "id": 46,
+    "numero": "46",
+    "nombre": "El sol",
+    "archivo": "46_el_sol.jpg",
+    "verso": "La cobija de los pobres."
+  },
+  {
+    "id": 47,
+    "numero": "47",
+    "nombre": "La corona",
+    "archivo": "47_la_corona.jpg",
+    "verso": "El sombrero de los reyes."
+  },
+  {
+    "id": 48,
+    "numero": "48",
+    "nombre": "La chalupa",
+    "archivo": "48_la_chalupa.jpg",
+    "verso": "Rema que rema Lupita, sentada en su chalupita."
+  },
+  {
+    "id": 49,
+    "numero": "49",
+    "nombre": "El pino",
+    "archivo": "49_el_pino.jpg",
+    "verso": "Fresco y oloroso, en todo tiempo hermoso."
+  },
+  {
+    "id": 50,
+    "numero": "50",
+    "nombre": "El pescado",
+    "archivo": "50_el_pescado.jpg",
+    "verso": "El que por la boca muere, aunque mudo fuere."
+  },
+  {
+    "id": 51,
+    "numero": "51",
+    "nombre": "La palma",
+    "archivo": "51_la_palma.jpg",
+    "verso": "Palmero, sube a la palma y bájame un coco real."
+  },
+  {
+    "id": 52,
+    "numero": "52",
+    "nombre": "La maceta",
+    "archivo": "52_la_maceta.jpg",
+    "verso": "El que nace pa maceta, no sale del corredor."
+  },
+  {
+    "id": 53,
+    "numero": "53",
+    "nombre": "El arpa",
+    "archivo": "53_el_arpa.jpg",
+    "verso": "Arpa vieja de mi suegra, ya no sirves pa tocar."
+  },
+  {
+    "id": 54,
+    "numero": "54",
+    "nombre": "La rana",
+    "archivo": "54_la_rana.jpg",
+    "verso": "Al ver a la verde rana, qué brinco pegó tu hermana."
+  }
+]
