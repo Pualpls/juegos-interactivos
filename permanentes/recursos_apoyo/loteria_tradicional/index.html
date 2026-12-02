@@ -194,81 +194,36 @@
       background: #ffffff;
     }
 
-    .card-hidden-back {
-      width: 100%;
-      height: 100%;
-      background: repeating-linear-gradient(
-        45deg,
-        #991b1b,
-        #991b1b 16px,
-        #b91c1c 16px,
-        #b91c1c 32px
-      );
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 1.2rem;
-      color: #fef3c7;
-      gap: 0.6rem;
-    }
-
     .card-text-panel {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 0.7rem;
-      max-width: 640px;
+      gap: 0.9rem;
+      max-width: 680px;
       min-width: 0;
     }
 
-    .card-deck-tag {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 2px solid #fca5a5;
-      font-size: clamp(0.8rem, 1.6vh, 0.98rem);
+    .card-number-box {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #ffffff;
+      border: 3px solid #fde68a;
+      font-size: clamp(1.5rem, 3.8vh, 2.5rem);
       font-weight: 900;
-      padding: 0.25rem 0.85rem;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      padding: 0.28rem 1.15rem;
+      border-radius: 16px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
     }
 
     .card-name-giant {
-      font-size: clamp(2.5rem, 6.8vh, 4.8rem);
+      font-size: clamp(3rem, 8.6vh, 5.8rem);
       font-weight: 900;
       color: #7f1d1d;
       line-height: 1.02;
       letter-spacing: -0.02em;
       text-transform: uppercase;
-      text-shadow: 0 2px 0 rgba(253, 230, 138, 0.8);
-    }
-
-    .card-verse-box {
-      background: #ffffff;
-      border: 3px solid #fbbf24;
-      border-left: 9px solid #dc2626;
-      border-radius: 18px;
-      padding: 0.8rem 1.25rem;
-      font-size: clamp(1.1rem, 2.7vh, 1.65rem);
-      font-weight: 800;
-      color: #451a03;
-      line-height: 1.32;
-      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.12);
-    }
-
-    .reveal-mystery-btn {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #ffffff;
-      border: 2.5px solid #6ee7b7;
-      border-radius: 14px;
-      padding: 0.65rem 1.35rem;
-      font-size: 1.05rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+      text-shadow: 0 3px 0 rgba(253, 230, 138, 0.85);
     }
 
     /* PANTALLA INICIAL CON ABANICO DE CARTAS TRADICIONALES */
@@ -1528,9 +1483,9 @@
         <div class="card-top-meta">
           <div class="card-meta-left">
             <span id="cardTurnLabel">🃏 LOTERÍA TRADICIONAL · BARAJA LISTA (0 / 54)</span>
-            <span class="status-summary-pill" id="topStatusSummaryPill">👆 Manual · 🗣️ Verso y Nombre</span>
+            <span class="status-summary-pill" id="topStatusSummaryPill">👆 Manual · 🗣️ Voz IA</span>
           </div>
-          <span class="card-num-corner" id="cardNumCorner">54</span>
+          <span class="card-num-corner" id="cardNumCorner">0 / 54</span>
         </div>
 
         <div class="card-stage-body" id="cardStageBody"></div>
@@ -1626,11 +1581,11 @@
         </div>
       </div>
 
-      <!-- 3. VOZ DEL CANTOR / GRITÓN -->
+      <!-- 3. VOZ DEL CANTOR -->
       <div class="side-card">
         <div class="side-card-title">
-          <span>🗣️ Voz IA del Cantor</span>
-          <span id="cantorStyleBadge" style="color:#a7f3d0;">Verso + Nombre</span>
+          <span>🗣️ Voz IA</span>
+          <span id="cantorStyleBadge" style="color:#a7f3d0;">Solo Nombre</span>
         </div>
 
         <div class="toggle-row">
@@ -1638,20 +1593,9 @@
           <button type="button" class="switch-btn on" id="btnVoiceToggle" onclick="toggleVoiceEnabled()">ENCENDIDA</button>
         </div>
 
-        <div class="mode-switch-grid cols-3">
-          <button type="button" class="mode-opt-btn active" id="btnStyleVersoNombre" onclick="setCantorStyle('verso_nombre')">Verso + Nombre</button>
-          <button type="button" class="mode-opt-btn" id="btnStyleSoloNombre" onclick="setCantorStyle('solo_nombre')">Solo Nombre</button>
-          <button type="button" class="mode-opt-btn" id="btnStyleNombreVerso" onclick="setCantorStyle('nombre_verso')">Nombre + Verso</button>
-        </div>
-
         <div class="toggle-row">
-          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">📜 Mostrar verso en pantalla</span>
-          <button type="button" class="switch-btn on" id="btnShowVerseToggle" onclick="toggleShowVerse()">VISIBLE</button>
-        </div>
-
-        <div class="toggle-row">
-          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">🎭 Reto: Ocultar carta hasta revelar</span>
-          <button type="button" class="switch-btn off" id="btnMysteryToggle" onclick="toggleMysteryMode()">DESACTIVADO</button>
+          <span style="font-size:0.8rem; font-weight:800; color:#e2e8f0;">📢 Decir "¡Se va y se corre!" al iniciar</span>
+          <button type="button" class="switch-btn on" id="btnIntroPhraseToggle" onclick="toggleIntroPhrase()">ACTIVO</button>
         </div>
       </div>
 
@@ -1996,10 +1940,7 @@
 
     /* 4. MOTOR DE VOZ IA DEL CANTOR (GOOGLE AI TTS es-MX + FALLBACK LOCAL) */
     let voiceEnabled = true;
-    let cantorStyle = 'verso_nombre'; // 'verso_nombre' | 'solo_nombre' | 'nombre_verso'
-    let showVerseOnCard = true;
-    let mysteryMode = false;
-    let currentCardRevealed = true;
+    let introPhraseEnabled = true;
     let currentTtsAudio = null;
     let spanishVoice = null;
 
@@ -2148,7 +2089,6 @@
       deck = shuffled;
       currentIndex = -1;
       history = [];
-      currentCardRevealed = !mysteryMode;
       cardElapsedMs = 0;
       stopAllSpeech();
       updateTimerProgressBar(0);
@@ -2169,10 +2109,6 @@
         cardElapsedMs += dt;
         const totalMs = intervalSec * 1000;
 
-        if (mysteryMode && !currentCardRevealed && cardElapsedMs >= totalMs * 0.62) {
-          revealMysteryCard(true);
-        }
-
         const pct = Math.min(100, (cardElapsedMs / totalMs) * 100);
         updateTimerProgressBar(pct);
 
@@ -2192,16 +2128,9 @@
       if (fill) fill.style.width = `${pct}%`;
     }
 
-    function buildSpokenPhrase(card, isFirstTurn, onlyVerse = false) {
-      if (onlyVerse) return card.verso;
-      const prefix = isFirstTurn ? '¡Corre y se va corriendo! ' : '';
-      if (cantorStyle === 'solo_nombre') {
-        return `${prefix}¡${card.nombre}!`;
-      }
-      if (cantorStyle === 'nombre_verso') {
-        return `${prefix}¡${card.nombre}! ${card.verso}`;
-      }
-      return `${prefix}${card.verso} ¡${card.nombre}!`;
+    function buildSpokenPhrase(card, isFirstTurn) {
+      const prefix = (isFirstTurn && introPhraseEnabled) ? '¡Se va y se corre! ' : '';
+      return `${prefix}¡${card.nombre}!`;
     }
 
     function announceCurrentCard() {
@@ -2209,8 +2138,7 @@
       const card = deck[currentIndex];
       const isFirst = currentIndex === 0;
       playSfx('card');
-      const onlyVerse = mysteryMode && !currentCardRevealed;
-      speakAI(buildSpokenPhrase(card, isFirst, onlyVerse), 1.0, 0.94);
+      speakAI(buildSpokenPhrase(card, isFirst), 1.0, 0.94);
     }
 
     function repeatCurrentCardVoice() {
@@ -2218,24 +2146,7 @@
       announceCurrentCard();
     }
 
-    function revealMysteryCard(fromTimer = false) {
-      if (currentIndex < 0 || !deck[currentIndex] || currentCardRevealed) return;
-      currentCardRevealed = true;
-      playSfx('reveal');
-      renderMainCard();
-      renderRecentFiveStrip();
-      const card = deck[currentIndex];
-      speakAI(`¡${card.nombre}!`, 1.0, 0.95);
-      if (!fromTimer) {
-        lastTickTs = performance.now();
-      }
-    }
-
     function handleCardTap() {
-      if (currentIndex >= 0 && mysteryMode && !currentCardRevealed) {
-        revealMysteryCard(false);
-        return;
-      }
       nextCard(true);
     }
 
@@ -2250,7 +2161,6 @@
       if (!history.some(c => c.id === drawn.id)) {
         history = [drawn, ...history];
       }
-      currentCardRevealed = !mysteryMode;
       cardElapsedMs = 0;
       lastTickTs = performance.now();
       updateTimerProgressBar(0);
@@ -2261,7 +2171,6 @@
     function prevCard() {
       if (currentIndex <= 0) return;
       currentIndex -= 1;
-      currentCardRevealed = true;
       cardElapsedMs = 0;
       lastTickTs = performance.now();
       updateTimerProgressBar(0);
@@ -2309,26 +2218,10 @@
       renderControlsState();
     }
 
-    function setCantorStyle(style) {
+    function toggleIntroPhrase() {
       playSfx('tap');
-      cantorStyle = style;
+      introPhraseEnabled = !introPhraseEnabled;
       renderControlsState();
-    }
-
-    function toggleShowVerse() {
-      playSfx('tap');
-      showVerseOnCard = !showVerseOnCard;
-      renderControlsState();
-      renderMainCard();
-    }
-
-    function toggleMysteryMode() {
-      playSfx('tap');
-      mysteryMode = !mysteryMode;
-      if (!mysteryMode) currentCardRevealed = true;
-      renderControlsState();
-      renderMainCard();
-      renderRecentFiveStrip();
     }
 
     function confirmResetGame() {
@@ -2352,29 +2245,14 @@
         btnVoice.className = `switch-btn ${voiceEnabled ? 'on' : 'off'}`;
       }
 
-      const btnVerse = document.getElementById('btnShowVerseToggle');
-      if (btnVerse) {
-        btnVerse.textContent = showVerseOnCard ? 'VISIBLE' : 'OCULTO';
-        btnVerse.className = `switch-btn ${showVerseOnCard ? 'on' : 'off'}`;
+      const btnIntro = document.getElementById('btnIntroPhraseToggle');
+      if (btnIntro) {
+        btnIntro.textContent = introPhraseEnabled ? 'ACTIVO' : 'DESACTIVADO';
+        btnIntro.className = `switch-btn ${introPhraseEnabled ? 'on' : 'off'}`;
       }
 
-      const btnMystery = document.getElementById('btnMysteryToggle');
-      if (btnMystery) {
-        btnMystery.textContent = mysteryMode ? 'ACTIVO' : 'DESACTIVADO';
-        btnMystery.className = `switch-btn ${mysteryMode ? 'on' : 'off'}`;
-      }
-
-      const styleLabels = {
-        verso_nombre: 'Verso + Nombre',
-        solo_nombre: 'Solo Nombre',
-        nombre_verso: 'Nombre + Verso'
-      };
       const badge = document.getElementById('cantorStyleBadge');
-      if (badge) badge.textContent = styleLabels[cantorStyle];
-
-      document.getElementById('btnStyleVersoNombre').classList.toggle('active', cantorStyle === 'verso_nombre');
-      document.getElementById('btnStyleSoloNombre').classList.toggle('active', cantorStyle === 'solo_nombre');
-      document.getElementById('btnStyleNombreVerso').classList.toggle('active', cantorStyle === 'nombre_verso');
+      if (badge) badge.textContent = voiceEnabled ? 'Activa' : 'Silenciada';
 
       document.getElementById('btnModeManual').classList.toggle('active', gameMode === 'manual');
       document.getElementById('btnModeAuto').classList.toggle('active', gameMode === 'auto');
@@ -2389,7 +2267,7 @@
       const summaryPill = document.getElementById('topStatusSummaryPill');
       if (summaryPill) {
         const modeTxt = gameMode === 'auto' ? (isAutoPaused ? '⏸️ Pausado' : `⏱️ Cada ${intervalSec.toFixed(1)}s`) : '👆 Manual';
-        const voiceTxt = voiceEnabled ? `🗣️ ${styleLabels[cantorStyle]}` : '🔇 Sin voz';
+        const voiceTxt = voiceEnabled ? '🗣️ Voz IA' : '🔇 Sin voz';
         summaryPill.textContent = `${modeTxt} · ${voiceTxt}`;
       }
 
@@ -2419,7 +2297,7 @@
 
       if (currentIndex < 0 || !deck[currentIndex]) {
         turnLbl.textContent = `🃏 LOTERÍA TRADICIONAL · BARAJA LISTA (0 / ${deck.length})`;
-        cornerEl.textContent = '54';
+        cornerEl.textContent = `0 / ${deck.length}`;
         hint.textContent = 'Toca cualquier parte de la carta o presiona Espacio para empezar';
         body.innerHTML = `
           <div class="start-stage-wrap">
@@ -2430,7 +2308,7 @@
             </div>
             <div class="start-copy">
               <span class="start-kicker">Baraja Tradicional Mexicana · 54 Cartas</span>
-              <div class="start-title">¡Corre y se va corriendo!</div>
+              <div class="start-title">¡Se va y se corre!</div>
               <p class="start-sub">
                 Toca aquí para sacar la primera carta. Abajo tienes las últimas 5 cartas, el verificador de tablas 4×4 y la impresión en Tamaño Carta.
               </p>
@@ -2442,30 +2320,7 @@
 
       const card = deck[currentIndex];
       turnLbl.textContent = `🃏 TURNO #${currentIndex + 1} DE ${deck.length}`;
-
-      if (mysteryMode && !currentCardRevealed) {
-        cornerEl.textContent = '?';
-        hint.textContent = 'Toca la carta para revelar cuál es';
-        body.innerHTML = `
-          <div class="card-art-frame">
-            <div class="card-hidden-back">
-              <div style="font-size:3.4rem;">🃏</div>
-              <div style="font-size:1.35rem; font-weight:900; text-transform:uppercase;">¿Qué carta es?</div>
-              <div style="font-size:0.9rem; font-weight:700; opacity:0.92;">Escucha el verso y búscala en tu tabla 4×4</div>
-            </div>
-          </div>
-          <div class="card-text-panel">
-            <span class="card-deck-tag">🎭 Modo Adivina por el Verso</span>
-            <div class="card-verse-box">«${card.verso}»</div>
-            <button type="button" class="reveal-mystery-btn" onclick="event.stopPropagation(); revealMysteryCard(false);">
-              👁️ Revelar Carta
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      cornerEl.textContent = `#${card.numero}`;
+      cornerEl.textContent = `${currentIndex + 1} / ${deck.length}`;
       hint.textContent = currentIndex >= deck.length - 1
         ? 'Se cantaron las 54 cartas · Abre Menú y Ajustes para barajar una nueva partida'
         : 'Toca la carta o presiona Espacio para sacar la siguiente';
@@ -2475,9 +2330,8 @@
           <img class="card-art-img" src="${card.archivo}" alt="Carta ${card.numero}: ${card.nombre}" />
         </div>
         <div class="card-text-panel">
-          <span class="card-deck-tag">Carta No. ${card.numero} · Baraja Clásica</span>
+          <div class="card-number-box"># ${card.id}</div>
           <div class="card-name-giant">${card.nombre}</div>
-          ${showVerseOnCard ? `<div class="card-verse-box">«${card.verso}»</div>` : ''}
         </div>
       `;
     }
@@ -2499,27 +2353,13 @@
       track.innerHTML = lastFive.map((c, idx) => {
         const turnNum = history.length - idx;
         const isLatest = idx === 0;
-        const hideLatest = isLatest && mysteryMode && !currentCardRevealed;
-        if (hideLatest) {
-          return `
-            <div class="mini-past-card is-latest">
-              <div class="mini-thumb-img" style="display:flex;align-items:center;justify-content:center;background:#991b1b;color:#fde68a;font-weight:900;">?</div>
-              <div class="mini-past-meta">
-                <div class="mini-turn-row">
-                  <span class="mini-turn-badge">Turno #${turnNum}</span>
-                </div>
-                <span class="mini-card-name">Por revelar…</span>
-              </div>
-            </div>
-          `;
-        }
         return `
           <div class="mini-past-card ${isLatest ? 'is-latest' : ''}">
             <img class="mini-thumb-img" src="${c.archivo}" alt="${c.nombre}" />
             <div class="mini-past-meta">
               <div class="mini-turn-row">
                 <span class="mini-turn-badge">Turno #${turnNum}</span>
-                <span class="mini-card-num">No. ${c.numero}</span>
+                <span class="mini-card-num">#${c.id}</span>
               </div>
               <span class="mini-card-name">${c.nombre}</span>
             </div>
