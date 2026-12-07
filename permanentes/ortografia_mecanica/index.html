@@ -399,12 +399,17 @@
       position: relative;
     }
 
+    .arena.arena-m10 {
+      grid-template-columns: 1.8fr 0.62fr;
+    }
+
     .panel-left, .panel-right {
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 0.65rem;
       width: 100%;
+      min-width: 0;
     }
 
     .panel-left {
@@ -430,6 +435,8 @@
       gap: 0.45rem;
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.04);
       line-height: 1.45;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .word-visual-card {
@@ -1185,6 +1192,9 @@
 
     function speakActiveModuleKaraoke(btn) {
       if (!window.AulaTTS) return false;
+      const arenaEl = document.querySelector('.arena');
+      if (arenaEl) arenaEl.classList.toggle('arena-m10', currentModule === 10);
+
       switch (currentModule) {
         case 1:
         case 2:
@@ -2379,6 +2389,9 @@
         : '';
       badge.textContent = `Módulo ${currentModule}${projLabel}`;
 
+      const arenaEl = document.querySelector('.arena');
+      if (arenaEl) arenaEl.classList.toggle('arena-m10', currentModule === 10);
+
       switch (currentModule) {
         case 1: renderM1_M2_M3('m1', DATA_M1, 'Destrabador de la "L" (bl, cl, fl, gl, pl, tl)', ['bl', 'cl', 'fl', 'gl', 'pl', 'tl']); break;
         case 2: renderM1_M2_M3('m2', DATA_M2, 'Destrabador de la "R" (br, cr, dr, fr, gr, pr, tr)', ['br', 'cr', 'dr', 'fr', 'gr', 'pr', 'tr']); break;
@@ -3395,7 +3408,7 @@
           Arrastra <b class="bicolor-punct">,</b> , la letra <b>y</b> y el <b class="bicolor-punct">.</b> entre las palabras donde correspondan.
           <span style="color:#1d4ed8;">(Si te equivocas, toca el símbolo colocado para regresarlo):</span>
         </div>
-        <div class="prompt-box" id="m10-sentence-box" style="font-size: 1.42rem; line-height: 2.0; justify-content: center;"></div>
+        <div class="prompt-box" id="m10-sentence-box" style="font-size: 1.28rem; line-height: 1.9; justify-content: center;"></div>
         <div style="display:flex; gap:0.65rem; justify-content:center; flex-wrap:wrap;">
           <button class="btn btn-amber" onclick="speakM10List(this)">🔊 Escuchar Lista</button>
           <button class="btn btn-secondary" onclick="resetM10()">🔄 Limpiar Todo</button>
