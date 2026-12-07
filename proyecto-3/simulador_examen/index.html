@@ -167,6 +167,12 @@
 
     const AULA_PROGRESS_KEY = 'aula3a_pp_progress_v1';
     const PROJ_KEY = 'p3';
+    const DEFAULT_EXAM_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyQx31REZROV2QA4V-w3tTmhV6LBGNInasPbPRmmGxUbQjfrGfWw94joSm1ChO_CtL8/exec';
+    const EXAM_SCORES_KEY = 'aula3a_exam_scores_v1';
+    const STUDENT_NAME_KEY = 'aula3a_student_name';
+    let studentFullName = '';
+    let examStartedAt = 0;
+    let scoreSubmittedThisRun = false;
     const REQUIRED_PPS = [
       { id: 'simulador_sistema_locomotor', title: '🦴 El Cuerpo Humano (Sistema Locomotor)', href: '../simulador_sistema_locomotor/index.html' },
       { id: 'semaforo_decisiones_riesgos', title: '🚦 Semáforo de Decisiones (Prevención)', href: '../semaforo_decisiones_riesgos/index.html' },
@@ -437,7 +443,47 @@
 
     function unlockAsTeacher() {
       teacherBypass = true;
-      startExam();
+      renderNamePrompt();
+    }
+
+    function renderNamePrompt() {
+      document.getElementById('hudRow').style.display = 'none';
+      document.getElementById('btnResetRun').style.display = 'none';
+      document.getElementById('pillProgress').textContent = '👤 Registro de alumno';
+      let savedName = '';
+      try { savedName = (localStorage.getItem(STUDENT_NAME_KEY) || '').trim(); } catch (e) {}
+      document.getElementById('stageContainer').innerHTML = `
+        <div style="max-width:560px; margin:0.5rem auto;">
+          <h2 class="stage-prompt" style="margin-bottom:0.4rem;">📝 Antes de iniciar el Simulador · Proyecto 3</h2>
+          <p style="font-size:0.96rem; color:#475569; margin-bottom:1rem;">Escribe tu <strong>nombre completo</strong> (nombre y apellidos) para guardar tu calificación y que el maestro vea tu resultado:</p>
+          <form id="nameGateForm" style="display:grid; gap:0.75rem;">
+            <input id="studentFullNameInput" type="text" autocomplete="name" value="${savedName.replace(/"/g, '&quot;')}" placeholder="Ejemplo: Sofía Martínez López" style="width:100%; padding:0.85rem 1rem; border-radius:12px; border:2px solid #94a3b8; font-size:1.05rem; font-weight:700; color:#0f172a;" required />
+            <div id="nameGateErr" style="display:none; color:#b91c1c; font-weight:700; font-size:0.9rem;"></div>
+            <div class="stage-footer" style="margin-top:0.25rem;">
+              <button type="submit" class="btn-primary">🚀 Comenzar Simulador</button>
+              <a class="btn-nav" href="../../index.html" style="background:#334155;">⬅ Volver al Portal</a>
+            </div>
+          </form>
+        </div>
+      `;
+      const form = document.getElementById('nameGateForm');
+      const inp = document.getElementById('studentFullNameInput');
+      const err = document.getElementById('nameGateErr');
+      if (inp) inp.focus();
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const clean = (inp.value || '').trim().replace(/\s+/g, ' ');
+        const words = clean.split(' ').filter(Boolean);
+        if (words.length < 2 || clean.length < 5) {
+          err.textContent = '⚠️ Por favor escribe tu nombre completo (nombre y al menos un apellido).';
+          err.style.display = 'block';
+          inp.focus();
+          return;
+        }
+        studentFullName = clean;
+        try { localStorage.setItem(STUDENT_NAME_KEY, clean); } catch (ex) {}
+        startExam();
+      });
     }
 
     function checkUnlockAndStart() {
@@ -477,10 +523,20 @@
         `;
         return;
       }
+      if (!studentFullName) {
+        renderNamePrompt();
+        return;
+      }
       startExam();
     }
 
     function startExam() {
+      if (!studentFullName) {
+        renderNamePrompt();
+        return;
+      }
+      examStartedAt = Date.now();
+      scoreSubmittedThisRun = false;
       deck = buildDynamicExamQuestions();
       idx = 0;
       answersState = deck.map(q => ({
@@ -945,6 +1001,62 @@
       draw();
     }
 
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    async function sendExamScoreToCloud(earnedPts, totalPts, pct, campoStats) {
+      if (scoreSubmittedThisRun) return;
+      scoreSubmittedThisRun = true;
+      const elapsedSec = examStartedAt ? Math.max(1, Math.round((Date.now() - examStartedAt) / 1000)) : 0;
+      const tiempoStr = formatDuration(elapsedSec);
+      const desglose = Object.entries(campoStats).map(([c, s]) => `${c}: ${s.ok}/${s.total}`).join(' | ');
+      const payload = {
+        tipo: 'simulador_examen',
+        fecha: new Date().toLocaleString('es-MX'),
+        nombre: studentFullName || 'Alumno sin nombre',
+        nivelId: 'Examen P3',
+        nivelTitulo: 'Simulador Examen · Proyecto 3',
+        mundo: 'Proyecto 3',
+        huesosTotales: pct,
+        huesosBase: earnedPts,
+        vidasBonus: totalPts,
+        tiempoStr,
+        dificultadNombre: `${pct}% (${earnedPts}/${totalPts}) · ${desglose}`
+      };
+      try {
+        const list = JSON.parse(localStorage.getItem(EXAM_SCORES_KEY) || '[]');
+        list.push(payload);
+        localStorage.setItem(EXAM_SCORES_KEY, JSON.stringify(list.slice(-100)));
+      } catch (e) {}
+
+      const statusEl = document.getElementById('examCloudStatus');
+      try {
+        await fetch(DEFAULT_EXAM_SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (statusEl) {
+          statusEl.style.background = '#ecfdf5';
+          statusEl.style.borderColor = '#10b981';
+          statusEl.style.color = '#065f46';
+          statusEl.innerHTML = `✅ Calificación de <strong>${studentFullName}</strong> guardada en el registro del maestro (${tiempoStr}).`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.background = '#fffbeb';
+          statusEl.style.borderColor = '#f59e0b';
+          statusEl.style.color = '#92400e';
+          statusEl.innerHTML = `📱 Resultado de <strong>${studentFullName}</strong> guardado en este dispositivo (sin conexión a internet).`;
+        }
+      }
+    }
+
     function renderSummary() {
       const totalPts = getTotalMax(), earnedPts = getTotalEarned();
       const pct = Math.round((earnedPts / totalPts) * 100);
@@ -958,15 +1070,18 @@
       playSfx('win');
       document.getElementById('stageContainer').innerHTML = `
         <h2 class="stage-prompt">🏆 Boleta del Simulador Sumativo · Proyecto 3</h2>
-        <p style="font-size:1.05rem; color:#334155; margin-bottom:0.85rem;">Obtuviste <strong>${earnedPts} de ${totalPts} aciertos</strong> en esta corrida (<strong>${pct}%</strong>). Mejor calificación guardada: <strong>${saved.bestPct}%</strong>.</p>
+        <p style="font-size:1.05rem; color:#334155; margin-bottom:0.65rem;">Alumno: <strong>${studentFullName}</strong> · Obtuviste <strong>${earnedPts} de ${totalPts} aciertos</strong> en esta corrida (<strong>${pct}%</strong>). Mejor calificación guardada: <strong>${saved.bestPct}%</strong>.</p>
+        <div id="examCloudStatus" style="margin-bottom:0.85rem; padding:0.65rem 0.9rem; border-radius:12px; border:2px solid #93c5fd; background:#eff6ff; color:#1e40af; font-weight:700; font-size:0.92rem;">☁️ Guardando calificación en el registro del maestro...</div>
         <div class="campos-grid">
           ${Object.entries(campoStats).map(([campo, s]) => `<div class="campo-box"><h4>${campo}</h4><p style="font-weight:900; font-size:1.15rem; color:${s.ok === s.total ? '#059669' : '#d97706'}; margin-top:0.25rem;">${s.ok} / ${s.total} aciertos</p></div>`).join('')}
         </div>
         <div class="stage-footer">
           <button type="button" class="btn-primary" onclick="startExam()">🔄 Iniciar Nueva Corrida desde 0 (Nuevos números)</button>
+          <button type="button" class="btn-nav" style="background:#0f766e;" onclick="renderNamePrompt()">👤 Cambiar alumno</button>
           <a class="btn-nav" href="../../index.html" style="background:#334155;">⬅ Volver al Portal</a>
         </div>
       `;
+      sendExamScoreToCloud(earnedPts, totalPts, pct, campoStats);
     }
 
     initUiClickSfx();
