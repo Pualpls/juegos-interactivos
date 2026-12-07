@@ -149,6 +149,7 @@
         <span class="pill-progress" id="pillProgress">Verificando...</span>
         <button type="button" class="btn-nav btn-reset-run" id="btnResetRun" style="display:none;" onclick="startExam()">🔄 Reiniciar desde 0 (Nuevos datos)</button>
         <button type="button" class="btn-sound" id="btnSound" onclick="toggleSound()">🔊 Sonido</button>
+        <button type="button" class="btn-nav" id="btnTeacherScores" onclick="openTeacherScoresGate()" title="Tablero docente de calificaciones" style="background:rgba(15,23,42,0.08); color:#64748b; padding:0.42rem 0.65rem; font-size:0.85rem;">📊</button>
       </div>
     </div>
 
@@ -454,8 +455,10 @@
       try { savedName = (localStorage.getItem(STUDENT_NAME_KEY) || '').trim(); } catch (e) {}
       document.getElementById('stageContainer').innerHTML = `
         <div style="max-width:560px; margin:0.5rem auto;">
-          <h2 class="stage-prompt" style="margin-bottom:0.4rem;">📝 Antes de iniciar el Simulador · Proyecto 3</h2>
-          <p style="font-size:0.96rem; color:#475569; margin-bottom:1rem;">Escribe tu <strong>nombre completo</strong> (nombre y apellidos) para guardar tu calificación y que el maestro vea tu resultado:</p>
+          <div class="stage-prompt" style="margin-bottom:0.85rem;">
+            <div style="font-size:1.25rem; font-weight:900; margin-bottom:0.35rem;">📝 Antes de iniciar el Simulador · Proyecto 3</div>
+            <div style="font-size:0.96rem; font-weight:600; color:#475569;">Escribe tu nombre completo (nombre y apellidos) para guardar tu calificación y que el maestro vea tu resultado.</div>
+          </div>
           <form id="nameGateForm" style="display:grid; gap:0.75rem;">
             <input id="studentFullNameInput" type="text" autocomplete="name" value="${savedName.replace(/"/g, '&quot;')}" placeholder="Ejemplo: Sofía Martínez López" style="width:100%; padding:0.85rem 1rem; border-radius:12px; border:2px solid #94a3b8; font-size:1.05rem; font-weight:700; color:#0f172a;" required />
             <div id="nameGateErr" style="display:none; color:#b91c1c; font-weight:700; font-size:0.9rem;"></div>
@@ -1082,6 +1085,183 @@
         </div>
       `;
       sendExamScoreToCloud(earnedPts, totalPts, pct, campoStats);
+    }
+
+    function openTeacherScoresGate() {
+      let unlocked = teacherBypass;
+      try {
+        if (sessionStorage.getItem('aula3a_exam_proj_unlocked_1702') === '1') unlocked = true;
+      } catch (e) {}
+      if (!unlocked) {
+        const pin = window.prompt('🔒 Acceso Docente · Ingresa el NIP para ver los resultados registrados:');
+        if (pin === null) return;
+        if (pin.trim() !== '1702') {
+          alert('NIP incorrecto.');
+          return;
+        }
+        try { sessionStorage.setItem('aula3a_exam_proj_unlocked_1702', '1'); } catch (e) {}
+      }
+      openTeacherScoresModal();
+    }
+
+    function fetchScoresJsonp(sheetUrl) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'examScoresCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 8000);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) {}
+          const s = document.getElementById(cbName);
+          if (s) s.remove();
+        }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        const sep = sheetUrl.includes('?') ? '&' : '?';
+        const s = document.createElement('script');
+        s.id = cbName;
+        s.src = `${sheetUrl}${sep}action=list&callback=${cbName}&_t=${Date.now()}`;
+        s.onerror = () => { cleanup(); reject(new Error('jsonp_err')); };
+        document.head.appendChild(s);
+      });
+    }
+
+    let cachedTeacherRows = [];
+    async function loadTeacherScoresData() {
+      const statusEl = document.getElementById('tsStatus');
+      if (statusEl) statusEl.textContent = '☁️ Consultando registros en la nube...';
+      let cloudRows = [];
+      try {
+        const sep = DEFAULT_EXAM_SHEET_URL.includes('?') ? '&' : '?';
+        const url = `${DEFAULT_EXAM_SHEET_URL}${sep}action=list&_t=${Date.now()}`;
+        let payload = null;
+        try {
+          const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (resp && resp.ok) payload = await resp.json();
+        } catch (err) {
+          payload = await fetchScoresJsonp(DEFAULT_EXAM_SHEET_URL);
+        }
+        if (payload && Array.isArray(payload.records)) {
+          cloudRows = payload.records.map(r => ({
+            fecha: r.fecha || '',
+            nombre: r.nombre || '',
+            nivelId: String(r.nivelId || ''),
+            pct: Number(r.huesosTotales ?? r.totalBones ?? 0),
+            aciertos: Number(r.huesosBase ?? r.baseBones ?? 0),
+            total: Number(r.vidasBonus ?? r.extraBones ?? 0),
+            tiempo: r.tiempoStr || r.timeFormatted || '',
+            detalle: r.dificultadNombre || r.dificultad || '',
+            origen: '☁️ Nube'
+          }));
+        }
+      } catch (e) {}
+
+      let localRows = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(EXAM_SCORES_KEY) || '[]');
+        localRows = raw.map(r => ({
+          fecha: r.fecha || '',
+          nombre: r.nombre || '',
+          nivelId: String(r.nivelId || ''),
+          pct: Number(r.huesosTotales || 0),
+          aciertos: Number(r.huesosBase || 0),
+          total: Number(r.vidasBonus || 0),
+          tiempo: r.tiempoStr || '',
+          detalle: r.dificultadNombre || '',
+          origen: '📱 Local'
+        }));
+      } catch (e) {}
+
+      const merged = [...cloudRows];
+      localRows.forEach(lr => {
+        const exists = merged.some(cr => cr.nombre === lr.nombre && cr.fecha === lr.fecha && cr.aciertos === lr.aciertos);
+        if (!exists) merged.push(lr);
+      });
+      cachedTeacherRows = merged.filter(r => r.nivelId.toLowerCase().includes('examen'));
+      renderTeacherScoresTable();
+      if (statusEl) {
+        statusEl.textContent = cloudRows.length > 0
+          ? `☁️ Conectado (${cachedTeacherRows.length} registros de examen)`
+          : `📱 Mostrando caché local (${cachedTeacherRows.length} registros)`;
+      }
+    }
+
+    function renderTeacherScoresTable() {
+      const tbody = document.getElementById('tsTableBody');
+      const onlyThis = document.getElementById('tsFilterProj')?.checked;
+      if (!tbody) return;
+      const rows = (onlyThis ? cachedTeacherRows.filter(r => r.nivelId === 'Examen P3') : cachedTeacherRows).slice().reverse();
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="padding:1rem; text-align:center; color:#64748b;">Aún no hay exámenes registrados.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+          <td style="padding:0.55rem 0.6rem; font-weight:800; color:#0f172a;">${r.nombre}</td>
+          <td style="padding:0.55rem 0.6rem; font-weight:800; color:${r.pct >= 70 ? '#059669' : '#d97706'};">${r.aciertos}/${r.total} (${r.pct}%)</td>
+          <td style="padding:0.55rem 0.6rem; color:#334155;">${r.tiempo || '—'}</td>
+          <td style="padding:0.55rem 0.6rem; font-size:0.8rem; color:#475569;">${r.detalle || r.nivelId}</td>
+          <td style="padding:0.55rem 0.6rem; font-size:0.78rem; color:#64748b;">${r.fecha}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportTeacherScoresCsv() {
+      const onlyThis = document.getElementById('tsFilterProj')?.checked;
+      const rows = (onlyThis ? cachedTeacherRows.filter(r => r.nivelId === 'Examen P3') : cachedTeacherRows);
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [['Alumno', 'Proyecto', 'Aciertos', 'Total', 'Porcentaje', 'Tiempo', 'Detalle', 'Fecha'].join(',')]
+        .concat(rows.map(r => [esc(r.nombre), esc(r.nivelId), r.aciertos, r.total, r.pct + '%', esc(r.tiempo), esc(r.detalle), esc(r.fecha)].join(',')))
+        .join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'resultados_simulador_p3.csv';
+      a.click();
+    }
+
+    function openTeacherScoresModal() {
+      let modal = document.getElementById('teacherScoresModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'teacherScoresModal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; display:flex; align-items:center; justify-content:center; padding:1rem;';
+        modal.innerHTML = `
+          <div style="background:#fff; width:100%; max-width:920px; max-height:88vh; border-radius:20px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+            <div style="background:#1e3a8a; color:#fff; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0; font-size:1.15rem; font-weight:900;">📊 Tablero Docente · Resultados del Simulador</h3>
+                <div id="tsStatus" style="font-size:0.82rem; color:#bfdbfe; margin-top:0.15rem;">Cargando...</div>
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <button type="button" onclick="loadTeacherScoresData()" style="background:#3b82f6; color:#fff; border:none; border-radius:10px; padding:0.45rem 0.75rem; font-weight:800; cursor:pointer;">🔄 Actualizar</button>
+                <button type="button" onclick="exportTeacherScoresCsv()" style="background:#10b981; color:#fff; border:none; border-radius:10px; padding:0.45rem 0.75rem; font-weight:800; cursor:pointer;">📥 CSV</button>
+                <button type="button" onclick="document.getElementById('teacherScoresModal').style.display='none'" style="background:rgba(255,255,255,0.18); color:#fff; border:none; border-radius:10px; padding:0.45rem 0.75rem; font-weight:800; cursor:pointer;">✕ Cerrar</button>
+              </div>
+            </div>
+            <div style="padding:0.65rem 1.25rem; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between;">
+              <label style="font-size:0.88rem; font-weight:700; color:#334155; display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                <input type="checkbox" id="tsFilterProj" checked onchange="renderTeacherScoresTable()"> Mostrar solo Proyecto 3
+              </label>
+            </div>
+            <div style="overflow:auto; flex:1;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+                <thead style="background:#f1f5f9; position:sticky; top:0;">
+                  <tr style="text-align:left; color:#334155;">
+                    <th style="padding:0.6rem;">Alumno</th>
+                    <th style="padding:0.6rem;">Resultado</th>
+                    <th style="padding:0.6rem;">Tiempo</th>
+                    <th style="padding:0.6rem;">Desglose</th>
+                    <th style="padding:0.6rem;">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="tsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      modal.style.display = 'flex';
+      loadTeacherScoresData();
     }
 
     initUiClickSfx();
