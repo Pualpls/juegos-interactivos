@@ -2116,14 +2116,15 @@
           <button type="button" class="proj-info-close" onclick="closeProjectInfoModal()">✕ Cerrar</button>
         </div>
         <div class="proj-slide-tabs" role="tablist">
-          <button type="button" class="proj-slide-tab active" id="piTab0" onclick="switchProjectInfoSlide(0)">📄 Hoja 1 · Información y Productos Parciales</button>
-          <button type="button" class="proj-slide-tab" id="piTab1" onclick="switchProjectInfoSlide(1)">📚 Hoja 2 · Contenidos y PDA</button>
+          <button type="button" class="proj-slide-tab" id="piTabPaisaje" onclick="switchProjectInfoSlide(0)" style="display:none;">🗺️ Paisaje de Aprendizaje</button>
+          <button type="button" class="proj-slide-tab active" id="piTab0" onclick="switchProjectInfoSlide(hasPaisajeSlide() ? 1 : 0)">📄 Hoja 1 · Información y Productos Parciales</button>
+          <button type="button" class="proj-slide-tab" id="piTab1" onclick="switchProjectInfoSlide(hasPaisajeSlide() ? 2 : 1)">📚 Hoja 2 · Contenidos y PDA</button>
         </div>
         <div class="proj-info-body" id="projInfoBody"></div>
         <div class="proj-info-footer">
-          <button type="button" class="pi-nav-btn" id="piPrevBtn" onclick="switchProjectInfoSlide(0)">⬅ Hoja 1</button>
+          <button type="button" class="pi-nav-btn" id="piPrevBtn" onclick="stepProjectInfoSlide(-1)">⬅ Anterior</button>
           <span id="piSlideIndicator" style="font-size: 0.82rem; font-weight: 700; color: #475569;">Diapositiva 1 de 2</span>
-          <button type="button" class="pi-nav-btn" id="piNextBtn" onclick="switchProjectInfoSlide(1)">Hoja 2 ➔</button>
+          <button type="button" class="pi-nav-btn" id="piNextBtn" onclick="stepProjectInfoSlide(1)">Siguiente ➔</button>
         </div>
       </div>
     </div>
@@ -2349,6 +2350,7 @@
       p4: {
         badge: 'Proyecto 4 · Diciembre 2026 · 3° "A"',
         title: 'Instructivos, juguetes reciclados y piñatas',
+        paisajeImg: 'proyecto-4/paisaje_aprendizaje.png',
         grado: '3° "A"',
         mes: 'Diciembre 2026 (30 Nov al 18 Dic)',
         metodologia: 'Proyecto integrador (Fase 4 - NEM)',
@@ -2482,6 +2484,7 @@
       p3: {
         badge: 'Proyecto 3 · Noviembre 2026 · 3° "A"',
         title: 'Cuidado de la salud, mi cuerpo y prevención en invierno',
+        paisajeImg: 'proyecto-3/paisaje_aprendizaje.png',
         grado: '3° "A"',
         mes: 'Noviembre 2026 (03 al 27 Nov)',
         metodologia: 'Proyecto integrador (Fase 4 - NEM)',
@@ -2645,17 +2648,30 @@
       if (modal) modal.classList.remove('open');
     }
 
+    function hasPaisajeSlide() {
+      const data = PROJECT_INFO_DATA[currentProjectInfoKey];
+      return Boolean(data && data.paisajeImg);
+    }
+
     function switchProjectInfoSlide(idx) {
-      currentProjectInfoSlide = idx === 1 ? 1 : 0;
+      const maxIdx = hasPaisajeSlide() ? 2 : 1;
+      currentProjectInfoSlide = Math.max(0, Math.min(maxIdx, idx));
       renderProjectInfoSlide();
+    }
+
+    function stepProjectInfoSlide(delta) {
+      switchProjectInfoSlide(currentProjectInfoSlide + delta);
     }
 
     function renderProjectInfoSlide() {
       const data = PROJECT_INFO_DATA[currentProjectInfoKey];
       if (!data) return;
+      const hasPaisaje = Boolean(data.paisajeImg);
+      const totalSlides = hasPaisaje ? 3 : 2;
       const badgeEl = document.getElementById('projInfoBadge');
       const titleEl = document.getElementById('projInfoTitle');
       const bodyEl = document.getElementById('projInfoBody');
+      const tabPaisaje = document.getElementById('piTabPaisaje');
       const tab0 = document.getElementById('piTab0');
       const tab1 = document.getElementById('piTab1');
       const prevBtn = document.getElementById('piPrevBtn');
@@ -2664,14 +2680,32 @@
 
       if (badgeEl) badgeEl.textContent = data.badge;
       if (titleEl) titleEl.textContent = data.title;
-      if (tab0) tab0.classList.toggle('active', currentProjectInfoSlide === 0);
-      if (tab1) tab1.classList.toggle('active', currentProjectInfoSlide === 1);
+      if (tabPaisaje) {
+        tabPaisaje.style.display = hasPaisaje ? '' : 'none';
+        tabPaisaje.classList.toggle('active', hasPaisaje && currentProjectInfoSlide === 0);
+      }
+      const infoSlideIdx = hasPaisaje ? 1 : 0;
+      const pdaSlideIdx = hasPaisaje ? 2 : 1;
+      if (tab0) tab0.classList.toggle('active', currentProjectInfoSlide === infoSlideIdx);
+      if (tab1) tab1.classList.toggle('active', currentProjectInfoSlide === pdaSlideIdx);
       if (prevBtn) prevBtn.disabled = currentProjectInfoSlide === 0;
-      if (nextBtn) nextBtn.disabled = currentProjectInfoSlide === 1;
-      if (indEl) indEl.textContent = `Diapositiva ${currentProjectInfoSlide + 1} de 2`;
+      if (nextBtn) nextBtn.disabled = currentProjectInfoSlide === (totalSlides - 1);
+      if (indEl) indEl.textContent = `Diapositiva ${currentProjectInfoSlide + 1} de ${totalSlides}`;
 
       if (!bodyEl) return;
-      if (currentProjectInfoSlide === 0) {
+      if (hasPaisaje && currentProjectInfoSlide === 0) {
+        bodyEl.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:0.75rem; align-items:center;">
+            <div style="width:100%; border-radius:14px; overflow:hidden; border:2px solid #cbd5e1; box-shadow:0 8px 24px rgba(15,23,42,0.12); background:#f8fafc;">
+              <img src="${data.paisajeImg}" alt="Paisaje de Aprendizaje - ${data.title}" style="width:100%; height:auto; display:block;">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:space-between; align-items:center; width:100%; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.6rem 0.85rem;">
+              <span style="font-size:0.84rem; color:#475569; font-weight:600;">🗺️ Recorrido visual de los Productos Parciales y estaciones opcionales del proyecto.</span>
+              <a href="${data.paisajeImg}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:0.35rem; background:#2563eb; color:#ffffff; text-decoration:none; font-weight:700; font-size:0.82rem; padding:0.42rem 0.85rem; border-radius:8px;">🔍 Abrir en pantalla completa</a>
+            </div>
+          </div>
+        `;
+      } else if (currentProjectInfoSlide === infoSlideIdx) {
         bodyEl.innerHTML = `
           <div class="pi-meta-grid">
             <div class="pi-meta-box"><div class="pi-meta-lbl">Grado</div><div class="pi-meta-val">${data.grado}</div></div>
