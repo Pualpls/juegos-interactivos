@@ -322,6 +322,25 @@
       flex-shrink: 0;
     }
 
+    .mod-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .mod-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      padding: 2px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.07);
+    }
+
     /* VISTA DE ARENA DE JUEGO (PROPORCIÓN ~2:1 HORIZONTAL) */
     #game-view {
       width: 100%;
@@ -843,15 +862,15 @@
         </div>
         <div class="module-list">
           <button class="mod-btn" onclick="openModule(1)">
-            <div><span class="mod-num">M1</span>Destrabador de la "L" (bl, cl, fl, gl, pl, tl)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/ref_plato.webp" alt="Plato" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M1</span>Destrabador de la "L" (bl, cl, fl, gl, pl, tl)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(2)">
-            <div><span class="mod-num">M2</span>Destrabador de la "R" (br, cr, dr, fr, gr, pr, tr)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/ref_tren.webp" alt="Tren" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M2</span>Destrabador de la "R" (br, cr, dr, fr, gr, pr, tr)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(3)">
-            <div><span class="mod-num">M3</span>Sílabas Inversas (es/se, al/la, ar/ra, in/ni)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/ref_arbol.webp" alt="Árbol" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M3</span>Sílabas Inversas (es/se, al/la, ar/ra, in/ni)</div></div>
             <span>▶</span>
           </button>
         </div>
@@ -871,15 +890,15 @@
         </div>
         <div class="module-list">
           <button class="mod-btn" onclick="openModule(4)">
-            <div><span class="mod-num">M4</span>Tarjetas Espaciadoras (Separar palabras)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m4_espaciador.webp" alt="Espaciador" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M4</span>Tarjetas Espaciadoras (Separar palabras)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(5)">
-            <div><span class="mod-num">M5</span>Pegamento de Palabras (Unir sílabas)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m5_pegamento.webp" alt="Pegamento" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M5</span>Pegamento de Palabras (Unir sílabas)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(6)">
-            <div><span class="mod-num">M6</span>Conectores Lógicos (Unir ideas con sentido)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m6_conectores.webp" alt="Conectores" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M6</span>Conectores Lógicos (Unir ideas con sentido)</div></div>
             <span>▶</span>
           </button>
         </div>
@@ -899,19 +918,19 @@
         </div>
         <div class="module-list">
           <button class="mod-btn" onclick="openModule(7)">
-            <div><span class="mod-num">M7</span>Cortar la "y" Repetitiva (Coma y Punto)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m7_cortar_y.webp" alt="Cortar y" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M7</span>Cortar la "y" Repetitiva (Coma y Punto)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(8)">
-            <div><span class="mod-num">M8</span>Borrador del Punto Falso Intruso</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m8_borrador_punto.webp" alt="Borrador" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M8</span>Borrador del Punto Falso Intruso</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(9)">
-            <div><span class="mod-num">M9</span>Teatro de Signos (¿? e ¡!)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m9_teatro_signos.webp" alt="Signos" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M9</span>Teatro de Signos (¿? e ¡!)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(10)">
-            <div><span class="mod-num">M10</span>Coma, "y" y Punto en Enumeraciones</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m10_enumeraciones.webp" alt="Enumeraciones" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M10</span>Coma, "y" y Punto en Enumeraciones</div></div>
             <span>▶</span>
           </button>
         </div>
@@ -931,11 +950,11 @@
         </div>
         <div class="module-list">
           <button class="mod-btn" onclick="openModule(11)">
-            <div><span class="mod-num">M11</span>Mayúsculas y Minúsculas (Palabras y Oraciones)</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/mod_m11_mayusculas.webp" alt="Mayúsculas" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M11</span>Mayúsculas y Minúsculas (Palabras y Oraciones)</div></div>
             <span>▶</span>
           </button>
           <button class="mod-btn" onclick="openModule(12)">
-            <div><span class="mod-num">M12</span>Letras Espejo (b/d, p/q) y Ortografía</div>
+            <div class="mod-btn-main"><img src="./recursos_juego/apoyo_letras_espejo_bd.webp" alt="Letras espejo" class="mod-thumb" loading="lazy" onerror="this.style.display='none'"><div><span class="mod-num">M12</span>Letras Espejo (b/d, p/q) y Ortografía</div></div>
             <span>▶</span>
           </button>
         </div>

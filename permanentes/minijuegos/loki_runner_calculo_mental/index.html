@@ -573,6 +573,25 @@
       border-bottom-left-radius: 0.75rem;
     }
 
+    .level-header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding-right: 2.3rem;
+    }
+
+    .level-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 2px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
     .level-header h3 {
       font-family: var(--font-display);
       font-size: 1.02rem;
@@ -580,7 +599,6 @@
       line-height: 1.22;
       margin-top: 0.15rem;
       margin-bottom: 0.15rem;
-      padding-right: 2.2rem;
     }
 
     .level-strategy-tag {
@@ -5638,20 +5656,45 @@
       header.innerHTML = `<h3><span>${wInfo.name}</span> <span class="world-count-tag">${wInfo.tag} ${gradeSwitchBtn}</span></h3>`;
       container.appendChild(header);
 
+        function getLevelRefImage(strat) {
+          const txt = `${strat.title || ''} ${strat.tag || ''} ${strat.sample || ''}`.toLowerCase();
+          if (strat.world === 4 || strat.sisatGrade) {
+            if (/doble|x2|×\s*2/.test(txt)) return './recursos/niveles/ref_dobles.webp';
+            if (/mitad|÷|entre|fracci/.test(txt)) return './recursos/niveles/ref_mitades.webp';
+            if (/×|x\s*10|multipl|tabla/.test(txt)) return './recursos/niveles/ref_multiplicar.webp';
+            if (/100|1000|falta|complement/.test(txt)) return './recursos/niveles/ref_complemento100.webp';
+            if (/rest|\-|−/.test(txt)) return './recursos/niveles/ref_restar10.webp';
+            if (/sum|\+/.test(txt)) return './recursos/niveles/ref_sumar10.webp';
+            return './recursos/niveles/ref_sisat.webp';
+          }
+          if (/doble/.test(txt)) return './recursos/niveles/ref_dobles.webp';
+          if (/mitad/.test(txt)) return './recursos/niveles/ref_mitades.webp';
+          if (/\+9|\-9|−9|\+11|\-11|truco/.test(txt)) return './recursos/niveles/ref_truco9.webp';
+          if (/100|falta|complement/.test(txt)) return './recursos/niveles/ref_complemento100.webp';
+          if (/×|multipl|x10|tabla/.test(txt)) return './recursos/niveles/ref_multiplicar.webp';
+          if (/puente|mixt|serie|secuenc/.test(txt)) return './recursos/niveles/ref_puente.webp';
+          if (/rest|\-|−/.test(txt)) return './recursos/niveles/ref_restar10.webp';
+          return './recursos/niveles/ref_sumar10.webp';
+        }
+
         strats.forEach(strat => {
           const stars = gameState.userStars[strat.id] || 0;
           const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
           const displayNum = strat.displayNum || strat.id;
           const badgeLabel = strat.sisatGrade ? `${strat.sisatGrade}° · #${displayNum}` : `#${displayNum}`;
+          const refImg = getLevelRefImage(strat);
 
           const card = document.createElement('div');
           card.className = 'level-card' + (strat.id === 6 || strat.id === 21 || strat.id === 31 || strat.displayNum === 11 ? ' featured' : '');
           card.onclick = () => openTutorialModal(strat.id);
           card.innerHTML = `
             <div class="level-badge-num">${badgeLabel}</div>
-            <div class="level-header">
-              <span class="level-strategy-tag">${strat.tag}</span>
-              <h3>${strat.title}</h3>
+            <div class="level-header-row">
+              <img src="${refImg}" alt="${strat.tag}" class="level-thumb" loading="lazy" onerror="this.style.display='none'">
+              <div class="level-header">
+                <span class="level-strategy-tag">${strat.tag}</span>
+                <h3>${strat.title}</h3>
+              </div>
             </div>
             <div class="level-formula-preview">
               <span class="badge-ex">EJ</span>
@@ -5994,7 +6037,11 @@
       if (animFrameId) cancelAnimationFrame(animFrameId);
       lastFrameTime = performance.now();
       animFrameId = requestAnimationFrame(gameLoop);
-      runStartCountdown();
+      runStartCountdown(() => {
+        if (gameState.voiceSpeechEnabled && gameState.currentProblem) {
+          speakProblem(gameState.currentProblem.text);
+        }
+      });
     }
 
     function resetTrack() {
@@ -6066,7 +6113,7 @@
       }
       mathEl.textContent = displayText;
 
-      if (gameState.voiceSpeechEnabled) {
+      if (gameState.voiceSpeechEnabled && !gameState.countdownActive) {
         speakProblem(prob.text);
       }
 
