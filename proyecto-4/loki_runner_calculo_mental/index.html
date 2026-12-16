@@ -741,6 +741,60 @@
       color: #ffffff;
     }
 
+    /* Overlay de conteo regresivo 3 - 2 - 1 al iniciar partida */
+    .start-countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.34) 0%, rgba(15, 23, 42, 0.12) 60%, transparent 100%);
+    }
+
+    .start-countdown-overlay.active {
+      display: flex;
+    }
+
+    .start-countdown-num {
+      font-size: clamp(6.5rem, 19vw, 13rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #fef08a;
+      text-shadow:
+        0 6px 0 #b45309,
+        0 14px 28px rgba(15, 23, 42, 0.65),
+        0 0 36px rgba(250, 204, 21, 0.55);
+      -webkit-text-stroke: 4px #78350f;
+      animation: lokiCountdownPop 0.56s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+      user-select: none;
+    }
+
+    .start-countdown-num.is-go {
+      font-size: clamp(4.8rem, 14vw, 9.5rem);
+      color: #86efac;
+      text-shadow:
+        0 6px 0 #15803d,
+        0 14px 28px rgba(15, 23, 42, 0.65),
+        0 0 40px rgba(74, 222, 128, 0.65);
+      -webkit-text-stroke: 4px #14532d;
+      animation: lokiCountdownGo 0.38s ease-out forwards;
+    }
+
+    @keyframes lokiCountdownPop {
+      0% { transform: scale(0.45); opacity: 0; }
+      35% { transform: scale(1.14); opacity: 1; }
+      75% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0.92; }
+    }
+
+    @keyframes lokiCountdownGo {
+      0% { transform: scale(0.6); opacity: 0; }
+      40% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
     .hud-compact-btn.btn-trick-hud {
       background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       border-color: #fde047;
@@ -2206,6 +2260,11 @@
          ============================================================= -->
     <div id="view-game" class="view">
       <canvas id="gameCanvas"></canvas>
+
+      <!-- OVERLAY DE CONTEO REGRESIVO DE PREPARACIÓN (3, 2, 1 - SIN VOZ) -->
+      <div id="start-countdown-overlay" class="start-countdown-overlay aula-tts-ignore" aria-hidden="true">
+        <div id="start-countdown-num" class="start-countdown-num aula-tts-ignore">3</div>
+      </div>
 
       <!-- BARRA DE CONTROLES SUPERIOR IZQUIERDA COMPACTA (2 COLUMNAS × 2 FILAS) -->
       <div class="hud-top-left-bar">
@@ -4854,6 +4913,39 @@
       });
     }
 
+    function soundCountdownTick(isGo = false) {
+      withAudioCtx((ctx, now) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const baseVol = Math.min(0.24, Math.max(0.06, 0.18 * (gameState.soundVolume || 1)));
+        if (!isGo) {
+          // "Tac" corto y seco de preparación (sin voz)
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.085);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(baseVol, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.105);
+        } else {
+          // Pitido brillante de arranque
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(784, now);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.13);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(baseVol * 1.1, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+      });
+    }
+
     function soundLaneSwitch() {
       updateHudLaneSelection();
       withAudioCtx((ctx, now) => {
@@ -5791,10 +5883,68 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
+    let startCountdownTimers = [];
+    const COUNTDOWN_STEP_MS = 600;
+
+    function clearStartCountdown() {
+      startCountdownTimers.forEach(t => clearTimeout(t));
+      startCountdownTimers = [];
+      gameState.countdownActive = false;
+      const ov = document.getElementById('start-countdown-overlay');
+      if (ov) ov.classList.remove('active');
+    }
+
+    function runStartCountdown(onGo) {
+      clearStartCountdown();
+      const ov = document.getElementById('start-countdown-overlay');
+      const numEl = document.getElementById('start-countdown-num');
+      if (!ov || !numEl) {
+        if (onGo) onGo();
+        return;
+      }
+      gameState.countdownActive = true;
+      ov.classList.add('active');
+
+      const showStep = (label, isGo) => {
+        numEl.classList.remove('is-go');
+        numEl.style.animation = 'none';
+        void numEl.offsetWidth;
+        numEl.style.animation = '';
+        if (isGo) numEl.classList.add('is-go');
+        numEl.textContent = label;
+        soundCountdownTick(isGo);
+      };
+
+      const steps = ['3', '2', '1'];
+      steps.forEach((label, idx) => {
+        const tid = setTimeout(() => {
+          if (!gameState.gameActive) return;
+          showStep(label, false);
+        }, idx * COUNTDOWN_STEP_MS);
+        startCountdownTimers.push(tid);
+      });
+
+      const goTid = setTimeout(() => {
+        if (!gameState.gameActive) return;
+        gameState.countdownActive = false;
+        gameState.startTime = Date.now();
+        lastFrameTime = performance.now();
+        showStep('¡YA!', true);
+        if (onGo) onGo();
+        const hideTid = setTimeout(() => {
+          ov.classList.remove('active');
+        }, 360);
+        startCountdownTimers.push(hideTid);
+      }, steps.length * COUNTDOWN_STEP_MS);
+      startCountdownTimers.push(goTid);
+    }
+
     function startGameWithMode(diffId) {
+      clearStartCountdown();
       gameState.difficulty = diffId || 'muy_facil';
       gameState.gameActive = true;
       gameState.gamePaused = false;
+      gameState.countdownActive = true;
       gameState.wasPausedByDropdown = false;
       gameState.wasPausedByTrick = false;
       const settingsDrop = document.getElementById('hud-settings-dropdown');
@@ -5844,6 +5994,7 @@
       if (animFrameId) cancelAnimationFrame(animFrameId);
       lastFrameTime = performance.now();
       animFrameId = requestAnimationFrame(gameLoop);
+      runStartCountdown();
     }
 
     function resetTrack() {
@@ -6244,6 +6395,7 @@
     }
 
     function exitToMenu() {
+      clearStartCountdown();
       stopBeachMusic(true);
       releaseAllTurboHolds(true);
       gameState.gameActive = false;
@@ -6266,7 +6418,7 @@
       const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
       lastFrameTime = now;
 
-      if (gameState.gameActive && !gameState.gamePaused) {
+      if (gameState.gameActive && !gameState.gamePaused && !gameState.countdownActive) {
         updateGame(dt);
       }
 
