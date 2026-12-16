@@ -5656,25 +5656,60 @@
       header.innerHTML = `<h3><span>${wInfo.name}</span> <span class="world-count-tag">${wInfo.tag} ${gradeSwitchBtn}</span></h3>`;
       container.appendChild(header);
 
+        const LEVEL_REF_IMG_BY_ID = {
+          1: './recursos/niveles/ref_sumar10.webp',
+          2: './recursos/niveles/lvl_02_sumar100.webp',
+          3: './recursos/niveles/lvl_03_restar100.webp',
+          4: './recursos/niveles/lvl_04_sumar_decenas.webp',
+          5: './recursos/niveles/lvl_05_restar_decenas.webp',
+          6: './recursos/niveles/lvl_06_restar10.webp',
+          7: './recursos/niveles/ref_dobles.webp',
+          8: './recursos/niveles/lvl_08_amigos100.webp',
+          9: './recursos/niveles/lvl_09_restar_a_100.webp',
+          10: './recursos/niveles/lvl_10_sumar9.webp',
+          11: './recursos/niveles/lvl_11_restar9.webp',
+          12: './recursos/niveles/lvl_12_unidades_directas.webp',
+          13: './recursos/niveles/ref_mitades.webp',
+          14: './recursos/niveles/lvl_14_sumar11.webp',
+          15: './recursos/niveles/lvl_15_restar11.webp',
+          16: './recursos/niveles/lvl_16_sumar_decenas_mixto.webp',
+          17: './recursos/niveles/lvl_17_restar_decenas_mixto.webp',
+          18: './recursos/niveles/lvl_18_puente_decena.webp',
+          19: './recursos/niveles/ref_multiplicar.webp',
+          20: './recursos/niveles/lvl_20_desafio_mixto.webp',
+          21: './recursos/niveles/lvl_21_sisat1_sumar9.webp',
+          22: './recursos/niveles/lvl_22_sisat2_cuanto_falta.webp',
+          23: './recursos/niveles/lvl_23_sisat3_restar10_2c.webp',
+          24: './recursos/niveles/lvl_24_sisat4_restar10_3c.webp',
+          25: './recursos/niveles/lvl_25_sisat5_cerrar_decena.webp',
+          26: './recursos/niveles/lvl_26_sisat6_decena_menos11.webp',
+          27: './recursos/niveles/lvl_27_sisat7_serie_sube.webp',
+          28: './recursos/niveles/lvl_28_sisat8_serie_baja.webp',
+          29: './recursos/niveles/lvl_29_sisat9_tablas_2_5.webp',
+          30: './recursos/niveles/lvl_30_sisat10_tablas_6_9.webp',
+          31: './recursos/niveles/ref_sisat.webp'
+        };
+        const SISAT_BY_DISPLAY_NUM = [
+          './recursos/niveles/lvl_21_sisat1_sumar9.webp',
+          './recursos/niveles/lvl_22_sisat2_cuanto_falta.webp',
+          './recursos/niveles/lvl_23_sisat3_restar10_2c.webp',
+          './recursos/niveles/lvl_24_sisat4_restar10_3c.webp',
+          './recursos/niveles/lvl_25_sisat5_cerrar_decena.webp',
+          './recursos/niveles/lvl_26_sisat6_decena_menos11.webp',
+          './recursos/niveles/lvl_27_sisat7_serie_sube.webp',
+          './recursos/niveles/lvl_28_sisat8_serie_baja.webp',
+          './recursos/niveles/lvl_29_sisat9_tablas_2_5.webp',
+          './recursos/niveles/lvl_30_sisat10_tablas_6_9.webp',
+          './recursos/niveles/ref_sisat.webp',
+          './recursos/niveles/lvl_32_sisat_extra.webp'
+        ];
+
         function getLevelRefImage(strat) {
-          const txt = `${strat.title || ''} ${strat.tag || ''} ${strat.sample || ''}`.toLowerCase();
-          if (strat.world === 4 || strat.sisatGrade) {
-            if (/doble|x2|×\s*2/.test(txt)) return './recursos/niveles/ref_dobles.webp';
-            if (/mitad|÷|entre|fracci/.test(txt)) return './recursos/niveles/ref_mitades.webp';
-            if (/×|x\s*10|multipl|tabla/.test(txt)) return './recursos/niveles/ref_multiplicar.webp';
-            if (/100|1000|falta|complement/.test(txt)) return './recursos/niveles/ref_complemento100.webp';
-            if (/rest|\-|−/.test(txt)) return './recursos/niveles/ref_restar10.webp';
-            if (/sum|\+/.test(txt)) return './recursos/niveles/ref_sumar10.webp';
-            return './recursos/niveles/ref_sisat.webp';
+          if (LEVEL_REF_IMG_BY_ID[strat.id]) return LEVEL_REF_IMG_BY_ID[strat.id];
+          if (strat.displayNum) {
+            return SISAT_BY_DISPLAY_NUM[(strat.displayNum - 1) % SISAT_BY_DISPLAY_NUM.length];
           }
-          if (/doble/.test(txt)) return './recursos/niveles/ref_dobles.webp';
-          if (/mitad/.test(txt)) return './recursos/niveles/ref_mitades.webp';
-          if (/\+9|\-9|−9|\+11|\-11|truco/.test(txt)) return './recursos/niveles/ref_truco9.webp';
-          if (/100|falta|complement/.test(txt)) return './recursos/niveles/ref_complemento100.webp';
-          if (/×|multipl|x10|tabla/.test(txt)) return './recursos/niveles/ref_multiplicar.webp';
-          if (/puente|mixt|serie|secuenc/.test(txt)) return './recursos/niveles/ref_puente.webp';
-          if (/rest|\-|−/.test(txt)) return './recursos/niveles/ref_restar10.webp';
-          return './recursos/niveles/ref_sumar10.webp';
+          return './recursos/niveles/lvl_32_sisat_extra.webp';
         }
 
         strats.forEach(strat => {
