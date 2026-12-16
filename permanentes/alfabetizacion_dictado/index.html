@@ -20,6 +20,21 @@
       --upper-red: #dc2626;
       --punct-blue: #2563eb;
       --text-scale: 1;
+      /* Misma tipografía oficial que Fluidez Lectora (sin fallback genérico cursive) */
+      --font-reading: 'Comic Neue', 'Fredoka', 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Century Gothic', 'Tw Cen MT', 'Comfortaa', 'Ubuntu', 'Roboto', 'Noto Sans', sans-serif;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Ubuntu', 'Noto Sans', sans-serif;
+    }
+
+    body.font-escolar {
+      --font-reading: 'Comic Neue', 'Fredoka', 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Century Gothic', 'Tw Cen MT', sans-serif;
+    }
+
+    body.font-imprenta {
+      --font-reading: 'Ubuntu', 'Roboto', 'Noto Sans', 'Liberation Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body.font-lexend {
+      --font-reading: 'Lexend', 'Trebuchet MS', 'Verdana', 'Segoe UI', sans-serif;
     }
 
     *,
@@ -32,7 +47,45 @@
       -webkit-user-select: none !important;
       -webkit-touch-callout: none !important;
       -webkit-tap-highlight-color: transparent !important;
-      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Trebuchet MS', sans-serif;
+      font-family: var(--font-ui);
+    }
+
+    .context-sentence,
+    .context-sentence *,
+    .syllable-slot,
+    .syllable-slot *,
+    .syllable-card,
+    .syllable-card *,
+    .word-bank-card,
+    .word-bank-card *,
+    .fam-pair,
+    .fam-pair *,
+    .family-ref-badge,
+    .drag-ghost,
+    .drag-ghost *,
+    .feedback-message,
+    .feedback-message * {
+      font-family: var(--font-reading) !important;
+    }
+
+    .font-selector-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 0.45rem;
+      padding: 0.1rem 0.35rem;
+    }
+
+    .font-select {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
     }
 
     html,
@@ -882,7 +935,7 @@
   </style>
 </head>
 
-<body>
+<body class="font-escolar">
 
   <!-- Barra Superior con los 8 Niveles Graduales -->
   <header class="top-bar">
@@ -899,6 +952,14 @@
         <div class="stat-pill remaining" title="Retos restantes en este nivel">
           <span>⏳ Faltan:</span>
           <span id="remainingCount">0</span>
+        </div>
+        <div class="font-selector-wrap" title="Cambiar tipo de letra (sincronizado con Fluidez Lectora)">
+          <span style="font-size: 0.85rem;">🔤</span>
+          <select id="selectFontTheme" class="font-select" aria-label="Tipo de letra" onchange="setDictadoFontTheme(this.value)">
+            <option value="font-escolar">Escolar Redonda</option>
+            <option value="font-imprenta">Imprenta Limpia</option>
+            <option value="font-lexend">Alta Legibilidad</option>
+          </select>
         </div>
         <button class="tool-btn" onclick="adjustTextScale(-0.08)" title="Reducir letra">A-</button>
         <button class="tool-btn" onclick="adjustTextScale(0.08)" title="Aumentar letra">A+</button>
@@ -2702,6 +2763,21 @@
         });
       }, { capture: true });
     })();
+
+    function setDictadoFontTheme(theme) {
+      const valid = ['font-escolar', 'font-imprenta', 'font-lexend'];
+      const chosen = valid.includes(theme) ? theme : 'font-escolar';
+      document.body.classList.remove('font-escolar', 'font-imprenta', 'font-lexend');
+      document.body.classList.add(chosen);
+      try { localStorage.setItem('lector_font_theme', chosen); } catch (e) {}
+      const sel = document.getElementById('selectFontTheme');
+      if (sel && sel.value !== chosen) sel.value = chosen;
+    }
+    (function initDictadoFontTheme() {
+      let saved = 'font-escolar';
+      try { saved = localStorage.getItem('lector_font_theme') || 'font-escolar'; } catch (e) {}
+      setDictadoFontTheme(saved);
+    })();
   </script>
   <!-- AULA_TTS_KARAOKE_START -->
   <style>
@@ -2712,6 +2788,10 @@
   </style>
   <script src="aula_tts_karaoke.js"></script>
   <!-- AULA_TTS_KARAOKE_END -->
+
+  <!-- AULA_FULLSCREEN_START -->
+  <script src="aula_fullscreen.js"></script>
+  <!-- AULA_FULLSCREEN_END -->
 </body>
 
 </html>
